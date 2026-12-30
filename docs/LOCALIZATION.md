@@ -1,0 +1,54 @@
+# Localização
+
+O português brasileiro é o idioma inicial. O inglês está preparado, mas desativado.
+
+## Regra
+
+Nenhum texto visível ao jogador fica escrito em cenas ou scripts. Usa-se uma **chave**, e o Godot a troca pela tradução. A exceção é o nome HOLD OUT, que não é traduzido.
+
+## Como funciona
+
+1. Os textos ficam em `translations/ui.csv`, com uma coluna por idioma:
+
+   ```csv
+   keys,pt_BR,en
+   UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
+   ```
+
+2. Ao importar, o Godot gera um arquivo `.translation` por idioma. Esses arquivos vão para o Git. Sem eles, a primeira abertura de um clone novo mostra erros.
+3. O `project.godot` registra só o português e o define como idioma padrão. Por isso, o jogo aparece em português em qualquer sistema.
+
+Nós de interface, como `Label`, traduzem a chave sozinhos. Em scripts, use `tr("CHAVE")`.
+
+## Adicionar um texto
+
+1. Crie uma linha no CSV, com o texto nos dois idiomas. Se o texto tiver vírgula, coloque-o entre aspas.
+2. Abra o editor ou rode `godot --headless --path . --import`.
+3. Use a chave na cena ou no script.
+
+## Nomes das chaves
+
+Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
+
+| Prefixo | Uso | Exemplo |
+|---|---|---|
+| `UI_` | Interface geral | `UI_DEVELOPED_BY` |
+| `MENU_` | Menus | `MENU_NEW_GAME` |
+| `ITEM_` | Itens | `ITEM_WATER_DESCRIPTION` |
+| `ANIMAL_` | Animais | `ANIMAL_JAGUAR_DESCRIPTION` |
+| `PLANT_` | Plantas | `PLANT_ACAI_DESCRIPTION` |
+| `WARNING_` | Avisos ao jogador | `WARNING_TOO_TIRED_TO_JUMP` |
+
+Só os textos `UI_` existem hoje. Os demais são exemplos.
+
+## Frases com valores
+
+Use marcadores com nome, porque a ordem das palavras muda entre idiomas:
+
+```gdscript
+tr("UI_ITEM_COUNT").format({"count": 3})
+```
+
+## Ativar o inglês
+
+Em **Projeto > Configurações do Projeto > Localização**, adicione `ui.en.translation`. Cenas e scripts não mudam. A escolha de idioma pelo jogador ainda precisará de uma opção no menu.

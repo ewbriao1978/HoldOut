@@ -1,0 +1,111 @@
+# Direção de arte e referências da região
+
+## Estilo
+
+**Stylized Naturalistic**: naturalista, com formas e texturas simplificadas.
+
+| Buscar | Evitar |
+|---|---|
+| Floresta densa, com espécies variadas | Vegetação distribuída de modo artificial |
+| Luz natural e sombras coerentes | Cartoon exagerado ou aparência infantil |
+| Neblina e sensação de profundidade | Fotorrealismo pesado |
+| Rochas de formas naturais e água convincente | Texturas genéricas repetidas |
+
+O personagem tem proporções de um adulto comum.
+
+## Limites técnicos
+
+- Referência: GTX 1050 Ti com 4 GB, em 1280 × 720, a 30 FPS estáveis.
+- Renderizador: Forward+. As medições estão em [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md#desempenho-medido).
+- A memória de vídeo e a folhagem sobreposta devem ser os principais limites. Cada conjunto novo de vegetação precisa ser medido na cena real.
+
+## Som
+
+O ambiente sonoro é parte da ambientação: insetos, aves, água, vento e chuva, variando com a hora e o lugar.
+
+## Geografia de referência
+
+O mapa é fictício. Estes dados orientam a coerência da paisagem.
+
+| Aspecto | Referência | Uso no jogo | Fonte |
+|---|---|---|---|
+| Relevo | Colinas com vales encaixados, a altitudes de 150 a 200 m | Terreno ondulado, sem montanhas gigantes | [1] |
+| Serras | Serras locais, cristas e pontões; o Monte Tumucumaque é um símbolo do parque | Uma silhueta distante e reconhecível | [1] |
+| Inselbergs | Morros graníticos isolados, do tipo pão de açúcar, com bromélias e cactos | Marcos no horizonte e limites do mapa | [2] |
+| Clima | Tropical superúmido, com um ou dois meses secos (setembro e outubro) | Chuva frequente e estação seca curta | [1] |
+| Temperatura e chuva | Média de 25 °C; 2.000 a 3.250 mm por ano | Calor úmido constante | [2] |
+| Rios | Bacias dos rios Jari, Oiapoque e Araguari | Igarapés que levam a rios maiores | [1] |
+| Vegetação | Floresta de terra firme e floresta aluvial, de alto e baixo porte | Variar a mata conforme a distância da água | [1], [3] |
+| Árvores gigantes | Angelim-vermelho, com exemplares acima de 80 m na região | Árvore emergente como referência visual | [4], [5] |
+
+Os dados da fonte [2] vêm de um portal educativo e devem ser confirmados no plano de manejo do parque antes de virarem regra de jogo.
+
+## Fauna e flora
+
+Consulta feita em 30/12/2026 à base GBIF [6]. A coluna **AP** conta registros no Amapá. A coluna **Região** conta registros em um retângulo que cobre o parque e partes da Guiana Francesa e do Suriname.
+
+Os números medem o esforço de coleta, **não a abundância**. Poucos registros não provam ausência, e um registro não prova que a espécie seja nativa.
+
+### Animais
+
+| Animal | Espécie | AP | Região | Avaliação |
+|---|---|---|---|---|
+| Onça-pintada | *Panthera onca* | 43 | 79 | Coerente |
+| Cutia | *Dasyprocta leporina* | 303 | 844 | Coerente; boa primeira espécie |
+| Paca | *Cuniculus paca* | 39 | 1189 | Coerente; hábito noturno |
+| Quati | *Nasua nasua* | 16 | 49 | Coerente |
+| Macaco-prego | *Sapajus apella* | 6 | 1521 | Coerente |
+| Tucano | *Ramphastos tucanus* | 590 | 3753 | Coerente |
+| Arara-vermelha | *Ara chloropterus* | 105 | 259 | Coerente |
+| Araracanga | *Ara macao* | 103 | 582 | Coerente |
+| Arara-canindé | *Ara ararauna* | 53 | 26 | Coerente |
+| Sucuri-verde | *Eunectes murinus* | 3 | 14 | Coerente; poucos registros |
+| Capivara | *Hydrochoerus hydrochaeris* | 0 | 65 | Presente na região; confirmar no Amapá |
+| Jacaré-açu | *Melanosuchus niger* | 18 | 0 | No Amapá, mas sem registro no retângulo |
+
+Sugestões ainda não aprovadas:
+
+- **Jacaré-coroa** (*Paleosuchus trigonatus*, 61 na região) ou **jacaretinga** (*Caiman crocodilus*, 71) combinam melhor com igarapés de floresta do que o jacaré-açu.
+- **Anta** (*Tapirus terrestris*, 845), **guariba** (*Alouatta macconnelli*, 19) e **sagui-de-mãos-douradas** (*Saguinus midas*, 397) reforçam a identidade local.
+
+### Peixes
+
+| Peixe | Espécie | AP | Região | Avaliação |
+|---|---|---|---|---|
+| Traíra | *Hoplias malabaricus* | 95 | 234 | Coerente; boa primeira espécie |
+| Trairão | *Hoplias aimara* | 55 | 217 | Coerente (sugestão) |
+| Pacu | *Myloplus rhomboidalis* | 30 | 223 | Coerente |
+| Tucunaré | *Cichla ocellaris* e *C. monoculus* | 29 | 43 | Coerente |
+| Piranha-preta | *Serrasalmus rhombeus* | 39 | 62 | Coerente (sugestão); consta no guia do parque [7] |
+| Piranha-vermelha | *Pygocentrus nattereri* | 19 | 6 | No Amapá; rara na região |
+| Pirarucu | *Arapaima gigas* | 9 | 1 | Combina mais com lagos e várzeas |
+| Tambaqui | *Colossoma macropomum* | 1 | 0 | Ligado a várzeas; evitar na primeira área |
+
+### Plantas
+
+| Planta | Espécie | AP | Região | Avaliação |
+|---|---|---|---|---|
+| Açaizeiro | *Euterpe oleracea* | 50 | 138 | Coerente; áreas úmidas; consta no guia [7] |
+| Buritizeiro | *Mauritia flexuosa* | 46 | 26 | Coerente; áreas alagadas |
+| Paxiúba | *Socratea exorrhiza* | 10 | 320 | Coerente (sugestão); raízes aparentes; consta no guia [7] |
+| Bacaba | *Oenocarpus bacaba* | 8 | 118 | Coerente (sugestão) |
+| Embaúba | *Cecropia obtusa* | 32 | 67 | Coerente; clareiras e bordas |
+| Helicônia | *Heliconia acuminata* | 21 | 120 | Coerente; sub-bosque |
+| Bromélia | *Guzmania lingulata* | 40 | 153 | Coerente; consta no guia [7] |
+| Angelim-vermelho | *Dinizia excelsa* | 43 | 27 | Coerente (sugestão); identidade local forte |
+| Castanheira | *Bertholletia excelsa* | 14 | 2 | No Amapá; rara na região |
+| Vitória-régia | *Victoria amazonica* | 0 | 0 | Evitar na primeira área; exige água parada |
+
+Os cipós são um grupo de muitas espécies. O guia [7] traz exemplos, como *Bauhinia guianensis*.
+
+## Fontes
+
+1. Araujo, A. P. de. *Montanhas do Tumucumaque: desafios de um Parque Nacional de grandes dimensões*. Dissertação de mestrado, USP, 2023. Reproduz dados do IEPA (2008). [PDF](https://www.teses.usp.br/teses/disponiveis/8/8135/tde-15022023-123113/publico/2022_AngelicaPastoriDeAraujo_VCorrig.pdf)
+2. Portal São Francisco. *Parque Nacional de Tumucumaque*. Lido apenas em resumo de busca. [Página](https://www.portalsaofrancisco.com.br/meio-ambiente/parque-nacional-de-tumucumaque)
+3. ((o))eco. *Natureza em estado bruto*. Reportagem sobre a primeira expedição científica. [PDF](https://www.oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/873-oeco_10657.pdf)
+4. Gazeta de S. Paulo. *Maior parque do Brasil tem árvores que passam de 80 metros de altura*. Lido apenas em resumo de busca. [Página](https://www.gazetasp.com.br/turismo/maior-parque-do-brasil-tem-arvores-que-passam-de-80-metros-de-altura/)
+5. Jardim Botânico do Rio de Janeiro. *Lista de plantas do parque*. Lido apenas em resumo de busca. [Página](https://www.gov.br/jbrj/en/subjects/news/pn-montanhas-do-tumucumaque-and-flona-jamari-have-their-lists-published-in-the-catalog-of-plants-of-brazils-conservation-units)
+6. GBIF. *Global Biodiversity Information Facility*. Consulta pela API de ocorrências. [Site](https://www.gbif.org/)
+7. WWF-Brasil e parceiros. *Guia de campo BNC-Tumucumaque*. 1ª edição, 2014. [PDF](https://wwfbr.awsassets.panda.org/downloads/guia_de_campo_isbn_fev2016.pdf)
+
+**Para aprofundar:** o inventário biológico do parque (Bernard, E., ed., *RAP Bulletin of Biological Assessment* 48, Conservação Internacional) é a melhor fonte de espécies, mas o endereço oficial respondia 404 na data da consulta. O plano de manejo do ICMBio também não foi lido.

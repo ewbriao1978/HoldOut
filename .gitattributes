@@ -1,0 +1,5 @@
+# Finais de linha iguais em todos os sistemas
+* text=auto eol=lf
+
+# Traduções compiladas: versionadas para o projeto abrir sem erros em um clone novo
+*.translation binary

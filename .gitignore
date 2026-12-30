@@ -1,0 +1,10 @@
+# Cache e importações geradas pelo Godot
+.godot/
+
+# Credenciais e pastas de exportação
+export_credentials.cfg
+/build/
+/android/
+
+# Cópias automáticas do Blender
+*.blend[0-9]*

@@ -1,0 +1,102 @@
+# Sistemas de gameplay
+
+**Nenhum destes sistemas está implementado.** Este documento descreve a intenção de cada um. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+
+Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
+
+## Movimento
+
+**Definido:** o personagem deve parecer e se mover como um ser humano. Ele anda, corre, pula, se abaixa e rasteja. Só pula se tiver stamina.
+
+**Proposta de valores iniciais:**
+
+| Postura | Velocidade | Pulo | Stamina |
+|---|---|---|---|
+| Andar | 1,5 m/s | Sim | Recupera |
+| Correr | 4,5 m/s | Sim | Gasta 12/s |
+| Agachado | 1,0 m/s | Não; o botão levanta | Recupera |
+| Rastejando | 0,5 m/s | Não | Recupera devagar |
+
+**Proposta de comportamento:**
+
+- aceleração, frenagem e giro do corpo graduais;
+- pulo baixo, de cerca de 0,5 m;
+- subidas reduzem a velocidade, e raízes e degraus pequenos não travam o personagem;
+- o colisor acompanha a postura, e o personagem só levanta se houver altura livre.
+
+## Stamina
+
+**Definido:** o pulo exige stamina, e o jogo avisa quando falta força.
+
+**Proposta de valores iniciais:**
+
+| Regra | Valor |
+|---|---|
+| Máximo | 100 |
+| Custo do pulo | 20 |
+| Recuperação | 15/s, a partir de 1 s após o esforço |
+| Retorno à corrida depois de zerar | 25 |
+
+O último valor evita que a corrida ligue e desligue sem parar quando a stamina está no fim.
+
+### Aviso de falta de força (proposta)
+
+O comando de pulo nunca falha em silêncio:
+
+1. **Antes do limite:** respiração ofegante e postura cansada.
+2. **Ao tentar sem força:** o personagem flexiona os joelhos, mas não sai do chão.
+3. **Na interface:** a barra pulsa e aparece um texto, pela chave `WARNING_TOO_TIRED_TO_JUMP`.
+
+O aviso não depende só de cor nem só de som.
+
+## Câmera
+
+**Definido:** terceira pessoa, com referência em Tomb Raider, inclusive ao pegar itens.
+
+**Proposta:** seguir os jogos modernos da série, com câmera livre, atrás do personagem e levemente sobre o ombro. A referência vale para câmera e interação, não para acrobacias.
+
+- distância de cerca de 3 m, que diminui ao interagir;
+- altura acompanha a postura;
+- colide com troncos, rochas e paredes, mas não com folhas;
+- a folhagem que cobre a visão fica translúcida.
+
+## Interação e coleta
+
+**Definido:** o personagem pega itens no cenário.
+
+**Proposta:** o jogo escolhe um item por vez, considerando distância, direção do olhar e obstáculos. O item destacado é sempre o que será pego. A animação varia entre o chão e a altura da mão.
+
+## Sobrevivência
+
+**Definido:** oito indicadores, com efeitos graduais e sinais antes do estado crítico.
+
+| Indicador | O que representa |
+|---|---|
+| Saúde | Condição geral; chegar a zero causa a morte |
+| Fome | Necessidade imediata de comer |
+| Sede | Necessidade imediata de beber |
+| Dor | Efeito de ferimentos |
+| Temperatura corporal | Resultado de ambiente, chuva, vento, umidade, roupas, abrigo e fogueira |
+| Stamina | Fôlego para esforços curtos |
+| Reserva nutricional | Condição do organismo no longo prazo |
+| Cansaço | Necessidade de dormir |
+
+Conceitos que não podem ser confundidos:
+
+- **Fome e reserva nutricional.** Comer resolve a fome na hora. A reserva só cai com alimentação ruim prolongada e reduz aos poucos a força, a stamina máxima e a recuperação.
+- **Stamina e cansaço.** A stamina volta em segundos. O cansaço só diminui com descanso.
+- **Dormir** não causa perda muscular.
+
+## Fauna
+
+**Definido:** comportamento naturalista misto. Alguns animais evitam o jogador, alguns são defensivos ou territoriais, alguns são perigosos e outros só podem ser observados. A fauna não é um conjunto de inimigos.
+
+As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora).
+
+## Diário de campo e enciclopédia
+
+**Definido:** cada elemento passa por desconhecido, observado e estudado. Os dados ficam em arquivos configuráveis, e os textos, em chaves de tradução.
+
+## Morte e salvamento
+
+**Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.
