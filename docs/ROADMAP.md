@@ -9,8 +9,8 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 2 | Instalação e validação do Godot | Concluída |
 | 3 | Fundação do projeto | Concluída |
 | 4 | Documentação técnica e GDD | Concluída |
-| 5A | Andar, correr e pular | Implementada, aguardando avaliação do Eduardo |
-| 5B | Agachar e rastejar | Não autorizada |
+| 5A | Andar, correr e pular | Concluída |
+| 5B | Agachar e rastejar | Implementada, aguardando avaliação do Eduardo |
 | 5C | Pegar um item | Não autorizada |
 
 ## Fase 5: primeiro protótipo

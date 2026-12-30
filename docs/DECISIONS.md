@@ -85,6 +85,12 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** suaviza as bordas das folhas recortadas.
 **Alternativa:** desligar em `project.godot`, se a floresta real não mantiver 30 FPS.
 
+### T12. Postura como componente, com duas colisões ao rastejar
+
+**Motivo:** deitado, o corpo é comprido, e uma cápsula em pé só pode encolher até virar uma esfera. Uma segunda esfera à frente impede a cabeça de atravessar paredes.
+**Alternativa:** uma cápsula deitada, que gira com o corpo. Prenderia o personagem ao virar em lugares apertados.
+**Limite:** as pernas não colidem. Os pés podem atravessar uma parede ao girar perto dela.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

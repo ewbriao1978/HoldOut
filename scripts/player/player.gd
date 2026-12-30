@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## Movimento do personagem: andar, correr, pular e subir degraus.
+## Movimento do personagem: andar, correr, pular, subir degraus e rastejar.
 ## A animação e a câmera ficam em nós filhos, com scripts próprios.
 
 ## Emitido quando o pulo é aceito e o corpo começa a agachar.
@@ -13,6 +13,8 @@ signal landed
 
 ## Folga usada ao procurar um degrau à frente, em metros.
 const STEP_PROBE := 0.06
+## Tempo de queda, em segundos, até o personagem deixar de rastejar.
+const CRAWL_FALL_TIME := 0.25
 
 @export var config: MovementConfig
 
@@ -25,6 +27,7 @@ var _denied_time_left := 0.0
 var _windup_left := -1.0
 
 @onready var stamina: Stamina = $Stamina
+@onready var posture: Posture = $Posture
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -38,6 +41,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 
 	var direction := _wanted_direction()
+	_update_posture()
+	if posture.is_crawling():
+		direction = _crawl(direction, delta)
 	_update_running(direction, delta)
 	if Input.is_action_just_pressed("jump"):
 		_try_jump()
@@ -46,7 +52,11 @@ func _physics_process(delta: float) -> void:
 	_climb_step(delta)
 	move_and_slide()
 
-	_body.face(direction, config.turn_rate, delta)
+	if posture.is_crawling():
+		_body.lean_on(get_floor_normal() if is_on_floor() else Vector3.UP, delta)
+	else:
+		_body.lean_on(Vector3.UP, delta)
+		_body.face(direction, config.turn_rate, delta)
 	if is_on_floor() and not was_on_floor and _time_off_floor > 0.2:
 		landed.emit()
 
@@ -57,11 +67,43 @@ func _wanted_direction() -> Vector3:
 	return Basis(Vector3.UP, _camera_rig.yaw) * Vector3(input.x, 0.0, input.y)
 
 
+func _update_posture() -> void:
+	stamina.recovery_factor = posture.config.crawl_recovery if posture.is_crawling() else 1.0
+	if posture.is_crawling() and _time_off_floor > CRAWL_FALL_TIME:
+		posture.rise(_body.basis)
+	if not is_on_floor() or _windup_left >= 0.0 or _denied_time_left > 0.0 or posture.transition_left > 0.0:
+		return
+	if Input.is_action_just_pressed("crouch"):
+		var wanted := Posture.Kind.CROUCHING
+		if posture.kind == Posture.Kind.CROUCHING:
+			wanted = Posture.Kind.STANDING
+		posture.change_to(wanted, _body.basis)
+	elif Input.is_action_just_pressed("crawl"):
+		if posture.is_crawling():
+			posture.rise(_body.basis)
+		else:
+			posture.change_to(Posture.Kind.CRAWLING, _body.basis_on(get_floor_normal()))
+
+
+## Deitado, o corpo só anda na direção em que aponta. Um pedido para trás
+## faz recuar sem girar, o que permite sair de uma passagem estreita.
+func _crawl(direction: Vector3, delta: float) -> Vector3:
+	if direction.length() < 0.1 or posture.transition_left > 0.0:
+		return Vector3.ZERO
+	var backwards := direction.normalized().dot(_body.forward()) < -0.5
+	var before := _body.rotation
+	_body.face(-direction if backwards else direction, posture.config.crawl_turn_rate, delta)
+	if not posture.aim_head(_body.basis):
+		_body.rotation = before
+	return _body.forward() * direction.dot(_body.forward())
+
+
 func _update_running(direction: Vector3, delta: float) -> void:
 	is_running = (
 		Input.is_action_pressed("run")
 		and direction.length() > 0.5
 		and stamina.can_run()
+		and not posture.is_low()
 		and _denied_time_left <= 0.0
 	)
 	if is_running and is_on_floor():
@@ -72,7 +114,11 @@ func _try_jump() -> void:
 	# No ar, o pedido é ignorado: não é falta de força, é falta de chão.
 	if _windup_left >= 0.0 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.5:
 		return
-	if stamina.try_spend_jump():
+	if posture.is_low():
+		# Abaixado, o botão de pulo serve para se levantar.
+		if posture.transition_left <= 0.0:
+			posture.rise(_body.basis)
+	elif stamina.try_spend_jump():
 		_windup_left = config.jump_windup
 		jump_started.emit()
 	else:
@@ -97,7 +143,7 @@ func jump_duration() -> float:
 
 
 func _accelerate(direction: Vector3, delta: float) -> void:
-	var speed := config.run_speed if is_running else config.walk_speed
+	var speed := _posture_speed()
 	if _denied_time_left > 0.0:
 		speed *= 0.15
 	speed *= _slope_factor(direction)
@@ -110,6 +156,17 @@ func _accelerate(direction: Vector3, delta: float) -> void:
 	current = current.move_toward(target, rate * delta)
 	velocity.x = current.x
 	velocity.z = current.z
+
+
+func _posture_speed() -> float:
+	if posture.transition_left > 0.0:
+		return 0.0
+	match posture.kind:
+		Posture.Kind.CROUCHING:
+			return posture.config.crouch_speed
+		Posture.Kind.CRAWLING:
+			return posture.config.crawl_speed
+	return config.run_speed if is_running else config.walk_speed
 
 
 ## 1.0 no plano e nas descidas; menor quanto mais íngreme a subida.
@@ -129,9 +186,10 @@ func _climb_step(delta: float) -> void:
 	if not test_move(global_transform, motion):
 		return
 
+	var step_height := posture.config.crawl_step_height if posture.is_crawling() else config.max_step_height
 	var ahead := motion.normalized() * (_capsule.radius + STEP_PROBE)
-	var top := global_position + ahead + Vector3.UP * (config.max_step_height + 0.01)
-	var query := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * config.max_step_height, collision_mask)
+	var top := global_position + ahead + Vector3.UP * (step_height + 0.01)
+	var query := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * step_height, collision_mask)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.normal.angle_to(Vector3.UP) > floor_max_angle:
 		return

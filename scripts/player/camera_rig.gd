@@ -13,9 +13,11 @@ var yaw := 0.0
 var pitch := deg_to_rad(-10.0)
 
 var _step_offset := 0.0
+var _height := 0.0
 
 @onready var _player: Player = owner
 @onready var _body: Node3D = owner.get_node("Body")
+@onready var _posture: Posture = owner.get_node("Posture")
 @onready var _arm: SpringArm3D = $Pitch/Arm
 @onready var _camera: Camera3D = $Pitch/Arm/Camera
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_arm.spring_length = Vector2(config.distance, config.shoulder_offset).length()
 	_arm.rotation.y = side_angle
 	_camera.rotation.y = -side_angle
+	_height = config.height
 	global_position = _target_position()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -48,6 +51,7 @@ func _process(delta: float) -> void:
 	$Pitch.rotation.x = pitch
 
 	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-9.0 * delta))
+	_height = lerpf(_height, _posture_height(), 1.0 - exp(-config.height_rate * delta))
 	global_position = global_position.lerp(_target_position(), 1.0 - exp(-config.follow_rate * delta))
 	_body.visible = _arm.get_hit_length() > config.hide_body_distance
 
@@ -66,6 +70,15 @@ func absorb_step(rise: float) -> void:
 	_step_offset -= rise
 
 
+func _posture_height() -> float:
+	match _posture.kind:
+		Posture.Kind.CROUCHING:
+			return config.crouch_height
+		Posture.Kind.CRAWLING:
+			return config.crawl_height
+	return config.height
+
+
 func _target_position() -> Vector3:
 	var feet := _player.get_global_transform_interpolated().origin
-	return feet + Vector3.UP * (config.height + _step_offset)
+	return feet + Vector3.UP * (_height + _step_offset)

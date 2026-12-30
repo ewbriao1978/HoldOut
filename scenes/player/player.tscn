@@ -2,18 +2,25 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="player"]
 [ext_resource type="Script" path="res://scripts/player/stamina.gd" id="stamina"]
+[ext_resource type="Script" path="res://scripts/player/posture.gd" id="posture"]
 [ext_resource type="Script" path="res://scripts/player/player_body.gd" id="body"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="camera"]
 [ext_resource type="Resource" path="res://resources/configuration/player_movement.tres" id="movement_config"]
 [ext_resource type="Resource" path="res://resources/configuration/player_stamina.tres" id="stamina_config"]
+[ext_resource type="Resource" path="res://resources/configuration/player_posture.tres" id="posture_config"]
 [ext_resource type="Resource" path="res://resources/configuration/player_camera.tres" id="camera_config"]
 [ext_resource type="PackedScene" path="res://assets/models/player/provisional_human.glb" id="model"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/tired_breath.wav" id="breath"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/jump_denied.wav" id="denied"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
+resource_local_to_scene = true
 radius = 0.28
 height = 1.76
+
+[sub_resource type="SphereShape3D" id="Head"]
+resource_local_to_scene = true
+radius = 0.2
 
 [sub_resource type="SphereShape3D" id="CameraProbe"]
 radius = 0.2
@@ -29,9 +36,18 @@ config = ExtResource("movement_config")
 position = Vector3(0, 0.88, 0)
 shape = SubResource("Capsule")
 
+[node name="HeadCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.38, -0.52)
+shape = SubResource("Head")
+disabled = true
+
 [node name="Stamina" type="Node" parent="."]
 script = ExtResource("stamina")
 config = ExtResource("stamina_config")
+
+[node name="Posture" type="Node" parent="."]
+script = ExtResource("posture")
+config = ExtResource("posture_config")
 
 [node name="Body" type="Node3D" parent="."]
 physics_interpolation_mode = 2

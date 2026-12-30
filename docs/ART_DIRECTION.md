@@ -23,6 +23,10 @@ Altura de 1,73 m, com pernas um pouco mais curtas e tronco mais longo, para um p
 
 O braço se move como uma corrente: o ombro lidera, e braço, cotovelo e punho o seguem com atraso crescente. O cotovelo fecha ao avançar e abre ao recuar. Mover tudo ao mesmo tempo deixa o personagem duro. Os valores estão em `WALK_ARMS` e `RUN_ARMS`, no script `tools/build_provisional_human.py`.
 
+### Rastejar
+
+O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna empurra e a outra vem arrastada, quase reta. Ombros e bacia giram em sentidos contrários. Duas pernas abertas ao mesmo tempo ou cotovelos altos dão aparência de inseto. A técnica segue a descrição do [Exército dos EUA](https://www.armystudyguide.com/content/SMCT_CTT_Tasks/Skill_Level_1/0713260502-sl1-move-under.shtml), lida em resumo de busca.
+
 **Planejado para o modelo definitivo:**
 
 - texturas de pele, cabelo e tecido, coerentes com o estilo naturalista;

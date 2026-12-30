@@ -2,7 +2,7 @@ extends SceneTree
 ## Joga na cena principal com comandos simulados e mede o resultado.
 ## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd
 
-const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"jump"]
+const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"jump", &"crouch", &"crawl"]
 
 var _failures := 0
 var _player: Player

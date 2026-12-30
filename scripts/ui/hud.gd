@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Barra de stamina e aviso de falta de força.
+## Barra de stamina e avisos de falta de força e de espaço.
 ## Só escuta os Signals do jogador; nenhuma regra do jogo fica aqui.
 
 const NORMAL_COLOR := Color(0.86, 0.84, 0.72)
@@ -22,6 +22,7 @@ func _ready() -> void:
 	player.stamina.changed.connect(_on_stamina_changed)
 	player.stamina.tired_changed.connect(_on_tired_changed)
 	player.jump_denied.connect(_on_jump_denied)
+	player.posture.blocked.connect(_show_warning.bind("WARNING_NO_ROOM"))
 	_on_stamina_changed(player.stamina.value, player.stamina.config.maximum)
 	_on_tired_changed(player.stamina.is_tired)
 
@@ -42,7 +43,12 @@ func _on_jump_denied() -> void:
 	_pulse = create_tween().set_loops(3)
 	_pulse.tween_property(_bar, "scale", Vector2(1.06, 1.7), 0.12)
 	_pulse.tween_property(_bar, "scale", Vector2.ONE, 0.18)
+	_show_warning("WARNING_TOO_TIRED_TO_JUMP")
 
+
+## Mostra um aviso por alguns segundos. O Label traduz a chave sozinho.
+func _show_warning(key: String) -> void:
+	_warning.text = key
 	if _warning_fade:
 		_warning_fade.kill()
 	_warning.modulate.a = 1.0

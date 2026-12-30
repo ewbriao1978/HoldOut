@@ -6,8 +6,12 @@ extends Resource
 @export var distance := 3.0
 ## Deslocamento para o lado do ombro direito, em metros.
 @export var shoulder_offset := 0.45
-## Altura do ponto observado, em metros.
+## Altura do ponto observado, em metros, em cada postura.
 @export var height := 1.55
+@export var crouch_height := 1.0
+@export var crawl_height := 0.42
+## Quanto maior, mais rápido a câmera muda de altura com a postura.
+@export var height_rate := 5.0
 @export_range(10.0, 80.0) var max_look_up := 45.0
 @export_range(10.0, 80.0) var max_look_down := 60.0
 ## Graus por pixel de movimento do mouse.

@@ -1,5 +1,6 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   Mouse: camera   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   Mouse: camera   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
+WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position

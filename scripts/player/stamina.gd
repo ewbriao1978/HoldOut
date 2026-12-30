@@ -15,6 +15,9 @@ var is_tired := false
 ## Verdadeiro depois de zerar, até recuperar o suficiente para correr.
 var is_exhausted := false
 
+## Ritmo da recuperação; 1.0 é o normal.
+var recovery_factor := 1.0
+
 var _time_since_effort := 0.0
 
 
@@ -25,7 +28,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_time_since_effort += delta
 	if _time_since_effort > config.recovery_delay and value < config.maximum:
-		_set_value(value + config.recovery * delta)
+		_set_value(value + config.recovery * recovery_factor * delta)
 
 
 func can_run() -> bool:

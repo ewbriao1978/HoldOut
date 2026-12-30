@@ -20,9 +20,13 @@ FPS = 30
 # Velocidades para as quais as passadas foram desenhadas (m/s).
 WALK_SPEED = 1.5
 RUN_SPEED = 4.5
+CROUCH_SPEED = 1.0
+CRAWL_SPEED = 0.5
 # Duração exata em quadros, para o ciclo fechar sem salto.
 WALK_PERIOD = 26 / FPS
 RUN_PERIOD = 20 / FPS
+CROUCH_PERIOD = 28 / FPS
+CRAWL_PERIOD = 32 / FPS
 # Agachamento antes do pulo e tempo no ar em um pulo de 0,5 m (s).
 JUMP_WINDUP = 0.1
 JUMP_FLIGHT = 0.64
@@ -406,6 +410,13 @@ RUN_ARMS = {
 }
 
 
+# Agachado, os braços ficam dobrados à frente, prontos para se apoiar.
+CROUCH_ARMS = {
+    "back": 2, "front": 34, "elbow_back": 48, "elbow_front": 66, "lower_back": 74, "lower_front": 76,
+    "inward_back": 14, "inward_front": 24, "wrist_back": 8, "wrist_front": -4, "reach": 4, "curl": 30,
+}
+
+
 def legs(pose, hips, targets):
     for side, (y, z, pitch) in targets.items():
         thigh, knee, foot = leg_pose(hips.y, HIP_Z + hips.z, y, z, pitch - pose["_lean"])
@@ -460,11 +471,214 @@ def standing(drop=0.007, lean=0.0, breath=0.0, swing=0.0, elbow=17.0, foot_z=ANK
     return pose
 
 
+def tilted(pose, angle):
+    """Inclina a bacia para a frente, sem mover as pernas nem o olhar."""
+    pose["Hips"] = rot(x=angle) @ pose.get("Hips", Matrix.Identity(3))
+    for bone, share in (("LeftUpperLeg", 1), ("RightUpperLeg", 1), ("Neck", 0.5), ("Head", 0.5)):
+        pose[bone] = rot(x=-angle * share) @ pose[bone]
+    return pose
+
+
+# --- Posturas no chão ------------------------------------------------------
+# De bruços, mãos e pés são levados a pontos do chão, em três dimensões.
+
+def turn(rest_a, rest_b, a, b):
+    """Rotação que leva os eixos perpendiculares rest_a, rest_b a a, b."""
+    rest = Matrix((rest_a, rest_b, rest_a.cross(rest_b))).transposed()
+    return Matrix((a, b, a.cross(b))).transposed() @ rest.inverted()
+
+
+def world(pose, name):
+    """Rotação e posição de um osso, somando as dos pais."""
+    head, _, parent = BONES[name]
+    if parent is None:
+        return pose[name], head + pose["_hips"]
+    rotation, position = world(pose, parent)
+    return rotation @ pose.get(name, Matrix.Identity(3)), position + rotation @ (head - BONES[parent][0])
+
+
+def reach(pose, upper, lower, end, target, pole, rest_axis, rest_hinge, sign):
+    """Dobra um membro até o alvo, com a junta apontada para pole."""
+    parent = world(pose, BONES[upper][2])[0]
+    root = world(pose, upper)[1]
+    first = (BONES[lower][0] - BONES[upper][0]).length
+    second = (BONES[end][0] - BONES[lower][0]).length
+    axis = (target - root).normalized()
+    distance = min((first + second) * 0.995, max(abs(first - second) + 0.02, (target - root).length))
+    side = (pole - axis * pole.dot(axis)).normalized()
+    cosine = (first**2 + distance**2 - second**2) / (2 * first * distance)
+    a = axis * cosine + side * math.sqrt(max(0.0, 1 - cosine**2))
+    b = (axis * distance - a * first).normalized()
+    hinge = a.cross(b).normalized() * sign
+    upper_world, lower_world = turn(rest_axis, rest_hinge, a, hinge), turn(rest_axis, rest_hinge, b, hinge)
+    pose[upper] = parent.inverted() @ upper_world
+    pose[lower] = upper_world.inverted() @ lower_world
+    return lower_world
+
+
+def on_ground(hips_y, hips_z, tilt, arch, look, hands, feet, sway=0.0, knee_pole=(1, 0, 0.1), elbow_pole=(1, 0.3, -0.1), point=62):
+    """Corpo apoiado no chão. hands e feet: (x, y, z) do lado esquerdo e do direito."""
+    pose = {"_hips": Vector((0, hips_y, hips_z)) - BONES["Hips"][0]}
+    pose["Hips"] = rot(z=sway) @ rot(x=tilt)
+    pose["Spine"] = rot(x=-arch * 0.3, y=sway * 0.8)
+    pose["Chest"] = rot(x=-arch * 0.35, y=sway * 0.8)
+    pose["UpperChest"] = rot(x=-arch * 0.35, y=sway * 0.6)
+    pose["Neck"] = rot(x=-look * 0.4, y=-sway * 0.6)
+    pose["Head"] = rot(x=-look * 0.6, y=-sway * 0.6)
+    for side, s, hand, foot in (("Left", 1, hands[0], feet[0]), ("Right", -1, hands[1], feet[1])):
+        outward = lambda v: Vector((v[0] * s, v[1], v[2]))
+        forearm = reach(pose, side + "UpperArm", side + "LowerArm", side + "Hand", outward(hand), outward(elbow_pole),
+                        Vector((s, 0, 0)), Vector((0, 0, 1)), -s)
+        # Palma no chão, dedos para a frente.
+        flat = turn(Vector((s, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0)), Vector((0, 0, 1)))
+        pose[side + "Hand"] = forearm.inverted() @ flat
+        pose[side + "MiddleProximal"] = rot(y=6 * s)
+        pose[side + "MiddleIntermediate"] = rot(y=8 * s)
+        reach(pose, side + "UpperLeg", side + "LowerLeg", side + "Foot", outward(foot), outward(knee_pole),
+              Vector((0, 0, -1)), Vector((1, 0, 0)), 1)
+        pose[side + "Foot"] = rot(x=point)
+    return pose
+
+
+def forearm_down(pose, side, elbow, hand, curl=34):
+    """Apoia o antebraço: leva o cotovelo ao ponto do chão e deita o antebraço."""
+    s = 1 if side == "Left" else -1
+    upper, lower = side + "UpperArm", side + "LowerArm"
+    parent = world(pose, side + "Shoulder")[0]
+    root = world(pose, upper)[1]
+    a = (elbow - root).normalized()
+    actual = root + a * (BONES[lower][0] - BONES[upper][0]).length
+    b = (hand - actual).normalized()
+    hinge = a.cross(b).normalized() * -s
+    rest_axis, rest_hinge = Vector((s, 0, 0)), Vector((0, 0, 1))
+    upper_world, lower_world = turn(rest_axis, rest_hinge, a, hinge), turn(rest_axis, rest_hinge, b, hinge)
+    pose[upper] = parent.inverted() @ upper_world
+    pose[lower] = upper_world.inverted() @ lower_world
+    # Palma para baixo, na direção do antebraço, com os dedos relaxados.
+    ahead = Vector((b.x * 0.6, b.y, 0)).normalized()
+    pose[side + "Hand"] = lower_world.inverted() @ turn(rest_axis, rest_hinge, ahead, Vector((0, 0, 1)))
+    pose[side + "MiddleProximal"] = rot(y=curl * s)
+    pose[side + "MiddleIntermediate"] = rot(y=curl * 1.3 * s)
+
+
+def pull_and_return(p, duty):
+    """1 à frente, 0 atrás. No apoio, recua em ritmo constante; na volta,
+    parte e chega na mesma velocidade do apoio, sem tranco. Devolve também
+    a altura do gesto."""
+    p %= 1
+    if p < duty:
+        return 1 - p / duty, 0.0
+    t = (p - duty) / (1 - duty)
+    slope = -(1 - duty) / duty
+    value = slope * (t**3 - 2 * t**2 + t) + (3 * t**2 - 2 * t**3) + slope * (t**3 - t**2)
+    return value, math.sin(math.pi * t) ** 1.5
+
+
+def leg_stroke(p):
+    """Perna: empurra, fica estendida sendo arrastada e só então se recolhe.
+    Devolve 1 recolhida, 0 estendida."""
+    p %= 1
+    if p < LEG_PUSH:
+        return 1 - p / LEG_PUSH
+    if p < 0.70:
+        return 0.0
+    return smooth((p - 0.70) / 0.30)
+
+
+CRAWL_CYCLE = CRAWL_SPEED * CRAWL_PERIOD  # avanço por ciclo, em metros
+ELBOW_DUTY = 0.62
+LEG_DRAW = 0.15
+LEG_PUSH = LEG_DRAW / CRAWL_CYCLE  # o pé que empurra fica parado no chão
+
+
+def prone(phase=None, breath=0.0):
+    """De bruços, sobre os antebraços. Com phase, rasteja.
+
+    O cotovelo avança com o joelho oposto. Só uma perna se recolhe por vez,
+    e pouco; a outra vem arrastada. Ombros e bacia giram em sentidos
+    contrários, o que curva a coluna e aumenta o alcance do braço.
+    """
+    moving = phase is not None
+    phase = phase if moving else 0.0
+    # 1 com o cotovelo esquerdo à frente, -1 com o direito.
+    lead = math.cos(2 * math.pi * (phase + 0.02)) if moving else 0.25
+    roll = math.sin(2 * math.pi * (phase + 0.10)) if moving else 0.0
+    surge = math.cos(4 * math.pi * (phase - 0.12)) if moving else 0.0
+
+    pose = {"_hips": Vector((0.012 * roll, 0.15, 0.138 + 0.005 * surge)) - BONES["Hips"][0]}
+    pose["Hips"] = rot(z=6 * lead) @ rot(x=81) @ rot(z=-5 * roll)
+    arch = 24 + breath + 1.5 * surge
+    for bone, share in (("Spine", 0.30), ("Chest", 0.35), ("UpperChest", 0.35)):
+        pose[bone] = rot(x=-arch * share, y=-15 * share * lead, z=9 * share * roll)
+    # O olhar fica à frente, com um leve atraso em relação aos ombros.
+    late = math.cos(2 * math.pi * (phase - 0.06)) if moving else 0.0
+    pose["Neck"] = rot(x=-13, y=5 * lead)
+    pose["Head"] = rot(x=-22 + 1.5 * surge, y=4 * late, z=-3 * roll)
+
+    for side, s, offset in (("Left", 1, 0.0), ("Right", -1, 0.5)):
+        if moving:
+            pull, lift = pull_and_return(phase + offset, ELBOW_DUTY)
+            draw = leg_stroke(phase + offset + 0.5)
+        else:
+            pull, lift, draw = (0.62, 0.0, 0.0) if side == "Left" else (0.45, 0.0, 0.35)
+        # A escápula acompanha o braço.
+        pose[side + "Shoulder"] = rot(y=-(mix(-6, 16, pull) + 5 * lift) * s)
+        stance = CRAWL_CYCLE * ELBOW_DUTY
+        elbow = Vector(((0.215 + 0.03 * lift) * s, -0.315 - stance * (pull - 0.5), 0.048 + 0.055 * lift))
+        hand = elbow + Vector((-0.055 * s, -0.25, -0.006 + 0.012 * lift))
+        forearm_down(pose, side, elbow, hand, curl=34 + 10 * lift)
+
+        foot = Vector(((0.150 + 0.045 * draw) * s, 0.980 - LEG_DRAW * draw, 0.082))
+        # Recolhida, a perna deita de lado; estendida, o joelho volta ao chão.
+        pole = Vector((mix(0.7, 1.0, draw) * s, 0, mix(-0.35, 0.0, draw)))
+        reach(pose, side + "UpperLeg", side + "LowerLeg", side + "Foot", foot, pole,
+              Vector((0, 0, -1)), Vector((1, 0, 0)), 1)
+        pose[side + "Foot"] = rot(x=mix(58, 34, draw))
+    return pose
+
+
+def all_fours():
+    """Passagem entre agachado e deitado."""
+    return on_ground(0.16, 0.53, 74, 6, 40, [(0.17, -0.40, 0.05)] * 2, [(0.11, 0.55, 0.095)] * 2,
+                     knee_pole=(0.1, -0.6, -1), elbow_pole=(0.4, 1, 0), point=48)
+
+
+def kneeling():
+    """Primeiro gesto ao deitar: as mãos buscam o chão."""
+    return on_ground(0.07, 0.53, 55, 14, 34, [(0.17, -0.38, 0.14)] * 2, [(0.10, 0.30, 0.12)] * 2,
+                     knee_pole=(0.1, -1, -0.3), elbow_pole=(0.4, 1, 0), point=62)
+
+
+def grounded(keys):
+    """Passa de uma pose a outra quadro a quadro, sem afundar os pés.
+
+    Entre duas poses, cada junta gira por conta própria e o pé pode descer
+    abaixo do chão. Aqui, o corpo sobe o quanto for preciso para evitar isso.
+    """
+    frames = []
+    for (start, a), (end, b) in zip(keys, keys[1:]):
+        count = max(1, round((end - start) * FPS))
+        for i in range(count + (end == keys[-1][0])):
+            t = smooth(i / count)
+            pose = {"_hips": a["_hips"].lerp(b["_hips"], t)}
+            for bone in BONES:
+                first, last = (p.get(bone, Matrix.Identity(3)).to_quaternion() for p in (a, b))
+                pose[bone] = first.slerp(last, t).to_matrix()
+            lowest = min(world(pose, side + "Toes")[1].z for side in ("Left", "Right"))
+            pose["_hips"].z += max(0.0, 0.03 - lowest)
+            frames.append((mix(start, end, i / count), pose))
+    return frames
+
+
 def apply_pose(armature, pose, frame):
     for bone in armature.pose.bones:
         rest = bone.bone.matrix_local.to_3x3()
         delta = pose.get(bone.name, Matrix.Identity(3))
-        bone.rotation_quaternion = (rest.inverted() @ delta @ rest).to_quaternion()
+        rotation = (rest.inverted() @ delta @ rest).to_quaternion()
+        # Uma rotação tem dois quatérnions. Usar o mais próximo do anterior
+        # evita que o membro dê a volta entre dois quadros-chave.
+        rotation.make_compatible(bone.rotation_quaternion)
+        bone.rotation_quaternion = rotation
         bone.keyframe_insert("rotation_quaternion", frame=frame)
     hips = armature.pose.bones["Hips"]
     hips.location = hips.bone.matrix_local.to_3x3().inverted() @ pose["_hips"]
@@ -487,6 +701,13 @@ def add_animation(armature, name, keys):
 
 def cycle(pose_at, period, samples):
     return [(period * i / samples, pose_at((i / samples) % 1)) for i in range(samples + 1)]
+
+
+def check_crawl():
+    """Mostra as folgas do rastejo, para achar juntas no chão ou no ar."""
+    for name in ("LeftLowerArm", "LeftHand", "LeftLowerLeg", "LeftFoot", "LeftToes"):
+        heights = [world(prone(i / 32), name)[1].z for i in range(32)]
+        print(f"RASTEJO {name}: {min(heights):.3f} a {max(heights):.3f} m")
 
 
 def build_animations(armature):
@@ -519,6 +740,20 @@ def build_animations(armature):
     rest, crouch = standing(), standing(drop=0.17, lean=22, swing=18, elbow=28)
     add_animation(armature, "land", [(0.0, standing(drop=0.10, lean=14, swing=-10, elbow=30)),
                                      (0.10, standing(drop=0.21, lean=26, swing=10, elbow=30)), (0.40, rest)])
+    # Agachar e rastejar
+    sneak = gait(period=CROUCH_PERIOD, speed=CROUCH_SPEED, front=-0.27, duty=0.62, lift=0.07, toe_off=32, heel_rise=0.09,
+                 strike=-6, drop=0.37, bob=0.010, lean=30, arms=CROUCH_ARMS, twist=7)
+    add_animation(armature, "crouch_walk-loop", cycle(lambda p: tilted(sneak(p), 26), CROUCH_PERIOD, 28))
+
+    def crouched(breath=0.0):
+        return tilted(standing(drop=0.41, lean=32, breath=breath, swing=-34, elbow=58, foot_z=(ANKLE_Z, ANKLE_Z + 0.06),
+                               pitch=(0, 30), foot_y=(-0.17, 0.17)), 28)
+
+    add_animation(armature, "crouch_idle-loop", cycle(lambda p: crouched(1.4 * math.sin(2 * math.pi * p)), 3.2, 16))
+    add_animation(armature, "crawl-loop", cycle(prone, CRAWL_PERIOD, 32))
+    add_animation(armature, "crawl_idle-loop", cycle(lambda p: prone(breath=1.5 * math.sin(2 * math.pi * p)), 3.2, 16))
+    add_animation(armature, "lie_down", grounded([(0.0, crouched()), (0.17, kneeling()), (0.35, all_fours()), (0.5, all_fours()), (0.9, prone())]))
+    add_animation(armature, "get_up", grounded([(0.0, prone()), (0.4, all_fours()), (0.55, all_fours()), (0.73, kneeling()), (0.9, crouched())]))
     # Tenta pular, estica o corpo, não sai do chão e perde o fôlego.
     strain = standing(drop=0.0, lean=2, swing=-26, elbow=30, foot_z=ANKLE_Z + 0.02, pitch=8)
     slump = standing(drop=0.08, lean=30, swing=-16, elbow=14, head=10)
@@ -538,6 +773,7 @@ def main():
             vertex.co = proportion(vertex.co)
     armature = build_armature()
     bind(body, details, armature)
+    check_crawl()
     build_animations(armature)
     bpy.ops.export_scene.gltf(filepath=OUTPUT, export_format="GLB", export_animation_mode="NLA_TRACKS",
                               export_yup=True, export_force_sampling=True, export_optimize_animation_size=False)

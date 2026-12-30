@@ -58,6 +58,7 @@ No editor, F5 executa o projeto e F8 encerra.
 godot --headless --path . --script res://tests/test_foundation.gd   # cena e textos
 godot --headless --path . --script res://tests/test_stamina.gd      # regras da stamina
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
+godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.

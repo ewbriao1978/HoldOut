@@ -2,6 +2,18 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.3.0 (30/12/2026)
+
+### Adicionado
+
+- Agachar e rastejar (Fase 5B), com animações próprias e passagem gradual entre as posturas.
+- Rastejo sobre os antebraços: o cotovelo avança com o joelho oposto, uma perna empurra e a outra é arrastada.
+- Colisor que acompanha a postura. O personagem só se levanta se houver espaço, e o jogo avisa quando não há.
+- Recuo sem girar ao rastejar, para sair de passagens estreitas.
+- Câmera que acompanha a altura do corpo.
+- Duas passagens baixas na área de teste, de 1,30 m e de 70 cm.
+- Teste automático das posturas.
+
 ## 0.2.0 (30/12/2026)
 
 ### Adicionado

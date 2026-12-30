@@ -10,9 +10,11 @@ Main                          scenes/main/main.tscn
 ├── Hud                       scenes/ui/hud.tscn
 └── Interface                 título e controles, provisórios
 
-Player (CharacterBody3D)      player.gd: movimento, pulo e degraus
+Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Collision                 cápsula de 1,76 m (o modelo tem 1,73 m)
+├── HeadCollision             esfera da cabeça, ativa só ao rastejar
 ├── Stamina (Node)            stamina.gd: fôlego e suas regras
+├── Posture (Node)            posture.gd: postura, colisor e espaço livre
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── Breath                respiração ofegante
@@ -31,12 +33,21 @@ Player (CharacterBody3D)      player.gd: movimento, pulo e degraus
    - `player_body.gd` toca a animação e o som de esforço;
    - `hud.gd` pulsa a barra e mostra o texto.
 
+### O caminho de uma mudança de postura
+
+1. O jogador aperta C. `player.gd` pede a nova postura a `Posture`.
+2. `Posture` testa se um colisor daquela altura cabe no lugar, com `intersect_shape`.
+3. **Cabe:** ajusta o colisor e emite `changed`. `player_body.gd` troca a animação. A câmera e a velocidade consultam a postura atual.
+4. **Não cabe:** emite `blocked`, e `hud.gd` mostra o aviso.
+
 | Signal | Emissor | Ouvintes |
 |---|---|---|
 | `changed(value, maximum)` | Stamina | Hud |
 | `tired_changed(is_tired)` | Stamina | Hud, Body |
 | `jump_denied` | Player | Hud, Body |
 | `landed` | Player | Body |
+| `changed(kind, previous)` | Posture | Body |
+| `blocked` | Posture | Hud |
 | `jump_started` | Player | Body |
 | `jumped` | Player | Body |
 
@@ -112,6 +123,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal e traduções |
 | `test_stamina.gd` | Regras da stamina, isoladas |
+| `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |
 
 Eles cobrem regras e medidas. A sensação de movimento, a câmera e o visual precisam ser avaliados jogando.

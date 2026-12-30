@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -15,7 +15,7 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 | Andar | 1,5 m/s | Sim | Recupera |
 | Correr | 4,5 m/s | Sim | Gasta 12/s |
 | Agachado | 1,0 m/s | Não; o botão levanta | Recupera |
-| Rastejando | 0,5 m/s | Não | Recupera devagar |
+| Rastejando | 0,5 m/s | Não; o botão levanta | Recupera pela metade |
 
 **Proposta de comportamento:**
 
@@ -23,7 +23,22 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 - braços soltos: ao andar, quase retos, dobrando pouco à frente; ao correr, cotovelos perto de 90° e mãos do quadril ao peito;
 - pulo baixo, de cerca de 0,5 m, em cinco fases: agacha com os braços para trás (0,1 s), estica o corpo, encolhe as pernas no ponto mais alto, estende-as e amortece com os joelhos dobrados;
 - subidas reduzem a velocidade, e raízes e degraus de até 30 cm não travam o personagem;
-- o colisor acompanha a postura, e o personagem só levanta se houver altura livre.
+- o colisor acompanha a postura: 1,76 m em pé, 1,20 m agachado e 0,56 m rastejando.
+
+### Agachar e rastejar
+
+| Ação | Teclado | Controle |
+|---|---|---|
+| Agachar ou levantar | C ou Ctrl | B |
+| Rastejar ou levantar | Z | Cruz direcional, para baixo |
+| Levantar | Espaço | A |
+
+- **Levantar exige espaço.** Sob um teto baixo, quem rasteja se ergue só até agachar. Se nem isso couber, o jogo mostra o aviso `WARNING_NO_ROOM`.
+- **Deitar também exige espaço** à frente, para a cabeça.
+- **Rastejando, o corpo só avança para onde aponta** e gira devagar. Pedir para trás faz recuar sem girar.
+- Deitar e se erguer do chão leva 0,9 s, sem andar. Quem deita correndo ainda desliza um pouco.
+- Rastejando, passa sobre raízes e degraus de até 15 cm. Ao cair de uma borda, deixa de rastejar.
+- Correr não tem efeito enquanto estiver abaixado.
 
 ## Stamina
 
@@ -60,7 +75,8 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 
 - distância de 3 m, que diminui perto de obstáculos;
 - colide com troncos, rochas e paredes;
-- ainda não feito: aproximar ao interagir e acompanhar a postura;
+- acompanha a altura da postura;
+- ainda não feito: aproximar ao interagir;
 - ainda não feito: ignorar folhas, e a folhagem que cobre a visão fica translúcida.
 
 ## Interação e coleta
