@@ -91,6 +91,20 @@ Fase 2, em 30/12/2026: 1280 × 720, notebook na tomada, perfil de energia equili
 
 São medições únicas de 10 segundos, com até 133 MB de memória de vídeo. **Não representam a floresta final.**
 
+### Floresta de estudo
+
+Planejamento da Fase 6, em 30/12/2026: 1280 × 720, Forward+, V-Sync desligado, 5 segundos por ponto. Foram 150 × 150 m com 570 árvores e 14 mil plantas baixas, usando os modelos atuais.
+
+| Versão | Clareira: média / 1% mais lento | Dentro da mata: média / 1% mais lento |
+|---|---|---|
+| Árvores atuais, sem simplificação | 53 / 48 FPS | 42 / 40 FPS |
+| Árvores atuais, simplificadas à distância | 82 / 74 FPS | 64 / 60 FPS |
+| Árvores 1,9 vez maiores, simplificadas | 55 / 51 FPS | 43 / 41 FPS |
+
+A memória de vídeo ficou em 161 MB. O teste foi em chão plano, sem água, sem colisão nos troncos e sem vento, então a cena final será mais pesada.
+
+A simplificação vale para o bloco inteiro de plantas. Blocos grandes com alcance curto apagam plantas próximas: use blocos de até 10 m na vegetação baixa e some meia diagonal ao alcance.
+
 ## Problemas conhecidos
 
 ### O renderizador Compatibility usa a placa Intel

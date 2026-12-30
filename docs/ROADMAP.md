@@ -11,7 +11,11 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 4 | Documentação técnica e GDD | Concluída |
 | 5A | Andar, correr e pular | Concluída |
 | 5B | Agachar e rastejar | Concluída |
-| 5C | Pegar um item | Implementada, aguardando avaliação do Eduardo |
+| 5C | Pegar um item | Concluída |
+| 6A | Lugar: terreno | Autorizada, em andamento |
+| 6B | Lugar: floresta | Planejada, não autorizada |
+| 6C | Lugar: igarapé | Planejada, não autorizada |
+| 6D | Lugar: clareira do acidente | Planejada, não autorizada |
 
 ## Fase 5: primeiro protótipo
 
@@ -48,11 +52,74 @@ Pronta quando:
 
 **Fora da Fase 5:** fome, sede, fauna, inventário completo, enciclopédia e construção.
 
+## Fase 6: Lugar
+
+O plano foi aprovado em 30/12/2026. Cada etapa ainda precisa de autorização própria.
+
+**Objetivo:** trocar a área de teste por um primeiro pedaço da região, de 150 × 150 m, que dê vontade de explorar e rode a 30 FPS estáveis. O mapa está no [GDD](GDD.md#primeira-área).
+
+O lugar terá uma cena própria. A área de teste continua existindo em uma cena separada, porque os testes automáticos dependem dela.
+
+### 6A. Terreno
+
+Relevo ondulado, leito do igarapé já escavado, chão com texturas de folhas secas, terra e pedra, e limites naturais.
+
+Pronta quando:
+
+- dá para ir a pé do local da queda ao igarapé e ao abrigo;
+- os caminhos têm até 30° de inclinação, e as encostas de limite, mais de 60° (o personagem sobe até 45°);
+- nenhum ponto da borda permite sair do mapa nem cair dele;
+- andar, rastejar e pegar itens funcionam em ladeira;
+- os testes antigos continuam passando.
+
+### 6B. Floresta
+
+Árvores emergentes, dossel, palmeiras, arbustos e plantas baixas, mais altas e densas do que as atuais. Versões simplificadas à distância e colisão só nos troncos.
+
+Pronta quando:
+
+- dentro da mata, as copas cobrem a maior parte do céu;
+- o 1% de quadros mais lento fica acima de 35 FPS em todos os pontos medidos, com reserva para clima e fauna;
+- a câmera não treme nem atravessa troncos;
+- nenhuma planta próxima aparece ou some de repente.
+
+### 6C. Igarapé
+
+Água rasa e transparente, com correnteza leve, pedras e margens úmidas. O personagem atravessa a pé, mais devagar.
+
+Pronta quando:
+
+- a água acompanha o leito, sem falhas nas margens;
+- atravessar reduz a velocidade, e o personagem não rasteja dentro da água;
+- o desempenho da 6B se mantém.
+
+### 6D. Clareira do acidente
+
+Destroços provisórios de um monomotor fictício, árvores quebradas, objetos espalhados e a rocha que pode servir de abrigo.
+
+Pronta quando:
+
+- a cena conta a queda sem texto;
+- o avião não tem marca nem matrícula real;
+- dá para reconhecer a clareira de longe e voltar a ela;
+- o jogo começa ali.
+
+**Fora da Fase 6:** dia e noite, clima, som ambiente, beber água, nadar, fauna, abrigo funcional e a cena da queda.
+
+### Riscos
+
+| Risco | Cuidado |
+|---|---|
+| Folhagem pesada demais | Medir ao fim de cada etapa e reduzir densidade antes de detalhe |
+| Câmera presa entre troncos | Teste automático em um corredor de árvores |
+| Item encostado no chão inclinado | O raio de alcance pode bater no terreno; testar em ladeira |
+| Repositório maior | Gerar por script e reaproveitar texturas; decidir o Git LFS se passar de 100 MB |
+
 ## Depois do protótipo
 
 Ordem sugerida, sujeita a revisão:
 
-1. **Lugar:** terreno, floresta, clareira do acidente e igarapé. Medir o desempenho com vegetação real.
+1. **Lugar:** detalhado na Fase 6, acima.
 2. **Ambiente:** dia e noite, clima e áudio.
 3. **Sobrevivência:** interações, inventário e indicadores. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
 4. **Salvamento.** Vale antecipá-lo: quanto mais sistemas existirem, mais difícil será incluí-lo.

@@ -97,10 +97,24 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Alternativa:** uma animação para cada altura, sem precisão; ou só cinemática inversa, sem movimento natural do corpo.
 **Limite:** os dedos não se ajustam à forma do item.
 
+### T14. Terreno nativo do Godot, gerado por script
+
+| Opção | A favor | Contra |
+|---|---|---|
+| **Nativo: mapa de alturas gerado por script, malha em blocos e `HeightMapShape3D`** (escolhida) | Sem dependência; suficiente para 150 × 150 m; fácil de testar; ensina Godot | Não se esculpe com o mouse; não faz saliências, que ficam para as rochas |
+| [Terrain3D 1.1](https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable) | Escultura e pintura no editor, níveis de detalhe e vegetação; licença MIT; aceita o Godot 4.8 | Extensão externa em C++, que precisa acompanhar cada versão do Godot; mais do que esta área pede |
+| Malha única feita no Blender | Usa o fluxo atual | Ajustes lentos; pior divisão em blocos |
+
+**Reavaliar** se o mapa passar de cerca de 500 × 500 m ou se esculpir à mão fizer falta.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
 - Câmera no estilo dos Tomb Raider modernos, sobre o ombro.
+- Fase 6 em quatro etapas ([ROADMAP.md](ROADMAP.md#fase-6-lugar)) e mapa da primeira área ([GDD.md](GDD.md#primeira-área)).
+- Igarapé raso, atravessado a pé; não há nado nesta fase.
+- O corpo do piloto é apenas sugerido, não mostrado.
+- Angelim-vermelho e paxiúba entram na floresta.
 
 ## Propostas aguardando aprovação
 

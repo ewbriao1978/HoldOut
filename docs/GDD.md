@@ -54,6 +54,38 @@ Cerca de 150 × 150 metros, com:
 - formações rochosas e pequenas elevações;
 - um local possível para abrigo.
 
+**Mapa** (cerca de 5 m por letra na horizontal; `~` é o igarapé e `▲`, terreno alto):
+
+```text
+              N: paredão de rocha
+   ┌────────────────────────────────┐
+   │▲▲▲▲▲▲  [abrigo sob a rocha] ▲▲ │
+   │   ~ ~                       ▲▲ │
+   │     ~ ~      mata alta      ▲▲ │
+   │       ~ ~                   ▲▲ │
+ O │  mirante ~ ~   açaizal      ▲▲ │ L
+   │     ▲      ~ ~               ▲ │
+   │              ~ ~             ▲ │
+   │  [clareira     ~ ~           ▲ │
+   │   do acidente]   ~ ~         ▲ │
+   │                    ~ ~       ▲ │
+   └────────────────────────────────┘
+              S: rio com correnteza
+```
+
+| Lado | O que detém o jogador |
+|---|---|
+| Norte | Paredão de rocha, do tipo inselberg |
+| Leste | Encosta íngreme |
+| Sul | Rio com correnteza; a margem é alta e fechada por raízes e pedras |
+| Oeste | Mata fechada, com rochas e troncos caídos |
+
+- **Queda:** o jogo começa na clareira. O rasgo nas copas aponta de onde o avião veio.
+- **Igarapé:** perto da queda, mas escondido pela mata. A mudança na vegetação dá a pista.
+- **Paredão:** visível de várias partes do mapa; serve de referência para não se perder.
+- **Mirante:** pequena elevação de onde se veem o paredão e a clareira.
+- **Abrigo:** o ponto mais distante da queda, para dar motivo à travessia.
+
 ### Limites do mapa
 
 Os limites são naturais: rios com correnteza, encostas, morros, desfiladeiros e mata fechada. O jogador deve entender o obstáculo ao olhar para ele. Paredes invisíveis evidentes não são aceitas.
