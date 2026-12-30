@@ -59,6 +59,7 @@ godot --headless --path . --script res://tests/test_foundation.gd   # cena e tex
 godot --headless --path . --script res://tests/test_stamina.gd      # regras da stamina
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
+godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd   # coleta de itens
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.

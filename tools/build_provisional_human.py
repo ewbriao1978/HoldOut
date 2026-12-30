@@ -492,7 +492,7 @@ def world(pose, name):
     """Rotação e posição de um osso, somando as dos pais."""
     head, _, parent = BONES[name]
     if parent is None:
-        return pose[name], head + pose["_hips"]
+        return pose.get(name, Matrix.Identity(3)), head + pose["_hips"]
     rotation, position = world(pose, parent)
     return rotation @ pose.get(name, Matrix.Identity(3)), position + rotation @ (head - BONES[parent][0])
 
@@ -703,6 +703,70 @@ def cycle(pose_at, period, samples):
     return [(period * i / samples, pose_at((i / samples) % 1)) for i in range(samples + 1)]
 
 
+# --- Pegar itens -----------------------------------------------------------
+# A mão direita vai a um ponto típico de cada altura. No jogo, a cinemática
+# inversa do Godot corrige a diferença até o item real.
+
+PICK_TIME, PICK_GRAB = 1.2, 0.5
+
+
+def right_hand(pose, wrist, pole=(-0.8, 0.5, -0.4), curl=30):
+    forearm = reach(pose, "RightUpperArm", "RightLowerArm", "RightHand", Vector(wrist), Vector(pole),
+                    Vector((-1, 0, 0)), Vector((0, 0, 1)), 1)
+    pose["RightHand"] = rot(y=-8)
+    pose["RightMiddleProximal"] = rot(y=-curl)
+    pose["RightMiddleIntermediate"] = rot(y=-curl * 1.3)
+    return forearm
+
+
+def looking_down(pose, angle):
+    pose["Neck"] = rot(x=angle * 0.4) @ pose["Neck"]
+    pose["Head"] = rot(x=angle * 0.6) @ pose["Head"]
+    return pose
+
+
+def squat_reach():
+    """Joelhos dobrados, uma mão no joelho e a outra no chão."""
+    pose = tilted(standing(drop=0.51, lean=52, foot_y=(-0.19, 0.20), foot_z=(ANKLE_Z, ANKLE_Z + 0.09), pitch=(0, 42)), 36)
+    # O ombro direito avança e desce na direção do item.
+    pose["UpperChest"] = pose["UpperChest"] @ rot(y=9, z=12)
+    pose["RightShoulder"] = rot(z=12) @ rot(y=-8)
+    knee = world(pose, "LeftLowerLeg")[1]
+    reach(pose, "LeftUpperArm", "LeftLowerArm", "LeftHand", knee + Vector((0.02, 0.02, 0.09)), Vector((1, 0.6, 0)),
+          Vector((1, 0, 0)), Vector((0, 0, 1)), -1)
+    right_hand(pose, (-0.05, -0.52, 0.11))
+    return looking_down(pose, 26)
+
+
+def pick_animation(rest, reaching, stowing):
+    return grounded([(0.0, rest), (PICK_GRAB, reaching), (0.62, reaching), (0.95, stowing), (PICK_TIME, rest)])
+
+
+def build_picking(armature, crouched):
+    def upright(wrist, lean, down, shrug=0):
+        pose = standing(drop=0.02, lean=lean, foot_y=(-0.13, 0.12))
+        pose["RightShoulder"] = rot(z=8) @ rot(y=shrug)
+        right_hand(pose, wrist)
+        return looking_down(pose, down)
+
+    # Guardar: a mão leva o item ao bolso de trás.
+    stow = standing(lean=4)
+    right_hand(stow, (-0.23, 0.07, 0.94), pole=(-0.5, 1, 0.1), curl=45)
+    looking_down(stow, 8)
+    low_stow = crouched()
+    right_hand(low_stow, (-0.24, 0.02, 0.56), pole=(-0.6, 1, 0.2), curl=45)
+
+    add_animation(armature, "pick_low", pick_animation(standing(), squat_reach(), stow))
+    add_animation(armature, "pick_mid", pick_animation(standing(), upright((-0.06, -0.45, 0.98), 20, 16), stow))
+    add_animation(armature, "pick_high", pick_animation(standing(), upright((-0.09, -0.44, 1.56), 6, -8, shrug=20), stow))
+    add_animation(armature, "pick_crouch", pick_animation(crouched(), squat_reach(), low_stow))
+
+    ahead, tucked = prone(), prone()
+    right_hand(ahead, (-0.10, -0.86, 0.07), pole=(-1, 0.2, 0.1))
+    right_hand(tucked, (-0.10, -0.50, 0.07), pole=(-1, 0.3, 0.0), curl=45)
+    add_animation(armature, "pick_crawl", pick_animation(prone(), ahead, tucked))
+
+
 def check_crawl():
     """Mostra as folgas do rastejo, para achar juntas no chão ou no ar."""
     for name in ("LeftLowerArm", "LeftHand", "LeftLowerLeg", "LeftFoot", "LeftToes"):
@@ -754,6 +818,7 @@ def build_animations(armature):
     add_animation(armature, "crawl_idle-loop", cycle(lambda p: prone(breath=1.5 * math.sin(2 * math.pi * p)), 3.2, 16))
     add_animation(armature, "lie_down", grounded([(0.0, crouched()), (0.17, kneeling()), (0.35, all_fours()), (0.5, all_fours()), (0.9, prone())]))
     add_animation(armature, "get_up", grounded([(0.0, prone()), (0.4, all_fours()), (0.55, all_fours()), (0.73, kneeling()), (0.9, crouched())]))
+    build_picking(armature, crouched)
     # Tenta pular, estica o corpo, não sai do chão e perde o fôlego.
     strain = standing(drop=0.0, lean=2, swing=-26, elbow=30, foot_z=ANKLE_Z + 0.02, pitch=8)
     slump = standing(drop=0.08, lean=30, swing=-16, elbow=14, head=10)

@@ -4,7 +4,7 @@ Jogo 3D de sobrevivência, exploração e aventura, para um jogador e sem intern
 
 Um avião pequeno cai em uma região tropical isolada. O passageiro, uma pessoa comum, precisa sobreviver, entender o ambiente e encontrar uma saída. A região, Tumucumaque, é fictícia e inspirada nas Montanhas do Tumucumaque, no norte do Brasil.
 
-**Situação:** versão 0.3.0. Há um protótipo com personagem, movimento, agachar, rastejar, stamina e câmera em uma área de teste. Ainda não há sobrevivência nem floresta.
+**Situação:** versão 0.4.0. Há um protótipo com personagem, movimento, agachar, rastejar, coleta de itens, stamina e câmera em uma área de teste. Ainda não há sobrevivência nem floresta.
 
 ## Executar
 
@@ -24,6 +24,7 @@ godot --path .      # executa
 | Pular | Espaço | X / A |
 | Agachar | C ou Ctrl | Círculo / B |
 | Rastejar | Z | Cruz direcional, para baixo |
+| Pegar item | E | Quadrado / X |
 | Câmera | Mouse | Direcional direito |
 | Soltar o mouse | Esc (clique para prender de novo) | |
 

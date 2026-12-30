@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -76,14 +76,30 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 - distância de 3 m, que diminui perto de obstáculos;
 - colide com troncos, rochas e paredes;
 - acompanha a altura da postura;
-- ainda não feito: aproximar ao interagir;
+- aproxima-se ao pegar um item;
 - ainda não feito: ignorar folhas, e a folhagem que cobre a visão fica translúcida.
 
 ## Interação e coleta
 
 **Definido:** o personagem pega itens no cenário.
 
-**Proposta:** o jogo escolhe um item por vez, considerando distância, direção do olhar e obstáculos. O item destacado é sempre o que será pego. A animação varia entre o chão e a altura da mão.
+**Como funciona:**
+
+1. **Escolha.** O jogo destaca um item por vez, até 1,3 m, considerando a distância e o olhar da câmera. O item precisa estar na tela. O destacado é sempre o que será pego.
+2. **Obstáculos.** Nada sólido pode ficar entre o item e os olhos, nem entre ele e o ombro.
+3. **Aproximação.** Ao apertar E, o personagem dá um passo até a distância certa e se vira para o item.
+4. **Coleta.** A mão chega ao item, ele passa para a mão e é guardado no bolso, em 1,2 s. Outros comandos esperam.
+5. **Desistência.** Se algo entrar no caminho, a coleta para com o aviso `WARNING_OUT_OF_REACH`.
+
+| Situação | Altura do item |
+|---|---|
+| Em pé, abaixando-se | Até 0,85 m |
+| Em pé, à frente | De 0,85 a 1,30 m |
+| Em pé, no alto | De 1,30 a 1,75 m |
+| Agachado | Até 0,90 m |
+| Rastejando, só à frente | Até 0,35 m |
+
+Ainda não há inventário: o item pego desaparece. Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 ## Sobrevivência
 

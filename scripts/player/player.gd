@@ -28,6 +28,7 @@ var _windup_left := -1.0
 
 @onready var stamina: Stamina = $Stamina
 @onready var posture: Posture = $Posture
+@onready var interactor: Interactor = $Interactor
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -40,10 +41,15 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y -= _gravity * delta
 
+	_update_interaction(delta)
 	var direction := _wanted_direction()
+	var look := direction
+	if interactor.is_busy():
+		direction = interactor.approach_direction()
+		look = interactor.facing()
 	_update_posture()
 	if posture.is_crawling():
-		direction = _crawl(direction, delta)
+		direction = _crawl(direction, look, delta)
 	_update_running(direction, delta)
 	if Input.is_action_just_pressed("jump"):
 		_try_jump()
@@ -56,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		_body.lean_on(get_floor_normal() if is_on_floor() else Vector3.UP, delta)
 	else:
 		_body.lean_on(Vector3.UP, delta)
-		_body.face(direction, config.turn_rate, delta)
+		_body.face(look, config.turn_rate, delta)
 	if is_on_floor() and not was_on_floor and _time_off_floor > 0.2:
 		landed.emit()
 
@@ -67,11 +73,26 @@ func _wanted_direction() -> Vector3:
 	return Basis(Vector3.UP, _camera_rig.yaw) * Vector3(input.x, 0.0, input.y)
 
 
+## Verdadeiro quando o corpo está livre para pegar algo.
+func can_interact() -> bool:
+	return is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
+
+
+func _update_interaction(delta: float) -> void:
+	if interactor.is_busy() and _time_off_floor > CRAWL_FALL_TIME:
+		interactor.cancel()
+	interactor.step(delta)
+	if Input.is_action_just_pressed("interact") and can_interact():
+		interactor.pick()
+
+
 func _update_posture() -> void:
 	stamina.recovery_factor = posture.config.crawl_recovery if posture.is_crawling() else 1.0
 	if posture.is_crawling() and _time_off_floor > CRAWL_FALL_TIME:
 		posture.rise(_body.basis)
 	if not is_on_floor() or _windup_left >= 0.0 or _denied_time_left > 0.0 or posture.transition_left > 0.0:
+		return
+	if interactor.is_busy():
 		return
 	if Input.is_action_just_pressed("crouch"):
 		var wanted := Posture.Kind.CROUCHING
@@ -87,12 +108,12 @@ func _update_posture() -> void:
 
 ## Deitado, o corpo só anda na direção em que aponta. Um pedido para trás
 ## faz recuar sem girar, o que permite sair de uma passagem estreita.
-func _crawl(direction: Vector3, delta: float) -> Vector3:
-	if direction.length() < 0.1 or posture.transition_left > 0.0:
+func _crawl(direction: Vector3, look: Vector3, delta: float) -> Vector3:
+	if look.length() < 0.1 or posture.transition_left > 0.0:
 		return Vector3.ZERO
-	var backwards := direction.normalized().dot(_body.forward()) < -0.5
+	var backwards := look.normalized().dot(_body.forward()) < -0.5
 	var before := _body.rotation
-	_body.face(-direction if backwards else direction, posture.config.crawl_turn_rate, delta)
+	_body.face(-look if backwards else look, posture.config.crawl_turn_rate, delta)
 	if not posture.aim_head(_body.basis):
 		_body.rotation = before
 	return _body.forward() * direction.dot(_body.forward())
@@ -104,6 +125,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 		and direction.length() > 0.5
 		and stamina.can_run()
 		and not posture.is_low()
+		and not interactor.is_busy()
 		and _denied_time_left <= 0.0
 	)
 	if is_running and is_on_floor():
@@ -112,7 +134,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 
 func _try_jump() -> void:
 	# No ar, o pedido é ignorado: não é falta de força, é falta de chão.
-	if _windup_left >= 0.0 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.5:
+	if interactor.is_busy() or _windup_left >= 0.0 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.5:
 		return
 	if posture.is_low():
 		# Abaixado, o botão de pulo serve para se levantar.

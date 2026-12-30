@@ -10,8 +10,8 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 3 | Fundação do projeto | Concluída |
 | 4 | Documentação técnica e GDD | Concluída |
 | 5A | Andar, correr e pular | Concluída |
-| 5B | Agachar e rastejar | Implementada, aguardando avaliação do Eduardo |
-| 5C | Pegar um item | Não autorizada |
+| 5B | Agachar e rastejar | Concluída |
+| 5C | Pegar um item | Implementada, aguardando avaliação do Eduardo |
 
 ## Fase 5: primeiro protótipo
 

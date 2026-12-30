@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/items/stone.tscn" id="item_stone"]
+[ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
+[ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/environment/emergent_tree.tscn" id="emergent"]
 [ext_resource type="PackedScene" path="res://scenes/environment/canopy_tree.tscn" id="canopy"]
 [ext_resource type="PackedScene" path="res://scenes/environment/acai_palm.tscn" id="palm"]
@@ -144,6 +147,20 @@ size = Vector3(2.4, 0.35, 2.6)
 
 [sub_resource type="BoxShape3D" id="CrawlPassageRoofShape"]
 size = Vector3(2.4, 0.35, 2.6)
+
+[sub_resource type="BoxMesh" id="StandMidMesh"]
+material = ExtResource("stone")
+size = Vector3(0.45, 0.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="StandMidShape"]
+size = Vector3(0.45, 0.9, 0.45)
+
+[sub_resource type="BoxMesh" id="StandHighMesh"]
+material = ExtResource("stone")
+size = Vector3(0.45, 1.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="StandHighShape"]
+size = Vector3(0.45, 1.45, 0.45)
 
 [node name="TestArea" type="Node3D"]
 
@@ -375,3 +392,36 @@ mesh = SubResource("CrawlPassageRoofMesh")
 [node name="RoofCollision" type="CollisionShape3D" parent="CrawlPassage"]
 position = Vector3(0, 0.875, 0)
 shape = SubResource("CrawlPassageRoofShape")
+
+[node name="StandMid" type="StaticBody3D" parent="."]
+position = Vector3(1.6, 0.45, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="StandMid"]
+mesh = SubResource("StandMidMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="StandMid"]
+shape = SubResource("StandMidShape")
+
+[node name="StandHigh" type="StaticBody3D" parent="."]
+position = Vector3(-1.6, 0.725, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="StandHigh"]
+mesh = SubResource("StandHighMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="StandHigh"]
+shape = SubResource("StandHighShape")
+
+[node name="StoneGround" parent="." instance=ExtResource("item_stone")]
+position = Vector3(1.3, 0.04, 4.0)
+
+[node name="BranchGround" parent="." instance=ExtResource("dry_branch")]
+position = Vector3(-1.3, 0.025, 4.0)
+
+[node name="BottleMid" parent="." instance=ExtResource("water_bottle")]
+position = Vector3(1.6, 1.0, 2.08)
+
+[node name="StoneHigh" parent="." instance=ExtResource("item_stone")]
+position = Vector3(-1.6, 1.49, 2.1)
+
+[node name="BottleInside" parent="." instance=ExtResource("water_bottle")]
+position = Vector3(8.5, 0.1, 5.6)

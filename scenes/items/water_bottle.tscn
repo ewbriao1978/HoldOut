@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/water_bottle.tres" id="data"]
+
+[sub_resource type="StandardMaterial3D" id="Plastic"]
+transparency = 1
+albedo_color = Color(0.62, 0.8, 0.88, 0.55)
+roughness = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Cap"]
+albedo_color = Color(0.1, 0.25, 0.5, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Label"]
+albedo_color = Color(0.75, 0.78, 0.76, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="BodyMesh"]
+material = SubResource("Plastic")
+top_radius = 0.031
+bottom_radius = 0.033
+height = 0.16
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Shoulder"]
+material = SubResource("Plastic")
+top_radius = 0.013
+bottom_radius = 0.031
+height = 0.035
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CapMesh"]
+material = SubResource("Cap")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.018
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="LabelMesh"]
+material = SubResource("Label")
+top_radius = 0.0335
+bottom_radius = 0.0335
+height = 0.055
+radial_segments = 12
+
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.1
+
+[node name="WaterBottle" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("BodyMesh")
+
+[node name="Shoulder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0775, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("Shoulder")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.104, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("CapMesh")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("LabelMesh")

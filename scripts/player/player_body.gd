@@ -12,18 +12,34 @@ const BLEND := 0.18
 const CROUCH_BLEND := 0.3
 ## Altura mínima da junta dos dedos do pé, em metros.
 const TOE_CLEARANCE := 0.015
+## Distância entre o punho e o centro da palma, em metros.
+const PALM := 0.10
+const PICK_ANIMATIONS: Dictionary[Interactor.Reach, StringName] = {
+	Interactor.Reach.LOW: &"pick_low",
+	Interactor.Reach.MID: &"pick_mid",
+	Interactor.Reach.HIGH: &"pick_high",
+	Interactor.Reach.CROUCH: &"pick_crouch",
+	Interactor.Reach.CRAWL: &"pick_crawl",
+}
 ## Acima desta velocidade, o pouso segue direto para a passada.
 const RUNNING_LANDING_SPEED := 2.0
 
 var _one_shot_left := 0.0
 var _step_offset := 0.0
 var _blend := BLEND
+var _hand: BoneAttachment3D
+var _arm_ik: TwoBoneIK3D
+var _hand_target: Node3D
+var _arm_tween: Tween
+## Item para o qual a mão se estende; nulo depois de pego.
+var _reaching_for: PickupItem
 
 @onready var _player: Player = owner
 # Os filhos ficam prontos antes do pai; por isso a busca é direta, sem _player.stamina.
 @onready var _stamina: Stamina = owner.get_node("Stamina")
 @onready var _posture: Posture = owner.get_node("Posture")
 @onready var _model: Node3D = $Model
+@onready var _interactor: Interactor = owner.get_node("Interactor")
 @onready var _animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
 @onready var _skeleton: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
 @onready var _toes: Array[int] = [_skeleton.find_bone("LeftToes"), _skeleton.find_bone("RightToes")]
@@ -33,6 +49,10 @@ var _blend := BLEND
 
 func _ready() -> void:
 	_animation.mixer_applied.connect(_keep_feet_above_ground)
+	_build_arm()
+	_interactor.reach_started.connect(_on_reach_started)
+	_interactor.grabbed.connect(_on_grabbed)
+	_interactor.gave_up.connect(_on_gave_up)
 	_player.jump_started.connect(_on_jump_started)
 	_player.jumped.connect(_on_jumped)
 	_player.landed.connect(_on_landed)
@@ -48,6 +68,7 @@ func _process(delta: float) -> void:
 	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-14.0 * delta))
 	position.y = _step_offset
 	_update_animation()
+	_aim_hand()
 
 
 ## Gira o corpo aos poucos até a direção do movimento.
@@ -106,7 +127,8 @@ func _update_animation() -> void:
 		_play("idle_tired" if _stamina.is_tired else "idle", 1.0)
 	elif speed < (WALK_ANIMATION_SPEED + RUN_ANIMATION_SPEED) * 0.42:
 		# A cadência acompanha a velocidade real, para o pé não deslizar.
-		_play("walk", speed / WALK_ANIMATION_SPEED)
+		var backing := _interactor.is_busy() and _player.velocity.dot(forward()) < 0.0
+		_play("walk", (-speed if backing else speed) / WALK_ANIMATION_SPEED)
 	else:
 		_play("run", speed / RUN_ANIMATION_SPEED)
 
@@ -126,6 +148,74 @@ func _play(animation: StringName, speed: float) -> void:
 	if _animation.current_animation != animation:
 		_animation.play(animation, _blend)
 		_blend = BLEND
+
+
+## Cria a mão que segura o item e a cinemática inversa do braço direito:
+## a animação leva a mão até perto, e a IK a leva ao ponto exato.
+func _build_arm() -> void:
+	_hand = BoneAttachment3D.new()
+	_hand.bone_name = "RightHand"
+	_skeleton.add_child(_hand)
+	var palm := Marker3D.new()
+	palm.name = "Palm"
+	palm.position = Vector3(0.0, PALM, 0.0)
+	_hand.add_child(palm)
+
+	_hand_target = Node3D.new()
+	_hand_target.top_level = true
+	add_child(_hand_target)
+	var pole := Node3D.new()
+	pole.position = Vector3(-1.2, 0.5, -0.4)
+	add_child(pole)
+
+	_arm_ik = TwoBoneIK3D.new()
+	_skeleton.add_child(_arm_ik)
+	_arm_ik.setting_count = 1
+	_arm_ik.set_root_bone_name(0, "RightUpperArm")
+	_arm_ik.set_middle_bone_name(0, "RightLowerArm")
+	_arm_ik.set_end_bone_name(0, "RightHand")
+	_arm_ik.set_target_node(0, _arm_ik.get_path_to(_hand_target))
+	_arm_ik.set_pole_node(0, _arm_ik.get_path_to(pole))
+	_arm_ik.influence = 0.0
+	_arm_ik.active = false
+
+
+func _on_reach_started(item: PickupItem, reach: Interactor.Reach) -> void:
+	var seconds := _interactor.config.pick_time
+	_play_once(PICK_ANIMATIONS[reach], seconds, 0.15)
+	_reaching_for = item
+	_aim_hand()
+	_arm_ik.active = true
+	# Chega um pouco antes, para a mão já estar no item ao fechar.
+	_blend_arm(1.0, seconds * _interactor.config.grab_ratio * 0.85)
+
+
+## A IK move o punho. O alvo desconta a palma, na direção atual da mão.
+func _aim_hand() -> void:
+	if _reaching_for:
+		var fingers := _hand.global_basis.y.normalized()
+		_hand_target.global_position = _reaching_for.global_position - fingers * PALM
+
+
+func _on_grabbed(item: PickupItem) -> void:
+	_reaching_for = null
+	item.take(_hand.get_node("Palm"))
+	_blend_arm(0.0, 0.35)
+
+
+func _on_gave_up() -> void:
+	_reaching_for = null
+	_one_shot_left = 0.0
+	_blend_arm(0.0, 0.2)
+
+
+func _blend_arm(influence: float, seconds: float) -> void:
+	if _arm_tween:
+		_arm_tween.kill()
+	_arm_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE)
+	_arm_tween.tween_property(_arm_ik, "influence", influence, seconds)
+	if influence == 0.0:
+		_arm_tween.tween_callback(func() -> void: _arm_ik.active = false)
 
 
 ## Toca uma vez. Com seconds, ajusta o ritmo para durar esse tempo.

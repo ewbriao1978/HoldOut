@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/stone.tres" id="data"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stone_albedo.png" id="stone_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stone_normal.png" id="stone_normal"]
+
+[sub_resource type="StandardMaterial3D" id="Rock"]
+albedo_texture = ExtResource("stone_albedo")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("stone_normal")
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+
+[sub_resource type="SphereMesh" id="Pebble"]
+material = SubResource("Rock")
+radius = 0.055
+height = 0.11
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.08
+
+[node name="Stone" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 25, 8)
+scale = Vector3(1.15, 0.72, 0.9)
+mesh = SubResource("Pebble")

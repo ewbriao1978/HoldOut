@@ -4,6 +4,8 @@ extends Resource
 
 ## Distância entre o personagem e a câmera, em metros.
 @export var distance := 3.0
+## Distância enquanto o personagem pega um item.
+@export var pick_distance := 2.2
 ## Deslocamento para o lado do ombro direito, em metros.
 @export var shoulder_offset := 0.45
 ## Altura do ponto observado, em metros, em cada postura.

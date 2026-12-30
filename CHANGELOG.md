@@ -2,6 +2,15 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.4.0 (30/12/2026)
+
+### Adicionado
+
+- Pegar itens (Fase 5C): destaque, comando na tela, aproximação e coleta, em pé, agachado ou rastejando.
+- Cinco animações de pegar, escolhidas pela altura do item e pela postura. A mão alcança o ponto exato com cinemática inversa.
+- Três itens de teste: pedra, galho seco e garrafa d'água.
+- Teste automático da coleta.
+
 ## 0.3.0 (30/12/2026)
 
 ### Adicionado

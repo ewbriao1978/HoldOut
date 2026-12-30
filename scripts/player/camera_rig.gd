@@ -18,6 +18,7 @@ var _height := 0.0
 @onready var _player: Player = owner
 @onready var _body: Node3D = owner.get_node("Body")
 @onready var _posture: Posture = owner.get_node("Posture")
+@onready var _interactor: Interactor = owner.get_node("Interactor")
 @onready var _arm: SpringArm3D = $Pitch/Arm
 @onready var _camera: Camera3D = $Pitch/Arm/Camera
 
@@ -51,6 +52,9 @@ func _process(delta: float) -> void:
 	$Pitch.rotation.x = pitch
 
 	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-9.0 * delta))
+	var distance := config.pick_distance if _interactor.is_reaching() else config.distance
+	var length := Vector2(distance, config.shoulder_offset).length()
+	_arm.spring_length = lerpf(_arm.spring_length, length, 1.0 - exp(-4.0 * delta))
 	_height = lerpf(_height, _posture_height(), 1.0 - exp(-config.height_rate * delta))
 	global_position = global_position.lerp(_target_position(), 1.0 - exp(-config.follow_rate * delta))
 	_body.visible = _arm.get_hit_length() > config.hide_body_distance

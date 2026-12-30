@@ -1,6 +1,14 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   Mouse: camera   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up   Mouse: camera   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
 WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position
+WARNING_OUT_OF_REACH,Fora de alcance,Out of reach
+PROMPT_PICK_UP,[{button}] Pegar: {item},[{button}] Pick up: {item}
+BUTTON_INTERACT_KEYBOARD,E,E
+BUTTON_INTERACT_GAMEPAD,X / Quadrado,X / Square
+NOTICE_PICKED_UP,Pegou: {item},Picked up: {item}
+ITEM_STONE,Pedra,Stone
+ITEM_DRY_BRANCH,Galho seco,Dry branch
+ITEM_WATER_BOTTLE,Garrafa d'água,Water bottle

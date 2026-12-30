@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/dry_branch.tres" id="data"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/bark_albedo.png" id="bark_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/bark_normal.png" id="bark_normal"]
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_texture = ExtResource("bark_albedo")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("bark_normal")
+uv1_scale = Vector3(3, 3, 3)
+uv1_triplanar = true
+
+[sub_resource type="CylinderMesh" id="Main"]
+material = SubResource("Bark")
+top_radius = 0.011
+bottom_radius = 0.019
+height = 0.55
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Twig"]
+material = SubResource("Bark")
+top_radius = 0.004
+bottom_radius = 0.009
+height = 0.18
+radial_segments = 12
+
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="DryBranch" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Main" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("Main")
+
+[node name="Twig" type="MeshInstance3D" parent="."]
+position = Vector3(-0.13, 0.01, 0.06)
+rotation_degrees = Vector3(70, 40, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("Twig")
+
+[node name="Twig2" type="MeshInstance3D" parent="."]
+position = Vector3(0.06, 0.012, -0.055)
+rotation_degrees = Vector3(-66, 30, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("Twig")

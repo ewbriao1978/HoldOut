@@ -15,6 +15,7 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── HeadCollision             esfera da cabeça, ativa só ao rastejar
 ├── Stamina (Node)            stamina.gd: fôlego e suas regras
 ├── Posture (Node)            posture.gd: postura, colisor e espaço livre
+├── Interactor (Node)         interactor.gd: escolha do item e coleta
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── Breath                respiração ofegante
@@ -40,6 +41,16 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 3. **Cabe:** ajusta o colisor e emite `changed`. `player_body.gd` troca a animação. A câmera e a velocidade consultam a postura atual.
 4. **Não cabe:** emite `blocked`, e `hud.gd` mostra o aviso.
 
+### O caminho de uma coleta
+
+1. A cada instante, `Interactor` escolhe o melhor item e emite `target_changed`. `hud.gd` mostra o comando.
+2. O jogador aperta E. `player.gd` chama `pick()` e passa a seguir a direção de aproximação.
+3. Na distância certa, `Interactor` emite `reach_started`. `player_body.gd` toca a animação daquela altura e liga a cinemática inversa do braço.
+4. Quando a mão fecha, `grabbed` prende o item à mão.
+5. No fim, `picked` informa os dados do item. O futuro inventário só precisará ouvir esse Signal.
+
+Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a chave do nome em `translations/ui.csv` e uma cena com `pickup_item.gd` em `scenes/items/`.
+
 | Signal | Emissor | Ouvintes |
 |---|---|---|
 | `changed(value, maximum)` | Stamina | Hud |
@@ -48,6 +59,11 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 | `landed` | Player | Body |
 | `changed(kind, previous)` | Posture | Body |
 | `blocked` | Posture | Hud |
+| `target_changed(item)` | Interactor | Hud |
+| `reach_started(item, reach)` | Interactor | Body |
+| `grabbed(item)` | Interactor | Body |
+| `picked(data)` | Interactor | Hud |
+| `gave_up` | Interactor | Hud, Body |
 | `jump_started` | Player | Body |
 | `jumped` | Player | Body |
 
@@ -57,6 +73,7 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 |---|---|---|
 | 1 | `world` | Chão, paredes, troncos e rochas; o jogador e a câmera colidem com ela |
 | 2 | `player` | O personagem |
+| 3 | `interactable` | Itens que podem ser pegos; não bloqueiam a passagem |
 
 ## Princípios
 
@@ -123,6 +140,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal e traduções |
 | `test_stamina.gd` | Regras da stamina, isoladas |
+| `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |
 
