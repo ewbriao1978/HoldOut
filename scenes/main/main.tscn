@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/world/test_area.tscn" id="test_area"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.36, 0.52, 0.62, 1)
 sky_horizon_color = Color(0.72, 0.78, 0.74, 1)
@@ -27,15 +31,6 @@ size = Vector2(150, 150)
 
 [sub_resource type="WorldBoundaryShape3D" id="GroundShape"]
 
-[sub_resource type="StandardMaterial3D" id="ReferenceMaterial"]
-albedo_color = Color(0.55, 0.5, 0.42, 1)
-roughness = 0.9
-
-[sub_resource type="CapsuleMesh" id="ReferenceMesh"]
-material = SubResource("ReferenceMaterial")
-radius = 0.3
-height = 1.8
-
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -54,30 +49,35 @@ mesh = SubResource("GroundMesh")
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("GroundShape")
 
-[node name="HumanScaleReference" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.9, 0)
-mesh = SubResource("ReferenceMesh")
+[node name="TestArea" parent="." instance=ExtResource("test_area")]
 
-[node name="Camera" type="Camera3D" parent="."]
-position = Vector3(0.6, 1.9, 5)
-rotation_degrees = Vector3(-8, 0, 0)
-current = true
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(0, 0, 5)
+
+[node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("hud")]
+player = NodePath("../Player")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Labels" type="VBoxContainer" parent="Interface"]
 offset_left = 32.0
 offset_top = 24.0
-offset_right = 632.0
+offset_right = 900.0
 offset_bottom = 144.0
 
 [node name="Title" type="Label" parent="Interface/Labels"]
 auto_translate_mode = 2
 text = "HOLD OUT"
-theme_override_font_sizes/font_size = 40
-
-[node name="Status" type="Label" parent="Interface/Labels"]
-text = "UI_FOUNDATION_STATUS"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 28
 
 [node name="Developer" type="Label" parent="Interface/Labels"]
 text = "UI_DEVELOPED_BY"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+
+[node name="Controls" type="Label" parent="Interface/Labels"]
+text = "UI_CONTROLS_HINT"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5

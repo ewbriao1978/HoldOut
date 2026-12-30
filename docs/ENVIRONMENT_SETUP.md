@@ -48,10 +48,32 @@ Na pasta do projeto:
 | Abrir o editor | `godot -e --path .` |
 | Executar o jogo | `godot --path .` |
 | Importar sem janela | `godot --headless --path . --import` |
-| Rodar os testes | `godot --headless --path . --script res://tests/test_foundation.gd` |
 | Ver o FPS no terminal | `godot --path . --print-fps` |
 
 No editor, F5 executa o projeto e F8 encerra.
+
+## Testes
+
+```bash
+godot --headless --path . --script res://tests/test_foundation.gd   # cena e textos
+godot --headless --path . --script res://tests/test_stamina.gd      # regras da stamina
+godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
+```
+
+O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.
+
+## Recursos gerados por script
+
+O personagem e os sons provisórios são gerados, sem material de terceiros:
+
+```bash
+blender --background --python tools/build_provisional_human.py
+python3 tools/build_provisional_sounds.py   # requer numpy
+python3 tools/build_environment_textures.py # requer numpy e Pillow
+blender --background --python tools/build_provisional_environment.py
+```
+
+Mude o script e gere de novo, em vez de editar o arquivo `.glb`.
 
 ## Desempenho medido
 

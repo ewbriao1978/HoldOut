@@ -2,21 +2,50 @@
 
 ## Estado atual
 
-Existe uma cena, sem scripts de jogo:
-
 ```text
-Main (Node3D)                  scenes/main/main.tscn
-├── WorldEnvironment           céu, luz ambiente e neblina
-├── Sun (DirectionalLight3D)   luz do sol e sombras
-├── Ground (StaticBody3D)      chão de 150 × 150 m
-│   ├── Mesh                   o que aparece na tela
-│   └── Collision              o que a física usa
-├── HumanScaleReference        cápsula de 1,80 m, provisória
-├── Camera (Camera3D)          ponto de vista fixo, provisório
-└── Interface (CanvasLayer)    textos sobre a tela
+Main                          scenes/main/main.tscn
+├── WorldEnvironment, Sun, Ground
+├── TestArea                  scenes/world/test_area.tscn
+├── Player                    scenes/player/player.tscn
+├── Hud                       scenes/ui/hud.tscn
+└── Interface                 título e controles, provisórios
+
+Player (CharacterBody3D)      player.gd: movimento, pulo e degraus
+├── Collision                 cápsula de 1,76 m (o modelo tem 1,73 m)
+├── Stamina (Node)            stamina.gd: fôlego e suas regras
+├── Body (Node3D)             player_body.gd: giro, animações e sons
+│   ├── Model                 modelo provisório, com esqueleto
+│   ├── Breath                respiração ofegante
+│   └── DeniedSound           esforço do pulo negado
+└── CameraRig (Node3D)        camera_rig.gd: segue o jogador
+    └── Pitch
+        └── Arm (SpringArm3D) encurta perto de obstáculos
+            └── Camera
 ```
 
-O único script é `tests/test_foundation.gd`, que confere a cena principal e as traduções.
+### O caminho de um pulo
+
+1. O jogador aperta Espaço. `player.gd` confere se há chão e pede força a `Stamina`.
+2. **Com força:** `Stamina` desconta o custo e emite `changed`. `Player` emite `jump_started`, o corpo agacha por 0,1 s, e só então sobe e emite `jumped`.
+3. **Sem força:** `Player` emite `jump_denied`. Dois ouvintes reagem, sem se conhecer:
+   - `player_body.gd` toca a animação e o som de esforço;
+   - `hud.gd` pulsa a barra e mostra o texto.
+
+| Signal | Emissor | Ouvintes |
+|---|---|---|
+| `changed(value, maximum)` | Stamina | Hud |
+| `tired_changed(is_tired)` | Stamina | Hud, Body |
+| `jump_denied` | Player | Hud, Body |
+| `landed` | Player | Body |
+| `jump_started` | Player | Body |
+| `jumped` | Player | Body |
+
+### Camadas de física
+
+| Camada | Nome | Uso |
+|---|---|---|
+| 1 | `world` | Chão, paredes, troncos e rochas; o jogador e a câmera colidem com ela |
+| 2 | `player` | O personagem |
 
 ## Princípios
 
@@ -32,15 +61,6 @@ Regra: **chamadas descem, Signals sobem.**
 
 - O nó pai conhece os filhos e chama seus métodos.
 - O filho não conhece o pai. Ele emite um Signal, e quem se interessa se conecta.
-
-Exemplo do que está planejado para a stamina:
-
-```text
-Player
-├── Stamina    emite changed(value, maximum) e jump_denied
-└── ...
-HUD            escuta os dois Signals e atualiza a barra e o aviso
-```
 
 A stamina não sabe que existe uma interface. Por isso, é possível testá-la sem tela e trocar a interface sem mexer na regra.
 
@@ -69,9 +89,10 @@ Autoload é um nó que o Godot mantém vivo em todas as cenas. **Hoje não há n
 | `translations/` | Textos do jogo | Existe |
 | `tests/` | Testes automáticos | Existe |
 | `docs/` | Documentação | Existe |
-| `scripts/` | Scripts, agrupados por assunto | Criar na Fase 5 |
-| `resources/` | Dados e configurações (`.tres`) | Criar na Fase 5 |
-| `assets/` | Modelos, texturas, animações e áudio | Criar com o primeiro arquivo |
+| `scripts/` | Scripts, agrupados por assunto | Existe |
+| `resources/` | Dados e configurações (`.tres`) | Existe |
+| `assets/` | Modelos, texturas, animações e áudio | Existe |
+| `tools/` | Geradores do personagem e dos sons; o Godot ignora | Existe |
 
 Pastas são criadas junto com o primeiro arquivo que as utiliza.
 
@@ -85,10 +106,12 @@ Pastas são criadas junto com o primeiro arquivo que as utiliza.
 
 ## Testes
 
-Os testes rodam sem janela e devolvem código de saída 0 quando passam:
+Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os comandos estão em [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md#testes).
 
-```bash
-godot --headless --path . --script res://tests/test_foundation.gd
-```
+| Teste | O que confere |
+|---|---|
+| `test_foundation.gd` | Cena principal e traduções |
+| `test_stamina.gd` | Regras da stamina, isoladas |
+| `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |
 
-Eles cobrem regras e dados. Sensação de movimento, câmera e visual precisam ser avaliados jogando.
+Eles cobrem regras e medidas. A sensação de movimento, a câmera e o visual precisam ser avaliados jogando.

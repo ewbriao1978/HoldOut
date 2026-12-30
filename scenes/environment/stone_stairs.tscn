@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/environment/stone_stairs.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/stone.tres" id="stone"]
+
+[node name="StoneStairs" instance=ExtResource("model")]
+
+[node name="Stones" parent="."]
+surface_material_override/0 = ExtResource("stone")

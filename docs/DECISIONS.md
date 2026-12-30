@@ -58,19 +58,49 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** o português aparece em qualquer sistema até a tradução estar completa.
 
+### T7. Personagem provisório gerado no Blender por script
+
+**Motivo:** não depende de download nem de licença de terceiros e pode ser refeito a qualquer momento. Os ossos usam os nomes do perfil humanoide do Godot, para facilitar a troca do modelo.
+**Alternativas:** bibliotecas de personagens e animações, ou modelagem manual.
+**Aparência:** homem de meia-idade, robusto e cansado, de barba curta. O arquétipo de sobrevivente de *The Last of Us* é só uma referência de tom; o rosto, as roupas e o nome são próprios, para não copiar um personagem protegido.
+**Limite:** o rosto e as mãos são simples, e não há texturas. O modelo definitivo continua em aberto.
+
+### T8. Subida de degraus feita por código
+
+**Motivo:** o `CharacterBody3D` trata a quina de um degrau como parede. Sem isso, raízes travariam o personagem.
+**Alternativa:** rampas invisíveis em cada degrau, inviáveis em um terreno natural.
+
+### T9. Câmera com um único SpringArm3D, girado para o lado
+
+**Motivo:** a mesma verificação cobre a distância e o deslocamento do ombro. A câmera não começa dentro de uma parede.
+
+### T10. Vegetação e pedras provisórias geradas por script
+
+**Motivo:** modelos e texturas são próprios, sem licenças de terceiros, e podem ser refeitos com outros valores.
+**Folhagem:** planos com recorte de transparência. As normais apontam para fora da copa, para a luz tratá-la como um volume.
+**Limite:** o LOD automático está desligado nas árvores, porque destrói os planos de folhas. Uma floresta densa exigirá versões simplificadas para longe.
+
+### T11. MSAA 2x
+
+**Motivo:** suaviza as bordas das folhas recortadas.
+**Alternativa:** desligar em `project.godot`, se a floresta real não mantiver 30 FPS.
+
+## Aprovadas em 30/12/2026
+
+- Fase 5 dividida em 5A, 5B e 5C.
+- Câmera no estilo dos Tomb Raider modernos, sobre o ombro.
+
 ## Propostas aguardando aprovação
 
 | Proposta | Onde está |
 |---|---|
-| Dividir a Fase 5 em 5A, 5B e 5C | [ROADMAP.md](ROADMAP.md) |
-| Câmera no estilo dos Tomb Raider modernos, sobre o ombro | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#câmera) |
-| Valores iniciais de movimento e stamina | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#movimento) |
+| Valores de movimento e stamina, a ajustar jogando | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#movimento) |
 | Ajustes na lista de espécies | [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora) |
 
 ## Em aberto
 
 - **Git LFS:** decidir antes de versionar modelos e texturas. Exige instalar um pacote.
-- **Origem do modelo e das animações do personagem:** criar, comprar ou usar material livre, sempre com a licença registrada.
+- **Modelo e animações definitivos do personagem:** criar, comprar ou usar material livre, sempre com a licença registrada.
 - **Licença do projeto.**
 
 ## Como registrar

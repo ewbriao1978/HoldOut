@@ -2,8 +2,6 @@ extends SceneTree
 ## Verifica a fundação do projeto.
 ## Uso: godot --headless --path . --script res://tests/test_foundation.gd
 
-const KEYS: Array[String] = ["UI_FOUNDATION_STATUS", "UI_DEVELOPED_BY"]
-
 var _failures := 0
 
 
@@ -21,7 +19,8 @@ func _test_main_scene() -> void:
 	if packed == null:
 		return
 	var scene := packed.instantiate()
-	_check(scene.has_node("Camera"), "a cena principal tem câmera")
+	_check(scene.has_node("Player"), "a cena principal tem o personagem")
+	_check(scene.has_node("Hud"), "a cena principal tem a interface")
 	_check(scene.has_node("Ground/Collision"), "o chão tem colisão")
 	scene.free()
 
@@ -34,14 +33,28 @@ func _test_translations() -> void:
 		return
 	# O inglês ainda não está ativo: qualquer outro idioma cai no português.
 	TranslationServer.set_locale("en")
-	for key in KEYS:
+	var keys := _read_keys()
+	_check(keys.size() > 0, "há textos para traduzir")
+	for key in keys:
 		var expected := portuguese.get_message(key)
 		_check(expected != "", "%s existe em português" % key)
 		_check(english.get_message(key) != "", "%s existe em inglês" % key)
 		_check(TranslationServer.translate(key) == expected, "%s usa o português como padrão" % key)
 	# Simula a ativação futura do inglês, sem mudar cenas nem scripts.
 	TranslationServer.add_translation(english)
-	_check(TranslationServer.translate(KEYS[0]) == english.get_message(KEYS[0]), "o inglês pode ser ativado")
+	_check(TranslationServer.translate(keys[0]) == english.get_message(keys[0]), "o inglês pode ser ativado")
+
+
+## Lê a primeira coluna do CSV, sem o cabeçalho.
+func _read_keys() -> Array[String]:
+	var keys: Array[String] = []
+	var file := FileAccess.open("res://translations/ui.csv", FileAccess.READ)
+	file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line[0] != "":
+			keys.append(line[0])
+	return keys
 
 
 func _check(condition: bool, description: String) -> void:

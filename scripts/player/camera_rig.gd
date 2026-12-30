@@ -1,0 +1,71 @@
+class_name CameraRig
+extends Node3D
+## Câmera em terceira pessoa, livre e levemente sobre o ombro.
+##
+## O SpringArm3D lança uma esfera da cabeça até a posição da câmera e
+## encurta o braço quando encontra uma parede. Ele fica girado alguns
+## graus para o lado: assim, a mesma verificação cobre a distância e o
+## deslocamento do ombro, e a câmera nunca começa dentro de uma parede.
+
+@export var config: CameraConfig
+
+var yaw := 0.0
+var pitch := deg_to_rad(-10.0)
+
+var _step_offset := 0.0
+
+@onready var _player: Player = owner
+@onready var _body: Node3D = owner.get_node("Body")
+@onready var _arm: SpringArm3D = $Pitch/Arm
+@onready var _camera: Camera3D = $Pitch/Arm/Camera
+
+
+func _ready() -> void:
+	# Segue o jogador por conta própria, sem herdar o movimento dele.
+	top_level = true
+	yaw = _player.global_rotation.y
+	var side_angle := atan2(config.shoulder_offset, config.distance)
+	_arm.spring_length = Vector2(config.distance, config.shoulder_offset).length()
+	_arm.rotation.y = side_angle
+	_camera.rotation.y = -side_angle
+	global_position = _target_position()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_look(-event.screen_relative * config.mouse_sensitivity)
+	elif event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	_look(-stick * config.stick_speed * delta)
+	rotation = Vector3(0.0, yaw, 0.0)
+	$Pitch.rotation.x = pitch
+
+	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-9.0 * delta))
+	global_position = global_position.lerp(_target_position(), 1.0 - exp(-config.follow_rate * delta))
+	_body.visible = _arm.get_hit_length() > config.hide_body_distance
+
+
+## Recebe um giro em graus: x para os lados, y para cima e para baixo.
+func _look(degrees: Vector2) -> void:
+	yaw = wrapf(yaw + deg_to_rad(degrees.x), -PI, PI)
+	pitch = clampf(
+		pitch + deg_to_rad(degrees.y),
+		-deg_to_rad(config.max_look_down),
+		deg_to_rad(config.max_look_up)
+	)
+
+
+func absorb_step(rise: float) -> void:
+	_step_offset -= rise
+
+
+func _target_position() -> Vector3:
+	var feet := _player.get_global_transform_interpolated().origin
+	return feet + Vector3.UP * (config.height + _step_offset)

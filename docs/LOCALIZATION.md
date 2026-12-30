@@ -33,13 +33,14 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | Prefixo | Uso | Exemplo |
 |---|---|---|
 | `UI_` | Interface geral | `UI_DEVELOPED_BY` |
+| `HUD_` | Indicadores durante o jogo | `HUD_STAMINA` |
 | `MENU_` | Menus | `MENU_NEW_GAME` |
 | `ITEM_` | Itens | `ITEM_WATER_DESCRIPTION` |
 | `ANIMAL_` | Animais | `ANIMAL_JAGUAR_DESCRIPTION` |
 | `PLANT_` | Plantas | `PLANT_ACAI_DESCRIPTION` |
 | `WARNING_` | Avisos ao jogador | `WARNING_TOO_TIRED_TO_JUMP` |
 
-Só os textos `UI_` existem hoje. Os demais são exemplos.
+Hoje existem textos `UI_`, `HUD_` e `WARNING_`. Os demais são exemplos.
 
 ## Frases com valores
 

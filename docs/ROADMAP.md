@@ -8,12 +8,14 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 1 | Planejamento da instalação do Godot | Concluída |
 | 2 | Instalação e validação do Godot | Concluída |
 | 3 | Fundação do projeto | Concluída |
-| 4 | Documentação técnica e GDD | Concluída, aguardando revisão |
-| 5 | Primeiro protótipo jogável | Não autorizada |
+| 4 | Documentação técnica e GDD | Concluída |
+| 5A | Andar, correr e pular | Implementada, aguardando avaliação do Eduardo |
+| 5B | Agachar e rastejar | Não autorizada |
+| 5C | Pegar um item | Não autorizada |
 
 ## Fase 5: primeiro protótipo
 
-A divisão abaixo é uma **proposta**. O documento inicial previa só caminhada, corrida e salto. Agachar, rastejar e pegar itens foram pedidos depois e ampliam a fase.
+A divisão foi aprovada em 30/12/2026. O documento inicial previa só caminhada, corrida e salto; agachar, rastejar e pegar itens foram pedidos depois.
 
 ### 5A. Andar, correr e pular
 
@@ -52,7 +54,7 @@ Ordem sugerida, sujeita a revisão:
 
 1. **Lugar:** terreno, floresta, clareira do acidente e igarapé. Medir o desempenho com vegetação real.
 2. **Ambiente:** dia e noite, clima e áudio.
-3. **Sobrevivência:** interações, inventário e indicadores.
+3. **Sobrevivência:** interações, inventário e indicadores. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
 4. **Salvamento.** Vale antecipá-lo: quanto mais sistemas existirem, mais difícil será incluí-lo.
 5. **Recursos:** coleta, fabricação, abrigo e fogueira.
 6. **Vida:** fauna, pesca, diário e enciclopédia.

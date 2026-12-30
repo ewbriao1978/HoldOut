@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Nenhum destes sistemas está implementado.** Este documento descreve a intenção de cada um. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -20,8 +20,9 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 **Proposta de comportamento:**
 
 - aceleração, frenagem e giro do corpo graduais;
-- pulo baixo, de cerca de 0,5 m;
-- subidas reduzem a velocidade, e raízes e degraus pequenos não travam o personagem;
+- braços soltos: ao andar, quase retos, dobrando pouco à frente; ao correr, cotovelos perto de 90° e mãos do quadril ao peito;
+- pulo baixo, de cerca de 0,5 m, em cinco fases: agacha com os braços para trás (0,1 s), estica o corpo, encolhe as pernas no ponto mais alto, estende-as e amortece com os joelhos dobrados;
+- subidas reduzem a velocidade, e raízes e degraus de até 30 cm não travam o personagem;
 - o colisor acompanha a postura, e o personagem só levanta se houver altura livre.
 
 ## Stamina
@@ -47,18 +48,20 @@ O comando de pulo nunca falha em silêncio:
 2. **Ao tentar sem força:** o personagem flexiona os joelhos, mas não sai do chão.
 3. **Na interface:** a barra pulsa e aparece um texto, pela chave `WARNING_TOO_TIRED_TO_JUMP`.
 
-O aviso não depende só de cor nem só de som.
+O aviso não depende só de cor nem só de som. No ar, o comando é ignorado sem aviso, porque não é falta de força.
+
+Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 
 ## Câmera
 
 **Definido:** terceira pessoa, com referência em Tomb Raider, inclusive ao pegar itens.
 
-**Proposta:** seguir os jogos modernos da série, com câmera livre, atrás do personagem e levemente sobre o ombro. A referência vale para câmera e interação, não para acrobacias.
+**Aprovado:** seguir os jogos modernos da série, com câmera livre, atrás do personagem e levemente sobre o ombro. A referência vale para câmera e interação, não para acrobacias.
 
-- distância de cerca de 3 m, que diminui ao interagir;
-- altura acompanha a postura;
-- colide com troncos, rochas e paredes, mas não com folhas;
-- a folhagem que cobre a visão fica translúcida.
+- distância de 3 m, que diminui perto de obstáculos;
+- colide com troncos, rochas e paredes;
+- ainda não feito: aproximar ao interagir e acompanhar a postura;
+- ainda não feito: ignorar folhas, e a folhagem que cobre a visão fica translúcida.
 
 ## Interação e coleta
 

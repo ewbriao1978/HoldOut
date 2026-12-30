@@ -1,0 +1,280 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/emergent_tree.tscn" id="emergent"]
+[ext_resource type="PackedScene" path="res://scenes/environment/canopy_tree.tscn" id="canopy"]
+[ext_resource type="PackedScene" path="res://scenes/environment/acai_palm.tscn" id="palm"]
+[ext_resource type="PackedScene" path="res://scenes/environment/stone_stairs.tscn" id="stairs"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/bark_albedo.png" id="bark_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/bark_normal.png" id="bark_normal"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_texture = ExtResource("bark_albedo")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("bark_normal")
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.45, 0.45, 0.42, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Steep"]
+albedo_color = Color(0.5, 0.27, 0.2, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh0"]
+material = SubResource("Stone")
+size = Vector3(1.6, 0.1, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape0"]
+size = Vector3(1.6, 0.1, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh1"]
+material = SubResource("Stone")
+size = Vector3(1.6, 0.2, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape1"]
+size = Vector3(1.6, 0.2, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh2"]
+material = SubResource("Stone")
+size = Vector3(1.6, 0.3, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape2"]
+size = Vector3(1.6, 0.3, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh3"]
+material = SubResource("Stone")
+size = Vector3(1.6, 0.45, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape3"]
+size = Vector3(1.6, 0.45, 2.0)
+
+[sub_resource type="BoxMesh" id="Mesh10"]
+material = SubResource("Stone")
+size = Vector3(2.0, 0.2, 6)
+
+[sub_resource type="BoxShape3D" id="Shape10"]
+size = Vector3(2.0, 0.2, 6)
+
+[sub_resource type="BoxMesh" id="Mesh11"]
+material = SubResource("Stone")
+size = Vector3(2.0, 0.2, 5)
+
+[sub_resource type="BoxShape3D" id="Shape11"]
+size = Vector3(2.0, 0.2, 5)
+
+[sub_resource type="BoxMesh" id="Mesh12"]
+material = SubResource("Steep")
+size = Vector3(2.0, 0.2, 4)
+
+[sub_resource type="BoxShape3D" id="Shape12"]
+size = Vector3(2.0, 0.2, 4)
+
+[sub_resource type="CylinderMesh" id="Mesh13"]
+material = SubResource("Wood")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 2.2
+
+[sub_resource type="CylinderShape3D" id="Shape13"]
+radius = 0.07
+height = 2.2
+
+[sub_resource type="BoxMesh" id="Mesh14"]
+material = SubResource("Stone")
+size = Vector3(8, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape14"]
+size = Vector3(8, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh15"]
+material = SubResource("Stone")
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="BoxShape3D" id="Shape15"]
+size = Vector3(0.3, 3, 6)
+
+[sub_resource type="BoxMesh" id="Mesh16"]
+material = SubResource("Stone")
+size = Vector3(0.3, 3, 4)
+
+[sub_resource type="BoxShape3D" id="Shape16"]
+size = Vector3(0.3, 3, 4)
+
+[node name="TestArea" type="Node3D"]
+
+[node name="Block10cm" type="StaticBody3D" parent="."]
+position = Vector3(-3, 0.05, 0)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Block10cm"]
+mesh = SubResource("Mesh0")
+
+[node name="Collision" type="CollisionShape3D" parent="Block10cm"]
+shape = SubResource("Shape0")
+
+[node name="Block20cm" type="StaticBody3D" parent="."]
+position = Vector3(-5, 0.1, 0)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Block20cm"]
+mesh = SubResource("Mesh1")
+
+[node name="Collision" type="CollisionShape3D" parent="Block20cm"]
+shape = SubResource("Shape1")
+
+[node name="Block30cm" type="StaticBody3D" parent="."]
+position = Vector3(-7, 0.15, 0)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Block30cm"]
+mesh = SubResource("Mesh2")
+
+[node name="Collision" type="CollisionShape3D" parent="Block30cm"]
+shape = SubResource("Shape2")
+
+[node name="Block45cm" type="StaticBody3D" parent="."]
+position = Vector3(-9, 0.225, 0)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Block45cm"]
+mesh = SubResource("Mesh3")
+
+[node name="Collision" type="CollisionShape3D" parent="Block45cm"]
+shape = SubResource("Shape3")
+
+[node name="Ramp15" type="StaticBody3D" parent="."]
+position = Vector3(6, 0.6799, -2.9237)
+rotation = Vector3(0.2618, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp15"]
+mesh = SubResource("Mesh10")
+
+[node name="Collision" type="CollisionShape3D" parent="Ramp15"]
+shape = SubResource("Shape10")
+
+[node name="Ramp30" type="StaticBody3D" parent="."]
+position = Vector3(9, 1.1634, -2.2151)
+rotation = Vector3(0.5236, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp30"]
+mesh = SubResource("Mesh11")
+
+[node name="Collision" type="CollisionShape3D" parent="Ramp30"]
+shape = SubResource("Shape11")
+
+[node name="Ramp55" type="StaticBody3D" parent="."]
+position = Vector3(12, 1.5809, -1.2291)
+rotation = Vector3(0.95993, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp55"]
+mesh = SubResource("Mesh12")
+
+[node name="Collision" type="CollisionShape3D" parent="Ramp55"]
+shape = SubResource("Shape12")
+
+[node name="Root1" type="StaticBody3D" parent="."]
+position = Vector3(-1.5, 0.03, -4)
+rotation = Vector3(0.0, 0.34907, 1.5708)
+
+[node name="Mesh" type="MeshInstance3D" parent="Root1"]
+mesh = SubResource("Mesh13")
+
+[node name="Collision" type="CollisionShape3D" parent="Root1"]
+shape = SubResource("Shape13")
+
+[node name="Root2" type="StaticBody3D" parent="."]
+position = Vector3(0.6, 0.03, -4.6)
+rotation = Vector3(0.0, -0.08727, 1.5708)
+
+[node name="Mesh" type="MeshInstance3D" parent="Root2"]
+mesh = SubResource("Mesh13")
+
+[node name="Collision" type="CollisionShape3D" parent="Root2"]
+shape = SubResource("Shape13")
+
+[node name="Root3" type="StaticBody3D" parent="."]
+position = Vector3(-0.4, 0.03, -5.6)
+rotation = Vector3(0.0, -0.5236, 1.5708)
+
+[node name="Mesh" type="MeshInstance3D" parent="Root3"]
+mesh = SubResource("Mesh13")
+
+[node name="Collision" type="CollisionShape3D" parent="Root3"]
+shape = SubResource("Shape13")
+
+[node name="WallBack" type="StaticBody3D" parent="."]
+position = Vector3(-6, 1.5, 8)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallBack"]
+mesh = SubResource("Mesh14")
+
+[node name="Collision" type="CollisionShape3D" parent="WallBack"]
+shape = SubResource("Shape14")
+
+[node name="WallSide" type="StaticBody3D" parent="."]
+position = Vector3(-10, 1.5, 5)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSide"]
+mesh = SubResource("Mesh15")
+
+[node name="Collision" type="CollisionShape3D" parent="WallSide"]
+shape = SubResource("Shape15")
+
+[node name="WallInner" type="StaticBody3D" parent="."]
+position = Vector3(-7.6, 1.5, 6)
+rotation = Vector3(0.0, 0.0, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallInner"]
+mesh = SubResource("Mesh16")
+
+[node name="Collision" type="CollisionShape3D" parent="WallInner"]
+shape = SubResource("Shape16")
+
+[node name="StoneStairs" parent="." instance=ExtResource("stairs")]
+position = Vector3(3, 0, -0.84)
+rotation = Vector3(0, 0.000, 0)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="CanopyTree1" parent="." instance=ExtResource("canopy")]
+position = Vector3(-3, 0, -9)
+rotation = Vector3(0, -1.637, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="EmergentTree2" parent="." instance=ExtResource("emergent")]
+position = Vector3(-0.5, 0, -13)
+rotation = Vector3(0, -2.460, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CanopyTree3" parent="." instance=ExtResource("canopy")]
+position = Vector3(2.6, 0, -10)
+rotation = Vector3(0, -0.644, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="AcaiPalm4" parent="." instance=ExtResource("palm")]
+position = Vector3(5.2, 0, -13)
+rotation = Vector3(0, -2.139, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="EmergentTree5" parent="." instance=ExtResource("emergent")]
+position = Vector3(-8, 0, -14)
+rotation = Vector3(0, -2.688, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="CanopyTree6" parent="." instance=ExtResource("canopy")]
+position = Vector3(8.5, 0, -11)
+rotation = Vector3(0, -0.610, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="AcaiPalm7" parent="." instance=ExtResource("palm")]
+position = Vector3(-5.8, 0, -9.5)
+rotation = Vector3(0, 2.591, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="CanopyTree8" parent="." instance=ExtResource("canopy")]
+position = Vector3(1.5, 0, -17)
+rotation = Vector3(0, 1.863, 0)
+scale = Vector3(1.05, 1.05, 1.05)

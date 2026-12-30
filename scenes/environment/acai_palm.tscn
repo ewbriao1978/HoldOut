@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/environment/acai_palm.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/bark.tres" id="bark"]
+[ext_resource type="Material" path="res://resources/materials/palm_frond.tres" id="leaves"]
+
+[node name="AcaiPalm" instance=ExtResource("model")]
+
+[node name="Wood" parent="."]
+surface_material_override/0 = ExtResource("bark")
+
+[node name="Leaves" parent="."]
+surface_material_override/0 = ExtResource("leaves")

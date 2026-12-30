@@ -4,7 +4,7 @@ Jogo 3D de sobrevivência, exploração e aventura, para um jogador e sem intern
 
 Um avião pequeno cai em uma região tropical isolada. O passageiro, uma pessoa comum, precisa sobreviver, entender o ambiente e encontrar uma saída. A região, Tumucumaque, é fictícia e inspirada nas Montanhas do Tumucumaque, no norte do Brasil.
 
-**Situação:** versão 0.1.0. A base do projeto está pronta, mas ainda não há jogo. O próximo passo é o primeiro protótipo jogável.
+**Situação:** versão 0.2.0. Há um protótipo com personagem, movimento, stamina e câmera em uma área de teste. Ainda não há sobrevivência nem floresta.
 
 ## Executar
 
@@ -13,8 +13,19 @@ Requer Linux e [Godot 4.8](docs/ENVIRONMENT_SETUP.md#instalar-o-godot). Na pasta
 ```bash
 godot -e --path .   # abre o editor
 godot --path .      # executa
-godot --headless --path . --script res://tests/test_foundation.gd   # testa
 ```
+
+## Controles
+
+| Ação | Teclado e mouse | Controle |
+|---|---|---|
+| Andar | WASD ou setas | Direcional esquerdo |
+| Correr | Shift | L1 / LB |
+| Pular | Espaço | X / A |
+| Câmera | Mouse | Direcional direito |
+| Soltar o mouse | Esc (clique para prender de novo) | |
+
+Os testes estão descritos em [Ambiente](docs/ENVIRONMENT_SETUP.md#testes).
 
 ## Documentação
 

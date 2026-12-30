@@ -11,7 +11,25 @@
 | Neblina e sensação de profundidade | Fotorrealismo pesado |
 | Rochas de formas naturais e água convincente | Texturas genéricas repetidas |
 
-O personagem tem proporções de um adulto comum.
+## Personagem
+
+Homem comum de meia-idade, robusto, de barba curta e expressão cansada. Usa camisa de mangas dobradas, calça de trabalho, botas e relógio. A referência de tom é o sobrevivente maduro de jogos como *The Last of Us*, sem copiar o personagem.
+
+### Proporções
+
+Altura de 1,73 m, com pernas um pouco mais curtas e tronco mais longo, para um porte robusto. A barra da camisa cobre o quadril. O ajuste fica em `LEG_CUT`, no script `tools/build_provisional_human.py`: aumentar o valor encurta as pernas e mantém a altura total.
+
+### Movimento dos braços
+
+O braço se move como uma corrente: o ombro lidera, e braço, cotovelo e punho o seguem com atraso crescente. O cotovelo fecha ao avançar e abre ao recuar. Mover tudo ao mesmo tempo deixa o personagem duro. Os valores estão em `WALK_ARMS` e `RUN_ARMS`, no script `tools/build_provisional_human.py`.
+
+**Planejado para o modelo definitivo:**
+
+- texturas de pele, cabelo e tecido, coerentes com o estilo naturalista;
+- ferimentos do acidente: cortes, hematomas e sangue seco;
+- roupa rasgada, suja e molhada.
+
+Ferimentos e desgaste devem poder mudar durante o jogo, para refletir a saúde e o tempo. Isso pede camadas separadas da textura de base.
 
 ## Limites técnicos
 
