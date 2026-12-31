@@ -14,8 +14,10 @@ const WARNING_SECONDS := 2.0
 const PROMPT_LIFT := 0.22
 
 @export var player: Player
-## Opcional: a área de testes não tem salvamento.
+## Opcionais: a área de testes não tem salvamento nem tempo.
 @export var save_game: SaveGame
+@export var clock: DayCycle
+@export var weather: Weather
 
 var _pulse: Tween
 var _warning_fade: Tween
@@ -62,6 +64,10 @@ func _ready() -> void:
 		save_game.saved.connect(_show_save_notice.bind("NOTICE_SAVED"))
 		save_game.failed.connect(_show_save_notice.bind("NOTICE_SAVE_FAILED"))
 		save_game.damage_found.connect(_show_save_notice.bind("NOTICE_SAVE_DAMAGED"))
+	if weather:
+		weather.rain_coming.connect(_show_warning.bind("NOTICE_RAIN_COMING"))
+	if clock:
+		clock.night_changed.connect(_on_night_changed)
 	_pain.modulate.a = 0.0
 	_death.visible = false
 	_on_health_changed(player.health.value, player.health.config.maximum)
@@ -185,6 +191,10 @@ func _on_revived() -> void:
 	_death_fade = create_tween()
 	_death_fade.tween_property(_death, "modulate:a", 0.0, 1.0)
 	_death_fade.tween_callback(_death.hide)
+
+
+func _on_night_changed(is_night: bool) -> void:
+	_show_warning("NOTICE_NIGHT" if is_night else "NOTICE_MORNING")
 
 
 func _on_jump_denied() -> void:

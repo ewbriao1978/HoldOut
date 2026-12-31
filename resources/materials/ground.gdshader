@@ -3,6 +3,9 @@
 // R = terra, G = pedra, B = variação de tom, A = umidade.
 shader_type spatial;
 
+// Chão molhado, de 0 a 1. Enviado a cada quadro por atmosphere.gd.
+global uniform float wetness;
+
 uniform sampler2D litter_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D litter_normal : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D soil_albedo : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -66,8 +69,10 @@ void fragment() {
 		normal = normalize(mix(normal, normalize(n + rock_bump * 0.9), rock_amount));
 	}
 
-	ALBEDO = color * mix(0.72, 1.18, COLOR.b) * mix(1.0, 0.6, COLOR.a);
-	ROUGHNESS = mix(0.95, 0.5, COLOR.a);
+	// Molhado, o chão escurece e brilha, mais nas partes baixas da textura.
+	float wet = max(COLOR.a, wetness * mix(0.85, 0.55, clamp(edge, 0.0, 1.0)));
+	ALBEDO = color * mix(0.72, 1.18, COLOR.b) * mix(1.0, 0.6, wet);
+	ROUGHNESS = mix(0.95, 0.5, wet);
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal, 0.0)).xyz);
 }

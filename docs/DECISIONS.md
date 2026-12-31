@@ -203,6 +203,33 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Alternativa:** recarregar a cena inteira, que zera tudo sozinha, mas demora.
 **Limite:** cada sistema novo precisa saber guardar e devolver o próprio estado. Os bichos não são salvos: voltam ao seu canto quando o personagem se afasta.
 
+### T31. Relógio e tempo separados da luz
+
+**Motivo:** `DayCycle` e `Weather` são só números, fáceis de testar e salvar. `Atmosphere` é o único que mexe na luz, porque ela depende dos dois.
+**Alternativa:** um Autoload com tudo. Desnecessário enquanto há uma cena só; reavaliar na Fase 16.
+
+### T32. Uma luz só para o sol e a lua
+
+**Motivo:** cada luz com sombra custa caro. A troca acontece no crepúsculo, com força zero, e não se vê.
+**Alternativa:** duas `DirectionalLight3D`. Permitiria os dois no céu ao mesmo tempo.
+**Limite:** a lua é sempre cheia e segue o mesmo rumo do sol.
+
+### T33. Noite clara o bastante para andar
+
+**Motivo:** ainda não há lanterna, fogo nem como dormir. Uma luz ambiente azulada imita o luar espalhado.
+**Alternativa:** noite realista, quase preta sob as copas. Reavaliar quando a lanterna existir.
+
+### T34. Chuva em partículas perto da câmera
+
+**Motivo:** desenha só o que se vê. Raios acham onde os respingos nascem, e caixas de colisão mantêm o abrigo seco.
+**Alternativa:** mapa de alturas do Godot (`GPUParticlesCollisionHeightField3D`), que serve a qualquer teto, mas redesenha a cena de cima.
+**Limite:** cada teto novo precisa de uma caixa. As copas não seguram a chuva.
+
+### T35. Sombras mais leves com a luz baixa
+
+**Motivo:** a luz rasante atravessa muitas copas, e o fim da tarde caía a 35 FPS no 1% mais lento; a manhã com chuva, a 34. Com um mapa de sombras de 1024 pixels abaixo de 46 graus e sob nuvens fechadas, a tarde foi a 48.
+**Alternativas medidas:** encurtar a distância das sombras, que piorou; duas divisões em vez de quatro, com ganho pequeno; e impedir o sol de baixar, que tiraria as sombras compridas.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

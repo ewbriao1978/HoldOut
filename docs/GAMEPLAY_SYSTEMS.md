@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9); dia, noite e chuva (Fase 10). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -172,12 +172,19 @@ Ainda não há inventário: o item pego desaparece. Os valores ficam em `resourc
 
 ## Tempo e chuva
 
-**Planejado.**
+**Implementado (Fase 10):**
 
-- Um dia dura 48 min reais: 32 de luz e 16 de noite.
-- A chuva dura de 3 a 8 min reais, no máximo 10, com pelo menos 15 de intervalo.
-- Ela avisa de 1 a 2 min antes: céu escuro, vento, bichos quietos.
-- Molha e esfria, enche a garrafa e abafa os sons.
+- Um dia dura 48 min reais: 32 de luz, das 6 h às 18 h, e 16 de noite.
+- Um novo jogo começa às 8 h, no fim da tempestade: chuva fraca por 75 s. A primeira noite chega 27 min depois.
+- A chuva dura de 3 a 8 min reais, com 15 a 28 de pausa antes do aviso seguinte. A força varia a cada vez.
+- Ela avisa de 1 a 2 min antes: um trovão distante, o céu fecha, o vento cresce, os insetos se calam e Arthur comenta.
+- A chuva traz névoa, molha o chão, que leva 5 min para secar, e soa mais baixa sob o abrigo.
+- À noite, o luar deixa ver a trilha, mas não o que está longe. A jararaca quase some entre as folhas: é o som que avisa. Os avisos da cobra e da aranha soam acima da chuva.
+- A hora e a chuva fazem parte do ponto salvo: morrer volta também no tempo.
+
+**Proposta:** os números, a ajustar jogando. Para ver a noite logo, mude `starting_hour` para 17.5 em `resources/weather/day.tres` e escolha **Novo jogo**. Para ver a chuva logo, diminua `shortest_pause` e `longest_pause` em `weather.tres`.
+
+**Planejado:** a chuva molha e esfria Arthur, enche a garrafa e apaga o fogo.
 
 ## Vida e ferimentos
 

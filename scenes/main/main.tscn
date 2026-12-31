@@ -5,6 +5,14 @@
 [ext_resource type="Script" path="res://scripts/save/save_game.gd" id="save_game"]
 [ext_resource type="Resource" path="res://resources/configuration/save.tres" id="save_config"]
 [ext_resource type="PackedScene" path="res://scenes/ui/start_panel.tscn" id="start_panel"]
+[ext_resource type="Script" path="res://scripts/weather/day_cycle.gd" id="day_cycle"]
+[ext_resource type="Resource" path="res://resources/weather/day.tres" id="day_config"]
+[ext_resource type="Script" path="res://scripts/weather/weather.gd" id="weather"]
+[ext_resource type="Resource" path="res://resources/weather/weather.tres" id="weather_config"]
+[ext_resource type="Script" path="res://scripts/weather/atmosphere.gd" id="atmosphere"]
+[ext_resource type="Resource" path="res://resources/weather/atmosphere.tres" id="atmosphere_config"]
+[ext_resource type="Material" path="res://resources/materials/smoke.tres" id="smoke"]
+[ext_resource type="PackedScene" path="res://scenes/world/rain.tscn" id="rain"]
 
 [node name="Main" instance=ExtResource("level")]
 
@@ -14,16 +22,43 @@
 position = Vector3(-42, 2.98, 46)
 rotation_degrees = Vector3(0, 164, 0)
 
-[node name="Hud" parent="." node_paths=PackedStringArray("player", "save_game")]
+[node name="Hud" parent="." node_paths=PackedStringArray("player", "save_game", "clock", "weather")]
 save_game = NodePath("../SaveGame")
+clock = NodePath("../DayCycle")
+weather = NodePath("../Weather")
 
 [node name="Respawn" parent="." node_paths=PackedStringArray("player", "save_game")]
 save_game = NodePath("../SaveGame")
 
-[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items")]
+[node name="DayCycle" type="Node" parent="."]
+script = ExtResource("day_cycle")
+config = ExtResource("day_config")
+
+[node name="Weather" type="Node" parent="."]
+script = ExtResource("weather")
+config = ExtResource("weather_config")
+
+[node name="Atmosphere" type="Node" parent="." node_paths=PackedStringArray("clock", "weather", "sun", "world")]
+script = ExtResource("atmosphere")
+clock = NodePath("../DayCycle")
+weather = NodePath("../Weather")
+sun = NodePath("../Sun")
+world = NodePath("../WorldEnvironment")
+unlit = Array[StandardMaterial3D]([ExtResource("smoke")])
+config = ExtResource("atmosphere_config")
+
+[node name="Rain" parent="." node_paths=PackedStringArray("player", "clock", "weather") instance=ExtResource("rain")]
+player = NodePath("../Player")
+clock = NodePath("../DayCycle")
+weather = NodePath("../Weather")
+
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere")]
 script = ExtResource("save_game")
 player = NodePath("../Player")
 items = NodePath("../FirstArea/Items")
+clock = NodePath("../DayCycle")
+weather = NodePath("../Weather")
+atmosphere = NodePath("../Atmosphere")
 config = ExtResource("save_config")
 
 [node name="StartPanel" parent="." node_paths=PackedStringArray("save_game") instance=ExtResource("start_panel")]

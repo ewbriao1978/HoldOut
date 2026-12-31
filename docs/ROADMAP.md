@@ -20,6 +20,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 8A | Sobrevivência: sede e fome | Concluída |
 | — | Planejamento da experiência | Concluído |
 | 9 | Salvamento | Concluída |
+| 10 | Dia, noite e chuva | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -157,13 +158,18 @@ O jogo salva ao chegar ao igarapé, ao mirante e ao abrigo de pedra, e a morte v
 
 Ficou para depois: salvar ao dormir (Fase 13), ao trocar de região (Fase 16) e em momentos da história.
 
+## Fase 10: dia, noite e chuva
+
+A luz muda ao longo do dia, a noite tem lua e estrelas, e a chuva vem com aviso. As regras estão em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#tempo-e-chuva).
+
+Ficou para depois: encher a garrafa (Fase 11), molhar-se e sentir frio (Fase 12), apagar o fogo (Fase 13), a golias caçar à noite (Fase 14) e a fenda alagada (Fase 16).
+
 ## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
 
 | Fase | Conteúdo | Pronta quando |
 |---|---|---|
-| 10 | **Dia, noite e chuva** | A primeira área funciona em qualquer hora, com ou sem chuva, dentro da meta de FPS |
 | 11 | **Inventário e destroços:** bolsa, mala, garrafa, rádio | O que se pega tem uso |
 | 12 | **O corpo:** valores planejados, dor, temperatura, cansaço, reserva e curativos | A simulação dá os resultados esperados, e o jogador percebe os sinais sem ler números |
 | 13 | **Fogo, abrigo e fabricação** | Dá para passar uma noite na região 1 |

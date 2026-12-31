@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weather/rain.gd" id="script"]
+[ext_resource type="Shader" path="res://resources/materials/rain_drop.gdshader" id="drop"]
+[ext_resource type="Shader" path="res://resources/materials/rain_splash.gdshader" id="splash"]
+[ext_resource type="AudioStream" path="res://assets/audio/weather/rain.wav" id="rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/weather/wind.wav" id="wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/weather/night_insects.wav" id="night"]
+[ext_resource type="AudioStream" path="res://assets/audio/weather/thunder.wav" id="thunder"]
+
+[sub_resource type="ParticleProcessMaterial" id="Fall"]
+emission_shape = 3
+emission_box_extents = Vector3(11, 1.5, 11)
+direction = Vector3(0.06, -1, 0.03)
+spread = 1.5
+initial_velocity_min = 10.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, 0, 0)
+collision_mode = 2
+
+[sub_resource type="ShaderMaterial" id="DropMaterial"]
+shader = ExtResource("drop")
+
+[sub_resource type="QuadMesh" id="Drop"]
+material = SubResource("DropMaterial")
+size = Vector2(0.011, 0.42)
+
+[sub_resource type="Gradient" id="FadeColors"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Fade"]
+gradient = SubResource("FadeColors")
+width = 32
+
+[sub_resource type="ParticleProcessMaterial" id="Still"]
+gravity = Vector3(0, 0, 0)
+initial_velocity_max = 0.0
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("Fade")
+
+[sub_resource type="ShaderMaterial" id="SplashMaterial"]
+shader = ExtResource("splash")
+
+[sub_resource type="QuadMesh" id="Splash"]
+material = SubResource("SplashMaterial")
+size = Vector2(0.12, 0.08)
+center_offset = Vector3(0, 0.04, 0)
+
+[node name="Rain" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 3200
+lifetime = 0.95
+preprocess = 0.95
+visibility_aabb = AABB(-13, -14, -13, 26, 18, 26)
+transform_align = 3
+process_material = SubResource("Fall")
+draw_pass_1 = SubResource("Drop")
+
+[node name="Splashes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 220
+lifetime = 0.32
+visibility_aabb = AABB(-120, -20, -120, 240, 80, 240)
+process_material = SubResource("Still")
+draw_pass_1 = SubResource("Splash")
+
+[node name="RainSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rain")
+volume_db = -60.0
+
+[node name="WindSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("wind")
+volume_db = -60.0
+
+[node name="NightSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("night")
+volume_db = -60.0
+
+[node name="Thunder" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("thunder")
+volume_db = -8.0

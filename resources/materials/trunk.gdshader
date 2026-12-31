@@ -2,6 +2,9 @@
 // entre perto e longe usada em foliage.gdshader.
 shader_type spatial;
 
+// Enviada a cada quadro por atmosphere.gd.
+global uniform float wetness;
+
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 uniform vec3 moss_color : source_color = vec3(0.17, 0.22, 0.08);
@@ -36,8 +39,8 @@ void fragment() {
 	}
 	vec3 bark = texture(albedo_texture, UV).rgb;
 	float moss = smoothstep(moss_height, 0.0, height + bark.g * 4.0) * 0.8;
-	ALBEDO = mix(bark * COLOR.rgb, moss_color, moss);
-	ROUGHNESS = 0.95;
+	ALBEDO = mix(bark * COLOR.rgb, moss_color, moss) * mix(1.0, 0.68, wetness);
+	ROUGHNESS = mix(0.95, 0.6, wetness);
 	SPECULAR = 0.3;
 	NORMAL_MAP = texture(normal_texture, UV).rgb;
 }

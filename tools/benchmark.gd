@@ -1,9 +1,11 @@
 extends SceneTree
 ## Mede o desempenho da primeira área em pontos fixos.
 ## Confira o tamanho impresso: o sistema reduz janelas maiores que a tela.
-## Uso: godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 3
+## Uso: godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 3 noite chuva
 ##
-## O número no fim é a quantidade de rodadas (1, se omitido). Rode com o
+## O número no fim é a quantidade de rodadas (1, se omitido). Depois dele vêm,
+## se quiser, a hora ("manha", "dia", "tarde" ou "noite") e "chuva". A hora e o tempo
+## ficam parados durante a medida. Rode com o
 ## notebook na tomada e sem outros programas pesados. Uma rodada leva cerca
 ## de 80 segundos. Sai com código 1 se algum ponto ficar abaixo da meta.
 
@@ -24,6 +26,9 @@ const SPOTS: Array[Array] = [
 ]
 const RUN_START := Vector2(-9, 21)
 const RUN_YAW := -60.0
+
+## "manha" é o momento mais caro: sombras completas com o sol mais baixo.
+const HOURS := {"manha": 9.1, "dia": 12.0, "tarde": 17.3, "noite": 0.0}
 
 var _player: Player
 var _rig: CameraRig
@@ -50,9 +55,10 @@ func _run() -> void:
 
 	var arguments := OS.get_cmdline_user_args()
 	var rounds := maxi(1, int(arguments[0])) if arguments.size() > 0 else 1
+	var label := _freeze_weather(main, arguments)
 	print("%s, %s, Godot %s" % [RenderingServer.get_video_adapter_name(), DisplayServer.window_get_size(), Engine.get_version_info().string])
 	for index in rounds:
-		print("Rodada %d: média / 1%% mais lento, em FPS" % (index + 1))
+		print("Rodada %d, %s: média / 1%% mais lento, em FPS" % [index + 1, label])
 		for spot in SPOTS:
 			await _go(spot[1], spot[2], spot[3])
 			await _measure(spot[0], SECONDS)
@@ -68,6 +74,25 @@ func _run() -> void:
 	main.free()
 	await process_frame
 	quit(0 if _passed else 1)
+
+
+## Para o relógio e o tempo nas condições pedidas.
+func _freeze_weather(main: Node, arguments: PackedStringArray) -> String:
+	var clock: DayCycle = main.get_node("DayCycle")
+	var weather: Weather = main.get_node("Weather")
+	var hour := "dia"
+	for name: String in HOURS:
+		if name in arguments:
+			hour = name
+	var rain := 1.0 if "chuva" in arguments else 0.0
+	clock.set_physics_process(false)
+	weather.set_physics_process(false)
+	clock.set_hour(HOURS[hour])
+	weather.clouds = rain
+	weather.rain = rain
+	weather.wetness = rain
+	(main.get_node("Atmosphere") as Atmosphere).refresh()
+	return hour + (" com chuva" if rain > 0.0 else "")
 
 
 func _go(place: Vector2, yaw: float, pitch: float) -> void:

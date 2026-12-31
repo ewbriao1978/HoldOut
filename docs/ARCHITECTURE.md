@@ -30,6 +30,10 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   └── Items                 item_area.gd: lembra quais itens foram pegos
 ├── Player                    scenes/player/player.tscn
 ├── Respawn                   respawn.gd: espera após a morte e pede a volta
+├── DayCycle                  day_cycle.gd: hora e dia
+├── Weather                   weather.gd: sorteio da chuva, nuvens e umidade
+├── Atmosphere                atmosphere.gd: luz, céu, névoa e variáveis dos shaders
+├── Rain                      scenes/world/rain.tscn: gotas, respingos e sons
 ├── SaveGame                  save_game.gd: junta, grava e devolve o estado
 ├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
@@ -163,6 +167,19 @@ Os arquivos ficam em `user://saves`; no Linux, `~/.local/share/godot/app_userdat
 **Para salvar em um lugar novo:** ponha um `Area3D` com forma, máscara 2 e o grupo `save_point`. Não precisa de script.
 **Para guardar um sistema novo:** dê a ele `save_state()`, `load_state()` e uma conferência como `is_state()`, e inclua-o em `_capture()`, `restore()` e `_is_valid()` de `SaveGame`.
 
+### O caminho da luz e da chuva
+
+1. `DayCycle` soma o tempo; `Weather` conta quanto falta para o céu mudar. Nenhum dos dois conhece a luz.
+2. A cada quadro, `Atmosphere` lê a hora e as nuvens e calcula a luz com os gradientes e curvas de `resources/weather/atmosphere.tres`. Abra o arquivo no Inspector: a posição 0,5 é o meio-dia.
+3. Ela envia `daylight`, `wetness`, `rain` e `wind` aos shaders, como variáveis globais. O chão escurece, a água reflete menos e as folhas balançam mais.
+4. `Rain` põe as gotas perto da câmera, procura com raios onde elas batem e ajusta os sons.
+5. `rain_coming` e `night_changed` chegam a `hud.gd`, que mostra o aviso.
+
+O céu muda em passos de 1 s, porque cada cor nova obriga o Godot a refazer a luz refletida dele. Os recursos do céu são copiados no começo; sem isso, a noite de uma partida passaria para a seguinte.
+
+**Material novo sem luz própria** (`unshaded` ou só `EMISSION`): multiplique-o por `daylight` ou inclua-o em `unlit`, ou brilhará à noite.
+**Teto novo:** ponha um `GPUParticlesCollisionBox3D` nele.
+
 ### O caminho de um pulo
 
 1. O jogador aperta Espaço. `player.gd` confere se há chão e pede força a `Stamina`.
@@ -201,6 +218,9 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
 | `not_hungry` | Player | Hud |
 | `saved`, `failed`, `damage_found` | SaveGame | Hud |
+| `night_changed(is_night)` | DayCycle | Hud |
+| `rain_coming` | Weather | Hud, Rain |
+| `rain_started`, `rain_stopped` | Weather | Nenhum ainda |
 | `available_changed` | Drinking | Hud |
 | `started`, `gulped`, `ended` | Drinking | Body |
 | `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
@@ -253,7 +273,7 @@ Autoload é um nó que o Godot mantém vivo em todas as cenas. **Hoje não há n
 | Previsto | Avaliação atual |
 |---|---|
 | SaveManager | Não foi preciso: `SaveGame` é um nó da cena. Reavaliar na troca de regiões |
-| TimeManager | Provável, no ciclo de dia e noite |
+| TimeManager | Não foi preciso: `DayCycle` e `Weather` são nós da cena. Reavaliar na troca de regiões |
 | AudioManager | Avaliar com o áudio ambiental; os nós de áudio podem bastar |
 | InventoryManager | Avaliar; o inventário pode ser um componente do personagem |
 | SurvivalManager | Avaliar; os indicadores podem ser componentes do personagem |
@@ -295,6 +315,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
+| `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

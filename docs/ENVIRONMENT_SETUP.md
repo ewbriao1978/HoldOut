@@ -65,6 +65,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_health.gd   #
 godot --headless --fixed-fps 60 --path . --script res://tests/test_fauna.gd    # bichos
 godot --headless --fixed-fps 60 --path . --script res://tests/test_needs.gd    # sede e fome
 godot --headless --fixed-fps 60 --path . --script res://tests/test_save.gd     # salvamento
+godot --headless --fixed-fps 60 --path . --script res://tests/test_weather.gd  # hora, luz e chuva
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.
@@ -78,8 +79,10 @@ blender --background --python tools/build_provisional_human.py  # cerca de 2 min
 blender --background --python tools/build_fauna_models.py
 python3 tools/build_fauna_textures.py       # requer numpy e Pillow
 python3 tools/build_fauna_sounds.py         # requer numpy
+python3 tools/build_weather_sounds.py       # requer numpy
 python3 tools/build_provisional_sounds.py   # requer numpy
 python3 tools/build_environment_textures.py # requer numpy e Pillow
+python3 tools/build_stars.py                # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
 blender --background --python tools/build_forest_models.py
 blender --background --python tools/build_crash_models.py
@@ -123,6 +126,7 @@ A simplificação vale para o bloco inteiro de plantas. Blocos grandes com alcan
 ```bash
 godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 3   # 3 rodadas
 godot --path . --fullscreen --script res://tools/benchmark.gd                 # 1 rodada, na resolução da tela
+godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 1 noite chuva   # outra hora e tempo
 ```
 
 **Método:** seis pontos fixos (cinco até a Fase 6C) por 10 s cada e uma corrida de 8 s, com V-Sync desligado e o notebook na tomada. O "1% mais lento" é o percentil 99 do tempo de quadro, convertido em FPS. A meta é 35 FPS em todos os pontos, em 1280 × 720. O comando devolve código 1 se algum ficar abaixo. Rode sozinho, sem testes nem outros programas pesados.

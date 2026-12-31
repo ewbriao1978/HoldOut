@@ -2,6 +2,21 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.12.0 (31/12/2026)
+
+### Adicionado
+
+- Dia e noite (Fase 10), com amanhecer, entardecer, lua e estrelas.
+- Chuva com aviso, gotas, respingos, anéis na água, chão molhado e névoa.
+- Sons provisórios de chuva, vento, trovão e insetos da noite.
+- A hora e a chuva entram no ponto salvo. Pontos da versão anterior continuam valendo.
+- Condições no benchmark: hora e chuva.
+- Teste `test_weather.gd`.
+
+### Alterado
+
+- O jogo começa às 8 h, no fim da tempestade do acidente.
+
 ## 0.11.0 (31/12/2026)
 
 ### Adicionado

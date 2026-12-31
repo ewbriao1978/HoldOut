@@ -27,5 +27,5 @@ material_override = ExtResource("soil")
 
 [node name="Hiss" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("hiss")
-unit_size = 2.5
-max_distance = 14.0
+unit_size = 6.0
+max_distance = 22.0

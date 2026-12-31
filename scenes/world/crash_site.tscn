@@ -391,3 +391,11 @@ draw_pass_1 = SubResource("QuadMesh_byht7")
 [editable path="Fallen5"]
 [editable path="Hinged"]
 [editable path="RockShelter"]
+
+[node name="Dry" type="GPUParticlesCollisionBox3D" parent="RockShelter"]
+position = Vector3(0, 3.6, -0.5)
+size = Vector3(7.6, 2.2, 5.4)
+
+[node name="Dry" type="GPUParticlesCollisionBox3D" parent="Cabin"]
+position = Vector3(0, 1.0, 0)
+size = Vector3(1.4, 1.6, 3.4)

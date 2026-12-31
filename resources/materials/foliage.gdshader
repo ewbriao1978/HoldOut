@@ -7,6 +7,9 @@ render_mode cull_disabled, alpha_to_coverage;
 
 // Posição do personagem, enviada a cada quadro por camera_rig.gd.
 global uniform vec3 player_focus;
+// Enviadas a cada quadro por atmosphere.gd.
+global uniform float wetness;
+global uniform float wind;
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 backlight : source_color = vec3(0.30, 0.42, 0.14);
 /** A planta surge a partir desta distância, em metros. */
@@ -41,7 +44,7 @@ void vertex() {
 		VERTEX = vec3(0.0);
 	}
 	float phase = dot(origin.xz, vec2(0.31, 0.47)) + dot(VERTEX, vec3(0.9, 0.5, 0.7));
-	VERTEX.xz += vec2(sin(TIME * 1.1 + phase), cos(TIME * 0.8 + phase * 1.3)) * sway * min(VERTEX.y, 1.0);
+	VERTEX.xz += vec2(sin(TIME * 1.1 + phase), cos(TIME * 0.8 + phase * 1.3)) * sway * wind * min(VERTEX.y, 1.0);
 }
 
 void fragment() {
@@ -62,12 +65,12 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = leaf.rgb * COLOR.rgb;
+	ALBEDO = leaf.rgb * COLOR.rgb * mix(1.0, 0.82, wetness);
 	ALPHA = leaf.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ALPHA_ANTIALIASING_EDGE = 0.3;
 	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_texture, 0));
-	ROUGHNESS = 0.8;
+	ROUGHNESS = mix(0.8, 0.45, wetness);
 	SPECULAR = 0.25;
 	BACKLIGHT = backlight;
 	// A normal aponta para fora da copa nos dois lados do plano.

@@ -3,12 +3,15 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
 [ext_resource type="Script" path="res://scripts/world/respawn.gd" id="respawn"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stars.png" id="stars"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.36, 0.52, 0.62, 1)
 sky_horizon_color = Color(0.72, 0.78, 0.74, 1)
 ground_horizon_color = Color(0.72, 0.78, 0.74, 1)
 ground_bottom_color = Color(0.2, 0.22, 0.17, 1)
+sky_cover = ExtResource("stars")
+sky_cover_modulate = Color(0, 0, 0, 1)
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")

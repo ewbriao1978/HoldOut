@@ -17,6 +17,9 @@ const POINT_GROUP := &"save_point"
 
 @export var player: Player
 @export var items: ItemArea
+@export var clock: DayCycle
+@export var weather: Weather
+@export var atmosphere: Atmosphere
 @export var config: SaveConfig
 @export var folder := "user://saves"
 
@@ -89,6 +92,12 @@ func save(point: String) -> void:
 func restore() -> void:
 	items.load_state(_current.taken)
 	player.load_state(_current.player, config.minimum)
+	# Pontos gravados antes de o tempo existir não têm estas partes.
+	if _current.has("clock"):
+		clock.load_state(_current.clock)
+	if _current.has("weather"):
+		weather.load_state(_current.weather)
+	atmosphere.refresh()
 	_since_saved = 0.0
 
 
@@ -112,8 +121,16 @@ func _on_left(_body: Node3D, point: Area3D) -> void:
 
 
 func _capture(point: String) -> Dictionary:
-	return {"point": point, "player": player.save_state(), "taken": items.save_state()}
+	return {
+		"point": point,
+		"player": player.save_state(),
+		"taken": items.save_state(),
+		"clock": clock.save_state(),
+		"weather": weather.save_state(),
+	}
 
 
 func _is_valid(state: Dictionary) -> bool:
+	if state.has("clock") and not DayCycle.is_state(state.clock) or state.has("weather") and not Weather.is_state(state.weather):
+		return false
 	return state.get("point") is String and Player.is_state(state.get("player")) and ItemArea.is_state(state.get("taken"))

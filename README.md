@@ -4,7 +4,7 @@ Jogo 3D de sobrevivência, exploração e aventura, para um jogador e sem intern
 
 Um avião pequeno cai em uma região tropical isolada. O passageiro, uma pessoa comum, precisa sobreviver, entender o ambiente e encontrar uma saída. A região, Tumucumaque, é fictícia e inspirada nas Montanhas do Tumucumaque, no norte do Brasil.
 
-**Situação:** versão 0.11.0. Há um protótipo com personagem, movimento, agachar, rastejar, coleta de itens, stamina e câmera, na floresta da primeira área. O jogo começa na clareira do acidente, com os destroços do avião; há um igarapé que se atravessa a pé e um abrigo de pedra. Quatro bichos vivem na área: jararaca, aranha-golias, macaco-prego e araracanga. Os dois primeiros podem ferir ou matar. O personagem sente sede e fome, bebe no igarapé e come frutas. O jogo salva sozinho em três lugares. Ainda não há inventário.
+**Situação:** versão 0.12.0. Há um protótipo com personagem, movimento, agachar, rastejar, coleta de itens, stamina e câmera, na floresta da primeira área. O jogo começa na clareira do acidente, com os destroços do avião; há um igarapé que se atravessa a pé e um abrigo de pedra. Quatro bichos vivem na área: jararaca, aranha-golias, macaco-prego e araracanga. Os dois primeiros podem ferir ou matar. O personagem sente sede e fome, bebe no igarapé e come frutas. Há dia, noite e chuva. O jogo salva sozinho em três lugares. Ainda não há inventário.
 
 ## Executar
 

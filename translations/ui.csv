@@ -40,3 +40,6 @@ MENU_NEW_GAME_NOTE,O jogo salvo só será substituído quando o novo salvar pela
 NOTICE_SAVED,Jogo salvo,Game saved
 NOTICE_SAVE_FAILED,Não foi possível salvar o jogo,The game could not be saved
 NOTICE_SAVE_DAMAGED,Um jogo salvo estava danificado e foi ignorado,A damaged saved game was ignored
+NOTICE_RAIN_COMING,O vento mudou: vem chuva,The wind has changed: rain is coming
+NOTICE_NIGHT,Está escurecendo,It is getting dark
+NOTICE_MORNING,O dia está nascendo,The day is breaking
