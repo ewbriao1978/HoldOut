@@ -1,6 +1,6 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   Tab: mouse nos itens   Roda: escolher item   I: bolsa   1: garrafa (segurar: encher)   2: kit   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   Tab: mouse on items   Wheel: choose item   I: bag   1: bottle (hold: fill)   2: kit   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   Tab: mouse nos itens   Roda: escolher item (E: usa)   I: bolsa   1: garrafa (segurar: encher)   2: kit   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   Tab: mouse on items   Wheel: choose item (E: use)   I: bag   1: bottle (hold: fill)   2: kit   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 HUD_HEALTH,Vida,Health
 HUD_THIRST,Água,Water
@@ -89,6 +89,7 @@ ITEM_RADIO_WIRE_DESCRIPTION,"Fino e forte. Serve para amarrar.","Thin and strong
 ITEM_RADIO_PLATE_DESCRIPTION,"Uma chapa clara, que reflete a luz.","A bright plate that reflects light."
 ITEM_FIRST_AID_KIT,Kit de primeiros socorros,First aid kit
 ITEM_FIRST_AID_KIT_DESCRIPTION,"Gaze, faixas e pouco mais. Faz um curativo ou, logo depois de uma picada, enfraquece o veneno. No jogo, claro: na vida real, é soro e hospital.","Gauze, bandages and little else. Dresses a wound or, right after a bite, weakens the venom. In the game, that is: in real life, it takes antivenom and a hospital."
+BAG_LOOK,Examinar,Look at it
 BAG_TREAT,Fazer curativo,Dress wound
 BAG_USE,Usar,Use
 BAG_USES,Usos: {left} de {total},Uses: {left} of {total}
@@ -108,3 +109,32 @@ PROLOGUE_FALL,"Um estouro abriu a cauda, e as malas se espalharam no ar. Depois,
 PROLOGUE_HINT,Qualquer tecla: avançar      Esc: pular,Any key: next      Esc: skip
 PROLOGUE_START_HINT,Qualquer tecla: abrir os olhos,Any key: open your eyes
 PROLOGUE_NOTICE,Obra de ficção. Não use este jogo como guia de sobrevivência.,A work of fiction. Do not use this game as a survival guide.
+ITEM_PALM_LEAF,Folha de palmeira,Palm leaf
+ITEM_PALM_LEAF_DESCRIPTION,"Seca e comprida. Quatro fazem uma cama, e uma ajuda a começar o fogo.","Dry and long. Four make a bed, and one helps start a fire."
+ITEM_LIGHTER,Isqueiro,Lighter
+ITEM_LIGHTER_DESCRIPTION,"Era de Oswaldo. Ainda funciona. Com três galhos e algo seco, acende uma fogueira.","It was Oswaldo's. It still works. With three branches and something dry, it lights a fire."
+PLACE_COAT,Casaco do piloto,Pilot's coat
+NOTICE_COAT,"O casaco de Oswaldo.","Oswaldo's coat."
+PROMPT_FEED_FIRE,[{button}] Pôr um galho no fogo,[{button}] Add a branch to the fire
+PROMPT_LIGHT_FIRE,[{button}] Acender com um galho,[{button}] Light with a branch
+PROMPT_SLEEP,[{button}] Dormir,[{button}] Sleep
+BUILD_FIRE,Acender fogueira ({have} de {need} galhos),Light a fire ({have} of {need} branches)
+BUILD_BED,Fazer cama ({have} de {need} folhas),Make a bed ({have} of {need} leaves)
+NOTICE_NEEDS_MORE,"{item}: tenho {have}, preciso de {need}.","{item}: I have {have}, I need {need}."
+NOTICE_NEEDS_FLAME,Preciso de algo para acender o fogo.,I need something to light it with.
+NOTICE_NEEDS_TINDER,Preciso de algo seco: dinheiro ou uma folha de palmeira.,I need something dry: money or a palm leaf.
+NOTICE_NEEDS_BRANCH,Preciso de um galho seco.,I need a dry branch.
+NOTICE_TOO_WET,"Com esta chuva, só debaixo de um teto.","In this rain, only under a roof."
+NOTICE_NO_PLACE,Aqui não dá. Preciso de chão plano e livre.,Not here. I need flat clear ground.
+NOTICE_FIRE_OUT,O fogo se apagou.,The fire went out.
+NOTICE_FIRE_FULL,O fogo já tem bastante lenha.,The fire has plenty of wood.
+NOTICE_SLEEP_VENOM,Não posso dormir com veneno no corpo.,I can't sleep with venom in me.
+NOTICE_SLEEP_DANGER,Há um bicho perigoso por perto.,There is a dangerous animal nearby.
+NOTICE_SLEEP_RAIN,Não consigo dormir na chuva.,I can't sleep in the rain.
+NOTICE_SLEEP_NEED,Preciso beber e comer antes de dormir.,I need to drink and eat before sleeping.
+NOTICE_NOT_SLEEPY,Ainda não estou com sono.,I'm not sleepy yet.
+SLEEP_HOUR,{hour} h,{hour}:00
+SLEEP_RESTED,Dormi. O corpo agradece.,I slept. My body needed it.
+SLEEP_RAIN,A chuva me acordou.,The rain woke me.
+SLEEP_THIRST,Acordei com sede.,I woke up thirsty.
+SLEEP_HUNGER,Acordei com fome.,I woke up hungry.

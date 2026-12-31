@@ -52,6 +52,10 @@ func reset() -> void:
 	_set_remaining(contents)
 
 
+func prompt_key() -> String:
+	return "PROMPT_SEARCH"
+
+
 static func is_state(state: Variant) -> bool:
 	return state is Array and state.all(ItemData.exists)
 

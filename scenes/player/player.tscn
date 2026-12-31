@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/player/building.gd" id="building"]
+[ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="buildable"]
+[ext_resource type="Resource" path="res://resources/camp/campfire.tres" id="campfire"]
+[ext_resource type="Resource" path="res://resources/camp/leaf_bed.tres" id="leaf_bed"]
+[ext_resource type="AudioStream" path="res://assets/audio/camp/work.wav" id="work"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="player"]
 [ext_resource type="Script" path="res://scripts/player/stamina.gd" id="stamina"]
 [ext_resource type="Script" path="res://scripts/player/posture.gd" id="posture"]
@@ -107,6 +112,10 @@ config = ExtResource("inventory_config")
 script = ExtResource("condition")
 config = ExtResource("condition_config")
 
+[node name="Building" type="Node" parent="."]
+script = ExtResource("building")
+kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("leaf_bed")])
+
 [node name="HandUse" type="Node" parent="."]
 script = ExtResource("hand_use")
 config = ExtResource("inventory_config")
@@ -182,6 +191,11 @@ volume_db = -8.0
 [node name="BiteSound" type="AudioStreamPlayer3D" parent="Body"]
 position = Vector3(0, 1.5, 0.2)
 stream = ExtResource("bite")
+volume_db = -10.0
+
+[node name="WorkSound" type="AudioStreamPlayer3D" parent="Body"]
+position = Vector3(0, 0.3, 0.4)
+stream = ExtResource("work")
 volume_db = -10.0
 
 [node name="CameraRig" type="Node3D" parent="."]

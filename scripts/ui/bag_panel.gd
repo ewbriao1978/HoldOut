@@ -3,8 +3,8 @@ extends CanvasLayer
 ## A faixa de itens, sempre na tela, e a ficha do item escolhido.
 ##
 ## Três jeitos de usar, sem pausar o jogo:
-## - andando: os números usam direto; a roda escolhe, e o clique usa;
-## - segurando Tab: o cursor aparece. O clique esquerdo usa, o direito abre a ficha;
+## - andando: os números usam direto; a roda escolhe, e E ou o clique usa;
+## - segurando Tab: o cursor aparece. E ou o clique esquerdo usa, o direito abre a ficha;
 ## - com I (ou o controle): ele para, e as setas percorrem os itens.
 ## As regras continuam no jogador e no inventário.
 
@@ -15,7 +15,7 @@ const TILE_STYLE := preload("res://resources/ui/item_tile.tres")
 const CHOSEN_STYLE := preload("res://resources/ui/item_tile_chosen.tres")
 const HOVER_STYLE := preload("res://resources/ui/item_tile_hover.tres")
 ## Tempo que a escolha pela roda fica valendo, em segundos.
-const PICK_SECONDS := 4.0
+const PICK_SECONDS := 6.0
 ## 1 é sempre a garrafa e 2 é sempre o kit; os outros vêm depois.
 const FIRST_FREE_KEY := 3
 const LAST_KEY := 9
@@ -51,6 +51,7 @@ var _pick_left := 0.0
 @onready var _fill: Button = %Fill
 @onready var _bundle: Button = %Bundle
 @onready var _drop: Button = %Drop
+@onready var _build: Button = %Build
 
 
 func _ready() -> void:
@@ -61,9 +62,12 @@ func _ready() -> void:
 	_fill.pressed.connect(player.fill_bottle)
 	_drop.pressed.connect(func() -> void: player.drop(_chosen))
 	_bundle.pressed.connect(player.inventory.make_bundle)
+	_build.pressed.connect(_build_chosen)
 	player.inventory.changed.connect(_rebuild)
 	player.health.hurt.connect(func(_attack: Attack, _from: Vector3) -> void: close())
 	player.health.died.connect(_on_died)
+	# Depois de usado, o item se solta: E volta a servir para o mundo.
+	player.hand_use.started.connect(func(_stack: ItemStack, _kind: HandUse.Kind) -> void: _pick_left = 0.0)
 	_rebuild()
 
 
@@ -76,6 +80,7 @@ func _notification(what: int) -> void:
 ## O estado dos botões depende do lugar e do que as mãos estão fazendo.
 func _process(delta: float) -> void:
 	_pick_left = maxf(_pick_left - delta, 0.0)
+	player.chosen = _pointed()
 	_mark_tiles()
 	_update_arrows()
 	_update_tip()
@@ -97,6 +102,8 @@ func _input(event: InputEvent) -> void:
 		_peek(false)
 	elif is_open and event.is_action_pressed("ui_cancel"):
 		close()
+	elif is_open and event.is_action_pressed("interact") and _chosen:
+		_use_now(_chosen)
 	elif event is InputEventMouseButton and event.pressed:
 		if not _press_mouse(event.button_index):
 			return
@@ -203,16 +210,30 @@ func _press_number(number: int) -> bool:
 	return false
 
 
-## Usa o item, se servir para algo agora. Senão, com o cursor, abre a ficha.
+## O item sob o cursor ou, sem cursor, o escolhido na roda.
+func _pointed() -> ItemStack:
+	if _has_cursor():
+		return _hovered
+	return _chosen if _pick_left > 0.0 else null
+
+
+## Usa o item. Com o cursor, o que só se examina abre a ficha.
 func _use_now(stack: ItemStack) -> void:
-	if _is_usable(stack.data) or stack == player.inventory.bottle():
-		player.use(stack)
-	elif _has_cursor():
+	var is_building := player.building.kind_using(stack.data) != null
+	if _has_cursor() and _verb(stack) == "BAG_LOOK":
 		_show_card(stack)
+		return
+	if is_building:
+		# Fecha a ficha antes: ele constrói à vista.
+		close()
+	player.use(stack)
 
 
-func _is_usable(data: ItemData) -> bool:
-	return data.is_food() or data.is_remedy()
+## Fecha a ficha antes: ele constrói à vista.
+func _build_chosen() -> void:
+	var kind := player.building.kind_using(_chosen.data)
+	close()
+	player.building.start(kind)
 
 
 func _item_tiles() -> Array[Button]:
@@ -247,7 +268,7 @@ func _rebuild() -> void:
 	_hovered = null
 	var key := FIRST_FREE_KEY
 	for stack in stacks:
-		if stack.data.is_story():
+		if stack.data.is_story() and not stack.data.gives_flame:
 			_mementos.add_child(_tile(stack, 0))
 		elif stack == bag.bottle():
 			_tiles.add_child(_tile(stack, 1))
@@ -265,7 +286,7 @@ func _rebuild() -> void:
 	_spaces.text = tr("BAG_SPACES").format({"used": bag.used(), "total": bag.capacity()})
 	_heavy.visible = bag.run_factor() > 1.0
 	var mode := Control.FOCUS_ALL if is_open else Control.FOCUS_NONE
-	for button: Button in [_use, _fill, _drop, _bundle]:
+	for button: Button in [_use, _fill, _drop, _bundle, _build]:
 		button.focus_mode = mode
 	if is_open:
 		_show_card(_chosen)
@@ -353,27 +374,39 @@ func _charges_text(stack: ItemStack) -> String:
 	return tr("BAG_USES" if stack.data.is_remedy() else "BAG_SIPS").format({"left": stack.charge, "total": stack.data.charges})
 
 
-## O que o clique faz com o item; vazio se ele só serve para guardar.
+## O que E ou o clique faz com o item.
 func _verb(stack: ItemStack) -> String:
 	if stack == player.inventory.bottle():
 		return "BAG_DRINK"
 	if stack.data.is_food():
 		return "BAG_EAT"
+	if stack == player.inventory.find(Inventory.CLOTH) and player.makes_bundle():
+		return "BAG_MAKE_BUNDLE"
 	if stack.data.is_remedy():
 		return "BAG_USE" if stack.data.venom_relief > 0.0 else "BAG_TREAT"
-	return ""
+	var kind := player.building.kind_using(stack.data)
+	return _build_text(kind) if kind else "BAG_LOOK"
+
+
+func _build_text(kind: Buildable) -> String:
+	return tr(kind.name_key).format({"have": player.inventory.count(kind.item), "need": kind.amount})
 
 
 func _update_buttons() -> void:
 	var bag := player.inventory
 	var verb := _verb(_chosen)
 	var is_bottle := _chosen == bag.bottle()
-	_use.visible = verb != ""
+	var kind := player.building.kind_using(_chosen.data)
+	_use.visible = _chosen.data.is_food() or is_bottle or _chosen.data.is_remedy()
 	_use.text = verb
 	_use.disabled = not player.can_use_hands() or is_bottle and _chosen.charge == 0 or _chosen.data.is_remedy() and not player.can_treat(_chosen.data)
 	_fill.visible = is_bottle
 	_fill.disabled = not player.can_fill_bottle()
 	_bundle.visible = _chosen == bag.find(Inventory.CLOTH) and bag.can_make_bundle()
+	_build.visible = kind != null
+	if kind:
+		_build.text = _build_text(kind)
+		_build.disabled = not player.can_use_hands()
 	_drop.visible = not _chosen.data.is_story()
 	_drop.disabled = player.is_occupied()
 
@@ -400,20 +433,13 @@ func _update_arrows() -> void:
 	_right.modulate.a = 1.0 if has_more else 0.0
 
 
-## Diz o que o clique faz, em cima do item sob o cursor ou escolhido na roda.
+## Diz o que E faz, em cima do item sob o cursor ou escolhido na roda.
 func _update_tip() -> void:
-	var stack: ItemStack = null
-	if _has_cursor():
-		stack = _hovered
-	elif _pick_left > 0.0:
-		stack = _chosen
+	var stack := _pointed()
 	_tip.visible = stack != null and not _card.visible
 	if not _tip.visible:
 		return
-	var verb := _verb(stack)
-	var text := tr(stack.data.name_key)
-	if verb != "":
-		text += "  ·  " + tr(verb)
+	var text := "%s  ·  [%s] %s" % [tr(stack.data.name_key), tr("BUTTON_INTERACT_KEYBOARD"), tr(_verb(stack))]
 	if text != _tip_text.text:
 		_tip_text.text = text
 		_tip.reset_size()
@@ -440,7 +466,7 @@ func _focus_chosen() -> void:
 
 
 func _focus_card() -> void:
-	for button: Button in [_use, _fill, _bundle, _drop]:
+	for button: Button in [_use, _build, _fill, _bundle, _drop]:
 		if button.visible and not button.disabled:
 			button.grab_focus()
 			return

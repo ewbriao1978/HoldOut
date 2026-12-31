@@ -2,6 +2,39 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.15.1 (31/12/2026)
+
+Ajustes depois que o Eduardo jogou por 10 minutos.
+
+### Corrigido
+
+- Subir morros e barrancos é contínuo: a rotina de degraus confundia ladeira com quina e fazia o personagem saltitar. O relevo não mudou.
+- Encostado em um tronco ou na lateral de uma pedra, ele não sobe e cai mais sem parar.
+
+### Alterado
+
+- Todo item da faixa responde: a roda escolhe, e **E** (ou o clique) usa. O isqueiro, o galho e o dinheiro acendem a fogueira, a folha faz a cama, e o que ainda não tem uso é examinado. A tela mostra o que E fará e quanto material falta.
+- O isqueiro tem número na faixa. A escolha vale por 6 s e se solta depois do uso.
+- Mais jararacas (10) e macacos (18), alguns ao lado da trilha. De longe, os ossos são refeitos menos vezes por segundo.
+
+### Adicionado
+
+- Caninana: cobra grande, preta e amarela, sem veneno, que passeia de dia e foge.
+- Insetos: libélulas no igarapé, borboletas-azuis e amarelas de dia, vaga-lumes à noite. Somem na chuva.
+
+## 0.15.0 (31/12/2026)
+
+### Adicionado
+
+- Fogueira (Fase 13): 3 galhos, algo seco e o isqueiro, que está no casaco do piloto. Aquece, seca a roupa, clareia e afasta cobras e aranhas. Cada galho dá 3 min, e a chuva direta a apaga.
+- Cama com 4 folhas de palmeira, e dormir até amanhecer. O jogo salva ao acordar em lugar coberto.
+- 20 galhos e 16 folhas espalhados pela área, com reforço perto do abrigo.
+- Teste `test_camp.gd`, que passa uma noite inteira só com o que se acha no mapa.
+
+### Alterado
+
+- Alcance reduzido a pedido do Eduardo: tocha, cobertura, cipó, lasca e canivete ficaram de fora.
+
 ## 0.14.0 (31/12/2026)
 
 ### Adicionado

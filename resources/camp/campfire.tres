@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Buildable" format=3]
+
+[ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/items/dry_branch.tres" id="item"]
+[ext_resource type="PackedScene" path="res://scenes/camp/campfire.tscn" id="scene"]
+
+[resource]
+script = ExtResource("1")
+id = &"campfire"
+name_key = "BUILD_FIRE"
+item = ExtResource("item")
+amount = 3
+scene = ExtResource("scene")
+needs_fire = true
+seconds = 5.0
+ahead = 1.0
+size = Vector3(0.7, 0.6, 0.7)

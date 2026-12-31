@@ -56,3 +56,11 @@ extends Resource
 ## Abaixo disto, o fôlego máximo começa a cair.
 @export var reserve_felt := 40.0
 @export_range(0.0, 1.0) var starved_stamina := 0.7
+
+@export_group("Fogo e sono")
+## Quantas vezes mais depressa ele seca junto ao fogo.
+@export var fire_dry := 4.0
+## Minutos de cansaço que cada minuto dormido tira.
+@export var sleep_rest := 7.0
+## Parte da água e da comida que ele gasta dormindo.
+@export_range(0.0, 1.0) var sleep_use := 0.35

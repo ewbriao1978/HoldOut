@@ -20,6 +20,12 @@ const LOOK_SECONDS := 0.25
 ## Chuva mais fraca do que isto não incomoda ninguém.
 const RAIN_FELT := 0.15
 
+## Além destas distâncias, o corpo é refeito a cada 2 e a cada 3 instantes.
+const HALF_RATE := 10.0
+const THIRD_RATE := 18.0
+
+const CAMP: CampConfig = preload("res://resources/camp/camp.tres")
+
 @export var config: AnimalConfig
 ## Até onde o bicho fica ativo, em metros.
 @export var active_distance := 32.0
@@ -29,11 +35,16 @@ var rain := 0.0
 var is_night := false
 var _random := RandomNumberGenerator.new()
 var _space: PhysicsDirectSpaceState3D
+## Tempo e instantes desde a última vez em que o corpo foi refeito.
+var _unposed := 0.0
+var _skipped := 0
 
 
 func _ready() -> void:
 	# O lugar dá a semente: cada bicho age diferente, mas sempre igual a si mesmo.
 	_random.seed = hash(global_position.snapped(Vector3.ONE * 0.01))
+	# Cada bicho começa em um instante diferente, para não pesarem juntos.
+	_skipped = _random.randi() % 3
 	_space = get_world_3d().direct_space_state
 	add_to_group(GROUP)
 	if config.attack:
@@ -66,6 +77,13 @@ func _look_around() -> void:
 		player = null
 		_on_left()
 		set_physics_process(false)
+	elif player != null and config.attack:
+		_mind_fire()
+
+
+## Verdadeiro se há uma fogueira acesa por perto dele.
+func _fears_fire(at: Vector3) -> bool:
+	return Campfire.nearest(get_tree(), at) < CAMP.scares
 
 
 ## O tempo e a hora, contados pelo nó Wildlife. Sem ele, é sempre dia seco.
@@ -81,8 +99,28 @@ func is_out() -> bool:
 	return config.out_at_night if is_night else config.out_by_day
 
 
+## Refazer todos os ossos é o que mais custa. De longe, basta de vez em quando.
+## Devolve o tempo a animar agora, ou zero para pular este instante.
+func _pose_time(delta: float) -> float:
+	_unposed += delta
+	_skipped += 1
+	var distance := 0.0 if player == null else global_position.distance_to(player.global_position)
+	var every := 1 if distance < HALF_RATE else (2 if distance < THIRD_RATE else 3)
+	if _skipped < every:
+		return 0.0
+	var time := _unposed
+	_unposed = 0.0
+	_skipped = 0
+	return time
+
+
 ## Prepara o bicho no lugar em que foi posto. As espécies substituem.
 func _settle() -> void:
+	pass
+
+
+## Os perigosos se afastam do fogo. As espécies substituem.
+func _mind_fire() -> void:
 	pass
 
 

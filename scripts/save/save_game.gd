@@ -20,6 +20,7 @@ const POINT_GROUP := &"save_point"
 @export var clock: DayCycle
 @export var weather: Weather
 @export var atmosphere: Atmosphere
+@export var camp: Camp
 @export var config: SaveConfig
 @export var folder := "user://saves"
 
@@ -30,7 +31,7 @@ var _current := {}
 var _found := {}
 var _is_new_game := false
 ## O lugar em que o jogador está, até conseguir salvar.
-var _pending: Area3D
+var _pending := ""
 var _since_saved := INF
 
 
@@ -47,12 +48,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_since_saved += delta
-	if _pending == null or not is_safe():
+	if _pending == "" or not is_safe():
 		return
-	if _pending.name == _current.point and _since_saved < config.repeat_seconds:
+	if _pending == _current.point and _since_saved < config.repeat_seconds:
 		return
-	save(_pending.name)
-	_pending = null
+	save(_pending)
+	_pending = ""
 
 
 ## Passa a usar o disco e procura um ponto salvo nele.
@@ -103,6 +104,7 @@ func restore() -> void:
 			stash.load_state(_current.stashes[String(stash.id)])
 		else:
 			stash.reset()
+	camp.load_state(_current.get("camp", []))
 	player.load_state(_current.player, config.minimum)
 	# Pontos gravados antes de o tempo existir não têm estas partes.
 	if _current.has("clock"):
@@ -117,19 +119,27 @@ func restore() -> void:
 func is_safe() -> bool:
 	if not player.is_settled():
 		return false
-	for animal: Animal in get_tree().get_nodes_in_group(Animal.DANGER_GROUP):
-		if animal.global_position.distance_to(player.global_position) < config.safe_distance:
-			return false
-	return true
+	return not is_danger_near()
+
+
+func is_danger_near() -> bool:
+	return get_tree().get_nodes_in_group(Animal.DANGER_GROUP).any(func(animal: Animal) -> bool:
+		return animal.global_position.distance_to(player.global_position) < config.safe_distance)
+
+
+## Salva assim que for seguro, sem depender de um lugar do mapa. Usado ao acordar.
+func save_soon(point: String) -> void:
+	_pending = point
+	_since_saved = INF
 
 
 func _on_arrived(_body: Node3D, point: Area3D) -> void:
-	_pending = point
+	_pending = point.name
 
 
 func _on_left(_body: Node3D, point: Area3D) -> void:
-	if _pending == point:
-		_pending = null
+	if _pending == point.name:
+		_pending = ""
 
 
 func _capture(point: String) -> Dictionary:
@@ -145,11 +155,14 @@ func _capture(point: String) -> Dictionary:
 		"stashes": stashes,
 		"clock": clock.save_state(),
 		"weather": weather.save_state(),
+		"camp": camp.save_state(),
 	}
 
 
 func _is_valid(state: Dictionary) -> bool:
 	if state.has("clock") and not DayCycle.is_state(state.clock) or state.has("weather") and not Weather.is_state(state.weather):
+		return false
+	if state.has("camp") and not Camp.is_state(state.camp):
 		return false
 	if state.has("bag") and not _is_bag_valid(state):
 		return false

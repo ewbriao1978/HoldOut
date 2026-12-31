@@ -183,6 +183,15 @@ func _test_slopes() -> void:
 	await _wait(2.0)
 	_check(_player.global_position.y > 0.4, "sobe uma rampa de 30°")
 	_check(_speed() < _player.config.walk_speed * 0.8, "a subida reduz a velocidade")
+	# Cada degrau aceito desloca o corpo de repente; na rampa não há nenhum.
+	var hops := 0
+	await _place(Vector3(9, 0, 0.6))
+	Input.action_press("move_forward")
+	for i in 90:
+		var before: float = _player.get_node("Body")._step_offset
+		await physics_frame
+		hops += int(_player.get_node("Body")._step_offset < before - 0.005)
+	_check(hops == 0, "e é contínua, sem saltinhos (%d)" % hops)
 	_release()
 	await _place(Vector3(12, 0, 0.6))
 	Input.action_press("move_forward")

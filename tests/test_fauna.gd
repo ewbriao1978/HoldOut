@@ -30,9 +30,11 @@ func _run() -> void:
 	await _test_dangerous("Lancehead1", "a jararaca", Lancehead.State.FLEEING)
 	await _test_dangerous("Goliath2", "a aranha", Goliath.State.FLEEING)
 	await _test_far_snake()
+	await _test_caninana()
 	await _test_capuchin()
 	await _test_macaw()
 	await _test_habits()
+	await _test_insects()
 	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
 	OS.delay_msec(100)
 	_main.free()
@@ -64,12 +66,12 @@ func _test_habits() -> void:
 		farthest = maxf(farthest, snake._trail[0].distance_to(snake._home))
 		moved = maxf(moved, snake._travelled)
 		for other in _animals():
-			if other is Lancehead:
+			if other is Lancehead and other.config.attack:
 				closest = minf(closest, _to_route(_flat(other._trail[0])))
 	var hidden := _animals().filter(func(animal: Animal) -> bool: return animal is Macaw and not animal.visible).size()
 	_check(hidden == 6, "na chuva, as aves se escondem (%d de 6)" % hidden)
 	_check(monkey.state == Capuchin.State.ALOFT, "o macaco espera na árvore")
-	_check(moved > 1.0 and farthest < Lancehead.PROWL + 1.5, "a cobra rasteja (%.1f m), sem ir longe (%.1f m)" % [moved, farthest])
+	_check(moved > 1.0 and farthest < snake.prowl_reach + 1.5, "a cobra rasteja (%.1f m), sem ir longe (%.1f m)" % [moved, farthest])
 	_check(closest > 1.05, "e não alcança a trilha (%.1f m)" % closest)
 	_set_time(9.0, 0.0)
 	await _wait(30.0)
@@ -117,6 +119,9 @@ func _test_places() -> void:
 	var kinds := {}
 	var floating := 0.0
 	for animal in _animals():
+		if animal is InsectSwarm:
+			kinds[animal.config.resource_path] = true
+			continue
 		kinds[animal.get_script().get_global_name()] = true
 		if not animal is Macaw:
 			floating = maxf(floating, absf(animal.global_position.y - animal._ground(animal.global_position).y))
@@ -126,19 +131,24 @@ func _test_places() -> void:
 				# Nem quem anda no meio da trilha nem quem pega um item leva bote.
 				var reach: float = animal.config.attack_distance + (Goliath.ROAM if animal is Goliath else 0.3)
 				_check(_to_route(at) > reach, "%s não alcança a trilha (%.1f m)" % [animal.name, _to_route(at)])
+				# Senão, o jogo não salvaria ali.
+				for point: Node3D in _main.get_node("FirstArea/SavePoints").get_children():
+					var gap := at.distance_to(_flat(point.global_position))
+					_check(gap > 6.5, "%s fica longe do ponto que salva em %s (%.0f m)" % [animal.name, point.name, gap])
 				for item: Node3D in _main.get_node("FirstArea/Items").get_children():
 					_check(at.distance_to(_flat(item.global_position)) > reach + 1.0, "%s fica longe de %s" % [animal.name, item.name])
 		else:
 			_check(animal.perch != null and animal._place.distance_to(animal.perch.global_position) < 0.01, "%s começa num poleiro" % animal.name)
 		if animal is Capuchin:
 			_check(animal._has_tree, "%s tem uma árvore para fugir" % animal.name)
-	_check(kinds.size() == 4, "há quatro espécies na área")
+	_check(kinds.size() == 9, "há cinco espécies de bichos e quatro de insetos na área (%d)" % kinds.size())
 	_check(floating < 0.1, "os bichos do chão foram postos no chão (%.2f m)" % floating)
 
 
 ## A trilha inteira a pé: avisos podem acontecer, ferimentos não.
 func _test_walk() -> void:
 	var warnings := [0]
+	var seen := {"snakes": {}, "monkeys": {}}
 	for animal in _animals():
 		animal.warned.connect(func() -> void: warnings[0] += 1)
 	var arrived := 0
@@ -151,10 +161,19 @@ func _test_walk() -> void:
 				break
 			(_player.get_node("CameraRig") as CameraRig).yaw = atan2(-to.x, -to.y)
 			await physics_frame
+			if i % 15 == 0:
+				for animal in _animals():
+					var away: float = animal.global_position.distance_to(_player.global_position)
+					if animal is Lancehead and away < 4.0:
+						seen.snakes[animal] = true
+					elif animal is Capuchin and away < 14.0:
+						seen.monkeys[animal] = true
 	Input.action_release("move_forward")
 	_check(arrived == ROUTE.size(), "a trilha continua livre (%d de %d trechos)" % [arrived, ROUTE.size()])
 	_check(_hurts == 0, "quem segue a trilha não é ferido")
 	_check(warnings[0] > 0, "no caminho, bichos reagem à passagem (%d vezes)" % warnings[0])
+	_check(seen.snakes.size() >= 6, "quem segue a trilha passa perto de cobras (%d)" % seen.snakes.size())
+	_check(seen.monkeys.size() >= 8, "e de macacos (%d)" % seen.monkeys.size())
 
 
 func _test_dangerous(node: String, label: String, fleeing: int) -> void:
@@ -213,6 +232,54 @@ func _test_far_snake() -> void:
 	await _stand_from(snake, 9.0)
 	await _wait(35.0)
 	_check(snake._trail[0].distance_to(snake._home) < 1.2, "em paz, ela volta ao seu canto (%.1f m)" % snake._trail[0].distance_to(snake._home))
+
+
+## A caninana foge e nunca ataca, nem de quem encosta.
+func _test_caninana() -> void:
+	var snake: Caninana = _fauna.get_node("Caninana1")
+	_player.health.revive()
+	_hurts = 0
+	await _stand_from(snake, 7.0)
+	await _wait(8.0)
+	_check(snake.state == Lancehead.State.PROWLING, "de dia, a caninana passeia (estado %d)" % snake.state)
+	var fled := [0]
+	snake.fled.connect(func() -> void: fled[0] += 1)
+	await _stand_from(snake, 1.0)
+	var at := _place_of(snake)
+	await _wait(2.5)
+	_check(fled[0] > 0 and _place_of(snake).distance_to(at) > 1.0, "foge de quem chega perto (%.1f m)" % _place_of(snake).distance_to(at))
+	_check(_hurts == 0 and not snake.is_in_group(Animal.DANGER_GROUP), "e não fere")
+
+
+## Libélulas e borboletas de dia, vaga-lumes à noite, ninguém na chuva.
+func _test_insects() -> void:
+	var day: InsectSwarm = _fauna.get_node("Sulphurs1")
+	var night: InsectSwarm = _fauna.get_node("Fireflies1")
+	_set_time(9.0, 0.0)
+	_player.global_position = Vector3(-42, 3.1, 47)
+	_player.velocity = Vector3.ZERO
+	await _wait(4.0)
+	_check(day._drawing.visible and not night._drawing.visible, "de dia voam borboletas, e não vaga-lumes")
+	var before := day._places.duplicate()
+	var strayed := 0.0
+	var buried := 0
+	for i in 60 * 6:
+		await physics_frame
+		for place in day._places:
+			strayed = maxf(strayed, _flat(place).distance_to(_flat(day.global_position)))
+			buried += int(place.y < day._ground(place).y)
+	var moved := 0
+	for i in before.size():
+		moved += int(before[i].distance_to(day._places[i]) > 0.1)
+	_check(moved == day.count and strayed <= day.radius + 0.1 and buried == 0, "todas se mexem, sem sair do lugar nem entrar no chão (%d, %.1f m)" % [moved, strayed])
+	_set_time(22.0, 0.0)
+	await _wait(4.0)
+	_check(night._drawing.visible and not day._drawing.visible, "à noite, trocam de turno")
+	_set_time(22.0, 1.0)
+	await _wait(4.0)
+	_check(not night._drawing.visible, "na chuva, os vaga-lumes somem")
+	_set_time(9.0, 0.0)
+	await _wait(4.0)
 
 
 func _test_capuchin() -> void:

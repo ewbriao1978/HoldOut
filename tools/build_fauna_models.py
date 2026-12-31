@@ -95,9 +95,18 @@ def grid_faces(builder, rows, flip=False):
 SNAKE_LENGTH, SNAKE_BONES = 1.25, 30
 
 
-def snake_profile(y):
+# A caninana tem a cabeça estreita, pouco mais larga que o pescoço.
+SLIM_HEAD = [
+    (0.000, 0.004, 0.004, -0.002), (0.004, 0.0075, 0.0070, -0.003), (0.014, 0.0100, 0.0095, -0.004), (0.026, 0.0118, 0.0112, -0.005),
+    (0.040, 0.0128, 0.0118, -0.006), (0.050, 0.0122, 0.0112, -0.007), (0.062, 0.0108, 0.0102, -0.009), (0.075, 0.0106, 0.0100, -0.0095),
+    (0.13, 0.0130, 0.0135, -0.011), (0.30, 0.0180, 0.0195, -0.015), (0.55, 0.0205, 0.0220, -0.017), (0.80, 0.0185, 0.0195, -0.015),
+    (1.00, 0.0120, 0.0120, -0.010), (1.12, 0.0075, 0.0075, -0.006), (1.20, 0.0040, 0.0040, -0.004), (1.25, 0.0008, 0.0008, -0.0008),
+]
+
+
+def snake_profile(y, keys=None):
     """Meia largura, altura do dorso e do ventre a certa distância do focinho."""
-    keys = [
+    keys = keys or [
         (0.000, 0.004, 0.004, -0.002), (0.004, 0.0085, 0.0075, -0.003), (0.014, 0.0125, 0.0105, -0.003), (0.026, 0.0165, 0.0115, -0.003),
         (0.040, 0.0205, 0.0115, -0.004), (0.050, 0.0200, 0.0110, -0.006), (0.062, 0.0125, 0.0100, -0.009), (0.075, 0.0108, 0.0100, -0.0095),
         (0.13, 0.0145, 0.0140, -0.012), (0.30, 0.0215, 0.0205, -0.017), (0.55, 0.0250, 0.0240, -0.019), (0.80, 0.0225, 0.0210, -0.017),
@@ -110,7 +119,7 @@ def snake_profile(y):
     return keys[-1][1:]
 
 
-def lancehead():
+def snake(name, keys=None):
     spacing = SNAKE_LENGTH / SNAKE_BONES
     bones = {f"B{k:02d}": (Vector((0, -k * spacing, 0)), Vector((0, -(k + 1) * spacing, 0)), None) for k in range(SNAKE_BONES)}
     # Mandíbula e presas ficam presas ao primeiro osso, o da cabeça.
@@ -135,14 +144,14 @@ def lancehead():
     sides, rows = 18, []
     ys = [0.0, 0.002, 0.005] + [0.009 + 0.0045 * k for k in range(16)] + [0.085 + 0.0115 * k for k in range(102)]
     for y in [y for y in ys if y <= SNAKE_LENGTH]:
-        half, top, low = snake_profile(y)
+        half, top, low = snake_profile(y, keys)
         row = []
         for k in range(sides + 1):
             a = -math.pi / 2 + math.tau * k / sides
             c, s = math.cos(a), math.sin(a)
             x = half * math.copysign(abs(c) ** 0.85, c)
             z = top * abs(s) ** (1.15 if y > 0.07 else 0.8) if s > 0 else low * abs(s) ** 0.7
-            if 0.010 < y < 0.034 and s > 0.35:
+            if keys is None and 0.010 < y < 0.034 and s > 0.35:
                 # Crista acima dos olhos, que dá o olhar "zangado".
                 z += 0.0016 * math.sin((y - 0.010) / 0.024 * math.pi) * (abs(c) > 0.3)
             row.append(skin.add((x, -y, z), (k / sides, y / SNAKE_LENGTH), None, (1, 1, 1), weights(y)))
@@ -153,7 +162,7 @@ def lancehead():
     rows = []
     for i in range(12):
         y = 0.003 + 0.044 * i / 11
-        half = snake_profile(y)[0] * 0.95
+        half = snake_profile(y, keys)[0] * 0.95
         rows.append([skin.add((half * math.cos(a), -y, -0.0024 + math.sin(a) * 0.0070 * min(1, 0.4 + i / 4)), (0.02 + 0.02 * k, y / SNAKE_LENGTH + 0.1), None, (1, 1, 1), {"Jaw": 1.0}) for k, a in enumerate([math.pi + math.pi * k / 10 for k in range(11)])])
     grid_faces(skin, rows, flip=True)
 
@@ -164,9 +173,11 @@ def lancehead():
         rows = []
         for i in range(8):
             y = 0.004 + 0.036 * i / 7
-            half = snake_profile(y)[0] * 0.72
+            half = snake_profile(y, keys)[0] * 0.72
             rows.append([detail.add((half * t, -y, z + way * 0.0008 * (1 - t * t)), (0, 0), None, flesh, {bone: 1.0}) for t in (-1, -0.5, 0, 0.5, 1)])
         grid_faces(detail, rows, flip=way > 0)
+    # Os olhos acompanham a largura da cabeça.
+    slim = 1.0 if keys is None else 0.70
     for side in (-1, 1):
         base = Vector((side * 0.0062, -0.010, -0.002))
         rows = []
@@ -175,9 +186,9 @@ def lancehead():
             center = base + Vector((0, -0.0035 * t * t, -0.012 * t))
             rows.append([detail.add(center + Vector((math.cos(a), math.sin(a), 0)) * 0.0010 * (1 - t * 0.95), (0, 0), None, (0.85, 0.80, 0.68), {"Fangs": 1.0}) for a in [math.tau * k / 6 for k in range(7)]])
         grid_faces(detail, rows)
-        ball(detail, Vector((side * 0.0121, -0.0215, 0.0052)), 0.0026, (0.17, 0.10, 0.03), {"B00": 1.0})
-        ball(detail, Vector((side * 0.0143, -0.0210, 0.0055)), 0.0008, (0.004, 0.004, 0.004), {"B00": 1.0}, (0.5, 0.6, 2.0))
-        ball(detail, Vector((side * 0.0104, -0.0125, 0.0030)), 0.0011, (0.01, 0.008, 0.006), {"B00": 1.0})
+        ball(detail, Vector((side * 0.0121 * slim, -0.0215, 0.0052)), 0.0026, (0.17, 0.10, 0.03), {"B00": 1.0})
+        ball(detail, Vector((side * 0.0143 * slim, -0.0210, 0.0055)), 0.0008, (0.004, 0.004, 0.004), {"B00": 1.0}, (0.5, 0.6, 2.0))
+        ball(detail, Vector((side * 0.0104 * slim * slim, -0.0125, 0.0030)), 0.0011, (0.01, 0.008, 0.006), {"B00": 1.0})
     for side in (-1, 1):
         # Língua bífida, guardada dentro da boca até o Godot projetá-la.
         rows = [[detail.add((side * 0.0012 * max(0, t - 0.5) * 3 + e * 0.0006, -0.012 + 0.020 * t, -0.0038), (0, 0), None, (0.02, 0.012, 0.015), {"Tongue": 1.0}) for e in (-1, 1)] for t in (0, 0.5, 0.75, 1.0)]
@@ -185,7 +196,7 @@ def lancehead():
     parts = armature, skin.build("Skin", armature), detail.build("Detail", armature)
     # Modelada com 1,25 m; a adulta do jogo tem 1,50 m.
     resize(1.2, *parts)
-    export("lancehead", *parts)
+    export(name, *parts)
 
 
 def ball(builder, center, radius, color, bones, stretch=(1, 1, 1), steps=8):
@@ -602,6 +613,68 @@ def snag():
         bpy.data.objects.remove(item)
 
 
+# --- Insetos ----------------------------------------------------------------
+# Sem esqueleto: o shader bate as asas. U vale 1 nas asas e 0 no corpo.
+
+def export_insect(name, builder):
+    item = builder.build("Insect")
+    bpy.ops.object.select_all(action="DESELECT")
+    item.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUTPUT, name + ".glb"), export_format="GLB", use_selection=True, export_yup=True,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="NONE", export_animations=False)
+    print(f"MODELO {name}: {sum(len(p.vertices) - 2 for p in item.data.polygons)} triangulos")
+    bpy.data.objects.remove(item)
+
+
+def bead(builder, center, radii, color, steps=6):
+    """Elipsoide de poucas faces."""
+    rows = []
+    for i in range(steps + 1):
+        a = math.pi * i / steps
+        rows.append([builder.add(center + Vector((radii[0] * math.sin(a) * math.cos(b), radii[1] * math.cos(a), radii[2] * math.sin(a) * math.sin(b))), (0, 0), None, color)
+                     for b in [math.tau * k / steps for k in range(steps + 1)]])
+    grid_faces(builder, rows, flip=True)
+
+
+def wing(builder, side, outline, color_at):
+    """Leque de faces a partir da junta. outline: pontos (x, y), da frente para trás."""
+    root = Vector((side * outline[0][0] * 0.05, sum(p[1] for p in outline) / len(outline) * 0.3, 0))
+    rows = []
+    for t in (0.0, 0.45, 0.8, 1.0):
+        rows.append([builder.add(root + (Vector((side * x, y, 0)) - root) * t, (1, 0), UP, color_at(t, k / (len(outline) - 1))) for k, (x, y) in enumerate(outline)])
+    grid_faces(builder, rows, flip=side < 0)
+
+
+def dragonfly():
+    """Libélula de 8 cm, com 12 cm de envergadura. O corpo é claro: a cor vem do bando."""
+    builder = MeshBuilder()
+    bead(builder, Vector((0, 0.004, 0)), (0.0052, 0.0105, 0.0062), (0.62, 0.62, 0.60))
+    for side in (-1, 1):
+        bead(builder, Vector((side * 0.0036, 0.0165, 0.0012)), (0.0038, 0.0036, 0.0040), (0.30, 0.24, 0.20))
+    for k in range(9):
+        bead(builder, Vector((0, -0.0095 - 0.0062 * k, -0.0002 * k)), (0.0024 - 0.0001 * k, 0.0038, 0.0023), (1.0, 1.0, 1.0) if k % 2 else (0.72, 0.72, 0.72), 5)
+    clear = lambda t, k: (0.75, 0.80, 0.82) if t < 1 or k > 0.35 else (0.10, 0.07, 0.05)
+    for side in (-1, 1):
+        wing(builder, side, [(0.030, 0.0125), (0.052, 0.0135), (0.060, 0.0095), (0.056, 0.0050), (0.034, 0.0030)], clear)
+        wing(builder, side, [(0.028, 0.0000), (0.050, -0.0005), (0.056, -0.0050), (0.050, -0.0115), (0.026, -0.0130)], clear)
+    export_insect("dragonfly", builder)
+
+
+def butterfly():
+    """Borboleta-azul (Morpho): 14 cm de envergadura, com a borda preta."""
+    builder = MeshBuilder()
+    bead(builder, Vector((0, 0, 0)), (0.0032, 0.0150, 0.0034), (0.06, 0.05, 0.045))
+    bead(builder, Vector((0, 0.0170, 0.0008)), (0.0030, 0.0032, 0.0030), (0.05, 0.04, 0.035), 5)
+
+    def tone(t, k):
+        return (1.0, 1.0, 1.0) if t < 0.9 else (0.03, 0.03, 0.04)
+
+    for side in (-1, 1):
+        wing(builder, side, [(0.018, 0.024), (0.045, 0.044), (0.068, 0.048), (0.072, 0.036), (0.064, 0.014), (0.036, 0.002)], tone)
+        wing(builder, side, [(0.030, 0.004), (0.054, 0.004), (0.060, -0.012), (0.050, -0.034), (0.030, -0.044), (0.008, -0.030)], tone)
+    export_insect("butterfly", builder)
+
+
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     goliath()
@@ -609,4 +682,7 @@ if __name__ == "__main__":
     capuchin()
     macaw()
     snag()
-    lancehead()
+    snake("lancehead")
+    snake("caninana", SLIM_HEAD)
+    dragonfly()
+    butterfly()

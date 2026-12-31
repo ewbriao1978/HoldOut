@@ -31,6 +31,8 @@
 [ext_resource type="Material" path="res://resources/materials/stone.tres" id="29_wklmw"]
 [ext_resource type="Material" path="res://resources/materials/smoke.tres" id="30_s010r"]
 [ext_resource type="Script" path="res://scripts/items/stash.gd" id="stash"]
+[ext_resource type="PackedScene" path="res://assets/models/camp/pilot_coat.glb" id="pilot_coat"]
+[ext_resource type="Resource" path="res://resources/items/lighter.tres" id="item_lighter"]
 [ext_resource type="Resource" path="res://resources/items/cloth.tres" id="item_cloth"]
 [ext_resource type="Resource" path="res://resources/items/money.tres" id="item_money"]
 [ext_resource type="Resource" path="res://resources/items/letter.tres" id="item_letter"]
@@ -436,3 +438,26 @@ contents = Array[Resource]([ExtResource("item_radio_wire"), ExtResource("item_ra
 
 [node name="Collision" type="CollisionShape3D" parent="Radio/Stash"]
 shape = SubResource("StashShape")
+
+[node name="PilotCoat" parent="." instance=ExtResource("pilot_coat")]
+position = Vector3(-39.3, 3.075, 49.4)
+rotation_degrees = Vector3(1.6, 40, 0.6)
+
+[node name="Cloth" parent="PilotCoat" index="0"]
+material_override = ExtResource("18_ud1r6")
+
+[node name="Stash" type="Area3D" parent="PilotCoat"]
+position = Vector3(0, 0.1, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("stash")
+id = &"pilot_coat"
+name_key = "PLACE_COAT"
+notice_key = "NOTICE_COAT"
+contents = Array[Resource]([ExtResource("item_lighter")])
+
+[node name="Collision" type="CollisionShape3D" parent="PilotCoat/Stash"]
+shape = SubResource("StashShape")
+
+[editable path="PilotCoat"]

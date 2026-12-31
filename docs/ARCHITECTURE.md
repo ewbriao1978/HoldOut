@@ -39,6 +39,8 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 ├── Exposure                  exposure.gd: diz ao corpo se há chuva, teto, noite ou sol
 ├── Wildlife                  wildlife.gd: conta aos bichos se chove e se é noite
 ├── Opening                   opening.gd: prólogo e despertar de um jogo novo
+├── Camp                      camp.gd: fogueiras e camas construídas
+├── Sleep                     sleep.gd: a noite passa, simulada de segundo em segundo
 ├── SaveGame                  save_game.gd: junta, grava e devolve o estado
 ├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
@@ -138,8 +140,10 @@ Se mudar o terreno, confira a clareira: `test_place.gd` acusa destroços no ar, 
 `scenes/world/fauna.tscn` diz onde cada um vive: abra no editor e mova o que quiser. Os modelos saem de `tools/build_fauna_models.py`; as texturas e os sons, de `build_fauna_textures.py` e `build_fauna_sounds.py`.
 
 - **`animal.gd`** é a base. Quatro vezes por segundo, ela mede a distância até o personagem, achado pelo grupo `player`; longe dele, o bicho não processa nada. A base também acha o chão e desvia de troncos e água.
-- **Cada espécie** herda dela e tem seus estados em um `enum`: `lancehead.gd`, `goliath.gd`, `capuchin.gd` e `macaw.gd`. As distâncias e velocidades ficam em `resources/fauna/*.tres`.
+- **Cada espécie** herda dela e tem seus estados em um `enum`: `lancehead.gd`, `goliath.gd`, `capuchin.gd` e `macaw.gd`. `caninana.gd` herda da jararaca e só troca a reação: foge em vez de armar o bote. As distâncias e velocidades ficam em `resources/fauna/*.tres`.
 - **O movimento é calculado**, sem animações gravadas. O corpo da cobra segue o caminho da cabeça; as patas da aranha e do macaco ficam plantadas e dão passos; a arara voa por uma curva que evita troncos. `bone_pose.gd` põe os ossos no lugar.
+- **De longe, menos trabalho:** além de 10 m, `_pose_time()` refaz os ossos a cada 2 instantes de física; além de 18 m, a cada 3.
+- **Insetos** são bandos: um `insect_swarm.gd` desenha todos com um `MultiMesh`, e o `insect.gdshader` bate as asas. Um bando novo é só um `InsectConfig` com outra malha ou outras cores.
 - **Bichos não colidem.** Nada empurra o personagem nem prende a câmera.
 
 Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalConfig` e uma cena em `scenes/fauna/`. `test_fauna.gd` confere o lugar de todos.
@@ -247,6 +251,9 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud |
 | `consumed(data, left)`, `searched(stash, taken)` | Player | Hud |
 | `new_game_started` | StartPanel | Opening |
+| `built` | Building | Camp |
+| `bed_used` | Player | Sleep |
+| `notice` | Player | Hud |
 | `felt_changed(kind, is_felt)` | Condition | Hud, Signs |
 | `not_wounded`, `treated(was_venom)` | Player | Hud |
 | `item_dropped(data, charge, place)` | Player | Items |
@@ -354,6 +361,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
 | `test_inventory.gd` | Espaços, guardar ou comer, garrafa, mala, rádio, largar, tela da bolsa e ponto salvo |
+| `test_camp.gd` | Fogueira, cama, sono, medo do fogo e uma noite inteira |
 | `test_opening.gd` | Prólogo, pular, despertar, comandos presos e devolvidos |
 | `test_condition.gd` | Dor, frio, calor, cansaço, reserva, curativos, simulação de dias e ponto salvo |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |

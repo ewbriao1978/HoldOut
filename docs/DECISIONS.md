@@ -71,6 +71,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** o `CharacterBody3D` trata a quina de um degrau como parede. Sem isso, raízes travariam o personagem.
 **Alternativa:** rampas invisíveis em cada degrau, inviáveis em um terreno natural.
+**Corrigida em 31/12/2026:** só vale contra uma superfície íngreme demais para andar. Antes, qualquer ladeira contava como quina, e ele subia aos saltinhos. Depois de subir, o corpo avança até se apoiar; sem apoio, não insiste no mesmo lugar.
 
 ### T9. Câmera com um único SpringArm3D, girado para o lado
 
@@ -262,6 +263,28 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Pedido do Eduardo (31/12/2026):** começar acordando, em cerca de 5 s, com um prólogo em português. O inglês das chaves é só um rascunho: o jogo continua todo em português, e a opção de idioma fica para o acabamento.
 **Motivo da primeira pessoa:** olhos que piscam só fazem sentido de dentro, e um piscar esconde a troca de câmera. Dispensa animações novas.
 **Alternativa:** um vídeo ou uma cena do voo. Pesaria mais e envelheceria a cada mudança do avião.
+
+### T45. Fogo e cama, sem sistema de fabricação
+
+**Pedido do Eduardo (31/12/2026):** não complicar o sistema.
+**Decisão:** cada construção é um arquivo `Buildable`: um item, a quantidade e a cena. O botão aparece na ficha desse item. Não há receitas, ferramentas nem tela nova.
+**Alternativa descartada:** receitas com vários ingredientes, ferramentas que gastam e primeira vez mais lenta.
+
+### T46. A noite é simulada, não pulada
+
+**Decisão:** ao dormir, relógio, chuva, fogo e corpo avançam de segundo em segundo com as mesmas classes do jogo.
+**Motivo:** a chuva apaga o fogo e a sede acorda sem regras à parte só para o sono.
+
+### T47. O botão de ação usa o item escolhido
+
+**Pedido do Eduardo (31/12/2026):** escolher o item e usar com E; o isqueiro parecia não servir para nada.
+**Decisão:** com um item escolhido, E é dele, e o comando do mundo some da tela por esses 6 s. Usado, o item se solta.
+**Alternativa:** outra tecla só para usar. Seria mais uma para decorar.
+
+### T48. Insetos em bandos, sem esqueleto
+
+**Motivo:** um nó por inseto custaria caro por algo tão pequeno. Um bando inteiro é um desenho só.
+**Limite:** cada inseto desvia de troncos ao escolher o destino, não durante o voo.
 
 ### T40. Os estados do corpo em um nó só
 

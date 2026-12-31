@@ -25,6 +25,10 @@ signal bottle_empty
 ## Emitido depois de comer ou beber algo, com o que resta na garrafa.
 signal consumed(data: ItemData, left: int)
 signal bottle_filled
+## Emitido com a chave de um aviso para a tela.
+signal notice(key: String)
+## Emitido quando ele se deita em uma cama.
+signal bed_used(bed: LeafBed)
 ## Emitido ao revistar um lugar, com o que ele levou.
 signal searched(stash: Stash, taken: Array[ItemData])
 ## Emitido ao largar um item. Quem cuida do lugar o põe no chão.
@@ -32,6 +36,12 @@ signal item_dropped(data: ItemData, charge: int, place: Vector3)
 
 ## Folga usada ao procurar um degrau à frente, em metros.
 const STEP_PROBE := 0.06
+## Espaço livre exigido em cima do degrau, em metros.
+const STEP_CLEARANCE := 0.1
+## Tempo, em segundos, para o corpo chegar ao apoio depois de subir um degrau.
+const STEP_SECONDS := 0.4
+## Onde um degrau falhou, só tenta de novo depois de se afastar isto, em metros.
+const STEP_RETRY := 0.35
 ## Tempo de queda, em segundos, até o personagem deixar de rastejar.
 const CRAWL_FALL_TIME := 0.25
 ## Acima desta parte do máximo, ele recusa comida.
@@ -45,6 +55,9 @@ const REST_DELAY := 3.0
 @export var config: MovementConfig
 
 var is_running := false
+var is_asleep := false
+## O item escolhido na faixa: enquanto houver um, o botão de ação o usa.
+var chosen: ItemStack
 ## Verdadeiro com a bolsa aberta: o mundo segue, mas ele fica parado.
 var is_browsing := false:
 	set(value):
@@ -60,6 +73,9 @@ var _has_fallen := false
 ## Tempo até o impulso; negativo quando não há pulo em preparo.
 var _windup_left := -1.0
 var _deaf_left := 0.0
+## Tempo que resta para firmar o pé no degrau; zero fora de um passo.
+var _step_left := 0.0
+var _failed_step := Vector3.INF
 var _still_time := 0.0
 ## Há quanto tempo o botão está pressionado; negativo quando não conta.
 var _food_hold := -1.0
@@ -76,6 +92,7 @@ var _bottle_hold := -1.0
 @onready var inventory: Inventory = $Inventory
 @onready var hand_use: HandUse = $HandUse
 @onready var condition: Condition = $Condition
+@onready var building: Building = $Building
 @onready var wounds: Wounds = $Body/Wounds
 @onready var _signs: BodySigns = $Body/Signs
 @onready var _camera_rig: CameraRig = $CameraRig
@@ -91,7 +108,7 @@ func _ready() -> void:
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
 	interactor.picked.connect(_on_picked)
-	interactor.searched.connect(_on_searched)
+	interactor.touched.connect(_on_touched)
 	hand_use.done.connect(_on_hand_use_done)
 	drinking.filled.connect(_fill_bottle)
 
@@ -105,7 +122,8 @@ func _physics_process(delta: float) -> void:
 	if health.is_dead:
 		_lie_dead(delta)
 		return
-	if not was_on_floor:
+	_finish_step(was_on_floor, delta)
+	if not was_on_floor and _step_left <= 0.0:
 		velocity.y -= _gravity * delta
 
 	_still_time = _still_time + delta if velocity.length() < 0.1 else 0.0
@@ -119,9 +137,9 @@ func _physics_process(delta: float) -> void:
 	elif drinking.is_busy():
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
-	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind in [HandUse.Kind.CATCH_RAIN, HandUse.Kind.TREAT]):
-		# Anda enquanto come, mas não com a mão no chão, aparando a chuva
-		# ou cuidando de um ferimento.
+	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind in [HandUse.Kind.CATCH_RAIN, HandUse.Kind.TREAT, HandUse.Kind.BUILD]):
+		# Anda enquanto come, mas não com a mão no chão, aparando a chuva,
+		# cuidando de um ferimento ou construindo.
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
 	_update_posture()
@@ -149,6 +167,8 @@ func _physics_process(delta: float) -> void:
 ## Leva o personagem a um lugar, de pé e recuperado. Usado depois da morte.
 func return_to(place: Transform3D) -> void:
 	posture.reset()
+	_step_left = 0.0
+	_failed_step = Vector3.INF
 	interactor.forget()
 	global_position = place.origin
 	velocity = Vector3.ZERO
@@ -167,6 +187,16 @@ func return_to(place: Transform3D) -> void:
 func lie_down() -> void:
 	_body.rotation = Vector3(0.0, _camera_rig.yaw + PI, 0.0)
 	posture.change_to(Posture.Kind.CRAWLING, _body.basis)
+
+
+## Deita-se em uma cama, de uma vez: a tela está escura.
+func lie_on(bed: Node3D) -> void:
+	global_position = bed.global_position + Vector3.UP * 0.05
+	velocity = Vector3.ZERO
+	_body.rotation = Vector3(0.0, bed.global_rotation.y, 0.0)
+	posture.change_to(Posture.Kind.CRAWLING, _body.basis)
+	reset_physics_interpolation()
+	_camera_rig.snap()
 
 
 func stand_up() -> void:
@@ -245,8 +275,29 @@ func _on_picked(data: ItemData) -> void:
 		inventory.add(data, interactor.picked_charge)
 
 
-func _on_searched(stash: Stash) -> void:
-	searched.emit(stash, stash.search(inventory))
+func _on_touched(place: Interactable) -> void:
+	if place is Stash:
+		searched.emit(place, place.search(inventory))
+	elif place is Campfire:
+		_tend(place)
+	elif place is LeafBed:
+		bed_used.emit(place)
+
+
+## Põe um galho no fogo ou o acende de novo.
+func _tend(fire: Campfire) -> void:
+	var branch := inventory.find("dry_branch")
+	if fire.is_lit and not fire.can_feed():
+		notice.emit("NOTICE_FIRE_FULL")
+	elif not fire.is_lit and not building.has_flame():
+		notice.emit("NOTICE_NEEDS_FLAME")
+	elif not fire.is_lit and condition.rain > 0.05:
+		notice.emit("NOTICE_TOO_WET")
+	elif branch == null:
+		notice.emit("NOTICE_NEEDS_BRANCH")
+	else:
+		inventory.remove(branch)
+		fire.light(fire.config.branch_seconds)
 
 
 func _consume(data: ItemData, left := 0) -> void:
@@ -255,7 +306,8 @@ func _consume(data: ItemData, left := 0) -> void:
 	consumed.emit(data, left)
 
 
-## Come, bebe ou faz um curativo com algo da bolsa.
+## Usa algo da bolsa: come, bebe, cuida de um ferimento, faz uma trouxa, a
+## fogueira ou a cama. O que ainda não tem uso, ele só examina.
 func use(stack: ItemStack) -> void:
 	if not can_use_hands():
 		return
@@ -272,10 +324,26 @@ func use(stack: ItemStack) -> void:
 		else:
 			hand_use.start(stack, HandUse.Kind.SIP)
 	elif stack.data.is_remedy():
-		if can_treat(stack.data):
+		if stack == inventory.find(Inventory.CLOTH) and makes_bundle():
+			inventory.make_bundle()
+			notice.emit("NOTICE_BUNDLE_MADE")
+		elif can_treat(stack.data):
 			hand_use.start(stack, HandUse.Kind.TREAT)
 		else:
 			not_wounded.emit()
+	elif building.kind_using(stack.data):
+		var kind := building.kind_using(stack.data)
+		if kind.needs_fire and interactor.target is Campfire:
+			interactor.pick()
+		else:
+			building.start(kind)
+	else:
+		notice.emit(stack.data.description_key)
+
+
+## Sem ferimento para cobrir, dois tecidos viram uma trouxa.
+func makes_bundle() -> bool:
+	return inventory.can_make_bundle() and not condition.needs_bandage()
 
 
 ## O curativo pede um ferimento; o kit também serve contra o veneno.
@@ -327,6 +395,8 @@ func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
 			_fill_bottle()
 		HandUse.Kind.TREAT:
 			_treat(stack)
+		HandUse.Kind.BUILD:
+			building.finish()
 
 
 ## Com veneno no corpo, o kit cuida dele; senão, vira curativo.
@@ -395,12 +465,12 @@ func _pressed(action: StringName) -> bool:
 
 ## Verdadeiro enquanto pega algo, bebe ou come.
 func is_occupied() -> bool:
-	return interactor.is_busy() or drinking.is_busy() or hand_use.is_busy()
+	return is_asleep or interactor.is_busy() or drinking.is_busy() or hand_use.is_busy()
 
 
 ## Verdadeiro quando ele pode pegar algo do mundo ou beber da água.
 func can_interact() -> bool:
-	return not is_browsing and _is_steady() and not drinking.is_busy() and not hand_use.is_busy()
+	return not is_asleep and not is_browsing and _is_steady() and not drinking.is_busy() and not hand_use.is_busy()
 
 
 ## Verdadeiro quando ele pode usar algo da bolsa, aberta ou não.
@@ -426,6 +496,9 @@ func _update_interaction(delta: float) -> void:
 	if _pressed("use_kit") and inventory.kit():
 		use(inventory.kit())
 	_update_food_hold(delta)
+	if chosen and _pressed("interact"):
+		use(chosen)
+		return
 	if not _pressed("interact") or not can_interact():
 		return
 	if interactor.target == null:
@@ -573,6 +646,7 @@ func _update_windup(delta: float) -> void:
 	_windup_left -= delta
 	if _windup_left < 0.0:
 		velocity.y = sqrt(2.0 * _gravity * config.jump_height)
+		_step_left = 0.0
 		_time_off_floor = config.ledge_tolerance + 1.0
 		jumped.emit()
 
@@ -593,7 +667,7 @@ func _accelerate(direction: Vector3, delta: float) -> void:
 	var target := direction * speed
 	var current := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := config.acceleration if target.length() > current.length() else config.deceleration
-	if not is_on_floor():
+	if not is_on_floor() and _step_left <= 0.0:
 		rate = config.air_acceleration
 	current = current.move_toward(target, rate * delta)
 	velocity.x = current.x
@@ -620,13 +694,32 @@ func _slope_factor(direction: Vector3) -> float:
 	return 1.0 - clampf(steepness, 0.0, 1.0) * config.uphill_slowdown
 
 
+## Depois de subir um degrau, o corpo avança sem cair até ter onde se apoiar.
+## Se o apoio não vier, guarda o lugar, para não subir e cair sem parar.
+func _finish_step(was_on_floor: bool, delta: float) -> void:
+	if _step_left <= 0.0:
+		return
+	if was_on_floor and _step_left < STEP_SECONDS:
+		_step_left = 0.0
+		return
+	_step_left -= delta
+	_time_off_floor = 0.0
+	if _step_left <= 0.0:
+		_failed_step = global_position
+
+
 ## Sobe degraus e raízes baixas. O Godot trata a quina como parede,
 ## então procuramos um piso logo à frente e erguemos o corpo até ele.
+## Em uma ladeira que dá para subir andando, não há quina: quem cuida é o
+## move_and_slide(). Erguer o corpo ali faria o personagem saltitar.
 func _climb_step(delta: float) -> void:
 	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
 	if motion.length() < 0.001 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.1:
 		return
-	if not test_move(global_transform, motion):
+	var bump := KinematicCollision3D.new()
+	if global_position.distance_to(_failed_step) < STEP_RETRY:
+		return
+	if not test_move(global_transform, motion, bump) or bump.get_angle() <= floor_max_angle:
 		return
 
 	var step_height := posture.config.crawl_step_height if posture.is_crawling() else config.max_step_height
@@ -639,9 +732,13 @@ func _climb_step(delta: float) -> void:
 
 	var rise: float = hit.position.y - global_position.y + 0.005
 	var raised := global_transform.translated(Vector3.UP * rise)
-	if rise < 0.02 or test_move(global_transform, Vector3.UP * rise) or test_move(raised, motion):
+	# Lá em cima, precisa haver espaço para avançar de verdade. Sem isto, contra
+	# a base de um tronco, ele subiria e cairia sem parar.
+	var advance := motion.normalized() * maxf(motion.length(), STEP_CLEARANCE)
+	if rise < 0.02 or test_move(global_transform, Vector3.UP * rise) or test_move(raised, advance):
 		return
 	global_position.y += rise
 	velocity.y = 0.0
+	_step_left = STEP_SECONDS
 	_body.absorb_step(rise)
 	_camera_rig.absorb_step(rise)

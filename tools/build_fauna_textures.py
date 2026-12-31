@@ -81,6 +81,29 @@ def lancehead():
 
 
 
+def caninana():
+    """Caninana: preta-azulada, com faixas amarelas irregulares e ventre amarelo."""
+    h, w = 2048, 256
+    v, u = np.mgrid[0:h, 0:w]
+    v, u = (v + 0.5) / h, (u + 0.5) / w
+    side = np.abs(u - 0.5) * 2
+    rows, columns = 150, 18
+    a, b = u * columns, v * rows
+    even = np.floor(b) % 2
+    cx, cy = (a + even * 0.5) % 1 - 0.5, b % 1 - 0.5
+    height = np.clip(1.15 - np.hypot(cx * 1.6, cy * 1.1) * 1.4, 0, 1)
+    ragged, patches = noise(h, w, 60, 8), noise(h, w, 34, 3)
+    black = mix((0.020, 0.022, 0.030), (0.055, 0.058, 0.070), ragged)
+    yellow = mix((0.74, 0.50, 0.07), (0.86, 0.68, 0.20), ragged)
+    # Faixas oblíquas, mais largas embaixo; na cauda, quase tudo é preto.
+    wave = np.abs((v * 24 + side * 0.55 + (patches - 0.5) * 0.9) % 1 - 0.5) * 2
+    bands = step(0.62, 0.70, wave + side * 0.38 + (ragged - 0.5) * 0.25)
+    amount = bands * (1 - step(0.76, 0.86, v)) * step(0.012, 0.03, v)
+    amount = np.maximum(amount, step(0.74, 0.82, side) * (1 - step(0.80, 0.9, v)))
+    color = mix(black, yellow, amount)
+    save("caninana", color * (0.66 + 0.40 * height)[..., None], height, 1.8)
+
+
 def spider_hair():
     """Pelagem curta da aranha-golias, com brilho avermelhado."""
     size = 512
@@ -119,3 +142,4 @@ lancehead()
 spider_hair()
 fur()
 feather()
+caninana()

@@ -79,6 +79,7 @@ var _grab_point := Vector3.ZERO
 @onready var _denied_sound: AudioStreamPlayer3D = $DeniedSound
 @onready var _gulp_sound: AudioStreamPlayer3D = $GulpSound
 @onready var _bite_sound: AudioStreamPlayer3D = $BiteSound
+@onready var _work_sound: AudioStreamPlayer3D = $WorkSound
 @onready var _wounds: Wounds = $Wounds
 @onready var _head: int = _skeleton.find_bone("Head")
 
@@ -90,7 +91,7 @@ func _ready() -> void:
 	_interactor.grabbed.connect(_on_grabbed)
 	_interactor.gave_up.connect(_on_gave_up)
 	_interactor.picked.connect(_on_picked)
-	_interactor.searched.connect(_on_searched)
+	_interactor.touched.connect(_on_touched)
 	_hand_use.started.connect(_on_hand_use_started)
 	_hand_use.done.connect(_on_hand_use_done)
 	_hand_use.ended.connect(_on_hand_use_ended)
@@ -159,7 +160,7 @@ func _update_animation() -> void:
 			_play("fall", 1.0)
 	elif _drinking.is_busy():
 		_hold_bent(_drinking.time, _drinking.duration(), _drinking.config.bend_time, _drinking.config.rise_time)
-	elif _is_treating() and not _posture.is_crawling():
+	elif _is_bent() and not _posture.is_crawling():
 		_hold_bent(_hand_use.time, _hand_use.duration(), TREAT_BEND_TIME, TREAT_BEND_TIME)
 	elif _one_shot_left > 0.0:
 		return
@@ -263,7 +264,7 @@ func _aim_hand() -> void:
 		_hand_target.global_position = _grab_point.lerp(_mouth_wrist(), smoothstep(0.0, 1.0, _to_mouth))
 	elif _reaching_for:
 		var fingers := _hand.global_basis.y.normalized()
-		_hand_target.global_position = _reaching_for.global_position - fingers * PALM
+		_hand_target.global_position = _reaching_for.global_position + Vector3.UP * _reaching_for.grip - fingers * PALM
 
 
 func _on_grabbed(item: PickupItem) -> void:
@@ -284,16 +285,18 @@ func _on_picked(_data: ItemData) -> void:
 		_blend_arm(0.0, 0.35)
 
 
-func _on_searched(_stash: Stash) -> void:
+func _on_touched(_place: Interactable) -> void:
 	_reaching_for = null
 	_blend_arm(0.0, 0.35)
 
 
 func _on_hand_use_started(stack: ItemStack, kind: HandUse.Kind) -> void:
-	if kind == HandUse.Kind.TREAT and not _posture.is_crawling():
+	if _is_bent() and not _posture.is_crawling():
 		_play_once(&"pick_crouch" if _posture.is_low() else &"pick_low", 0.0, 0.15)
 	# A mão parte da cintura, como quem tira algo da bolsa.
 	_grab_point = Vector3(-0.2, 0.85, 0.2) if not _posture.is_low() else to_local(_hand.global_position)
+	if kind == HandUse.Kind.BUILD:
+		_work_sound.play()
 	_hold(stack.data)
 	_aim_hand()
 	_arm_ik.active = true
@@ -310,6 +313,7 @@ func _on_hand_use_done(_stack: ItemStack, kind: HandUse.Kind) -> void:
 
 
 func _on_hand_use_ended() -> void:
+	_work_sound.stop()
 	_let_go()
 	_one_shot_left = 0.0
 	_blend = CROUCH_BLEND
@@ -360,6 +364,8 @@ func _use_wrist() -> Vector3:
 			return _mouth() + forward() * 0.42 - global_basis.x * 0.12 + Vector3.DOWN * 0.12
 		HandUse.Kind.TREAT:
 			return _wound_wrist()
+		HandUse.Kind.BUILD:
+			return _work_wrist()
 	return _mouth_wrist()
 
 
@@ -382,8 +388,15 @@ func _mouth() -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head) * MOUTH
 
 
-func _is_treating() -> bool:
-	return _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.TREAT
+## A mão arruma o material no chão, à frente.
+func _work_wrist() -> Vector3:
+	var turn := _hand_use.time * 4.0
+	return to_global(Vector3(-0.12 + 0.1 * sin(turn), 0.22 + 0.05 * sin(turn * 1.7), 0.52 + 0.05 * cos(turn)))
+
+
+## Trabalha abaixado: cuida de um ferimento ou constrói.
+func _is_bent() -> bool:
+	return _hand_use.is_busy() and _hand_use.kind in [HandUse.Kind.TREAT, HandUse.Kind.BUILD]
 
 
 ## Cansaço, dor ou reserva baixa: ele não para mais com a postura inteira.

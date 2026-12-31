@@ -10,6 +10,7 @@ signal changed
 const BOTTLE := "water_bottle"
 const CLOTH := "cloth"
 const KIT := "first_aid_kit"
+const MONEY := "money"
 
 @export var config: InventoryConfig
 
@@ -67,6 +68,32 @@ func find(id: String) -> ItemStack:
 		if stack.data.id == id:
 			return stack
 	return null
+
+
+func count(data: ItemData) -> int:
+	var total := 0
+	for stack in stacks:
+		if stack.data == data:
+			total += stack.amount
+	return total
+
+
+## Tira esta quantidade, de uma pilha ou de várias.
+func take(data: ItemData, amount: int) -> void:
+	for stack: ItemStack in stacks.duplicate():
+		if stack.data == data and amount > 0:
+			var part := mini(stack.amount, amount)
+			amount -= part
+			remove(stack, part)
+
+
+## Algo seco para começar o fogo. O dinheiro vai primeiro: não serve para mais nada.
+func tinder() -> ItemStack:
+	var best: ItemStack = null
+	for stack in stacks:
+		if stack.data.is_tinder and (best == null or stack.data.id == MONEY):
+			best = stack
+	return best
 
 
 func bottle() -> ItemStack:

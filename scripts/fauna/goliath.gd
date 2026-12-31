@@ -117,6 +117,15 @@ func _on_left() -> void:
 		_wait = 2.0
 
 
+## Fica na toca enquanto houver fogo por perto.
+func _mind_fire() -> void:
+	if state == State.LUNGING or not _fears_fire(_place):
+		return
+	if state != State.HIDING:
+		state = State.FLEEING
+	_wait = maxf(_wait, 3.0)
+
+
 func _start_warning() -> void:
 	state = State.WARNING
 	_warning_time = 0.0

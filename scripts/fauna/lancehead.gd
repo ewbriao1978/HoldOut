@@ -21,8 +21,10 @@ const FLEE_DISTANCE := 7.0
 ## Raio do território: perto da borda, ela contorna em vez de se afastar mais.
 const TERRITORY := 5.0
 const RIDE := 0.021
-## Até onde ela anda quando sai do canto. Menor que a distância até a trilha.
-const PROWL := 2.5
+
+## Até onde ela anda quando sai do canto. As que ficam perto da trilha andam
+## menos, para o bote nunca alcançar quem segue o caminho.
+@export var prowl_reach := 2.5
 
 var state := State.RESTING
 
@@ -112,7 +114,9 @@ func _physics_process(delta: float) -> void:
 			_return(distance, delta)
 	var wanted := 1.0 if state == State.WARNING or state == State.STRIKING else 0.0
 	_raise = move_toward(_raise, wanted, delta / 0.45)
-	_pose(delta)
+	var time := _pose_time(delta)
+	if time > 0.0:
+		_pose(time)
 
 
 ## Longe dos olhos do jogador, ela volta de uma vez ao seu canto.
@@ -123,6 +127,11 @@ func _on_left() -> void:
 	global_position = _home
 	_coil_here()
 	_pose(0.0)
+
+
+func _mind_fire() -> void:
+	if state in [State.RESTING, State.PROWLING, State.WARNING, State.COILING, State.RETURNING] and _fears_fire(_trail[0]):
+		_start_fleeing()
 
 
 func _start_warning() -> void:
@@ -236,7 +245,7 @@ func _prowl(distance: float, delta: float) -> void:
 	if _prowl_time <= 0.0 or not _is_still and to.length() < 0.3:
 		_is_still = not _is_still
 		_prowl_time = _random.randf_range(2.0, 6.0) if _is_still else 12.0
-		_goal = _home + Vector3.FORWARD.rotated(Vector3.UP, _random.randf() * TAU) * _random.randf_range(1.0, PROWL)
+		_goal = _home + Vector3.FORWARD.rotated(Vector3.UP, _random.randf() * TAU) * _random.randf_range(minf(1.0, prowl_reach * 0.5), prowl_reach)
 	elif not _is_still:
 		_crawl(to.normalized(), config.walk_speed, delta)
 

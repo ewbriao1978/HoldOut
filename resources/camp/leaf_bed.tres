@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Buildable" format=3]
+
+[ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/items/palm_leaf.tres" id="item"]
+[ext_resource type="PackedScene" path="res://scenes/camp/leaf_bed.tscn" id="scene"]
+
+[resource]
+script = ExtResource("1")
+id = &"leaf_bed"
+name_key = "BUILD_BED"
+item = ExtResource("item")
+amount = 4
+scene = ExtResource("scene")
+seconds = 6.0
+ahead = 1.3
+size = Vector3(0.9, 0.5, 1.8)

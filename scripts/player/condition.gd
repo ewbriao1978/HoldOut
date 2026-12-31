@@ -29,6 +29,10 @@ var rain := 0.0
 var night := 0.0
 var sun := 0.0
 var is_covered := false
+## Calor de uma fogueira por perto, de 0 a 1.
+var fire := 0.0
+## Dormindo: descansa e gasta menos.
+var is_asleep := false
 
 var _felt := {}
 
@@ -49,9 +53,12 @@ func advance(seconds: float, is_running := false, is_resting := false, water_dep
 	_soothe(seconds, is_resting)
 	_soak(seconds, water_depth)
 	_change_warmth(seconds)
-	awake_minutes += seconds / 60.0
+	awake_minutes = maxf(awake_minutes + (-config.sleep_rest if is_asleep else 1.0) * seconds / 60.0, 0.0)
 	_thirst.effort = (_thirst.config.running_factor if is_running else 1.0) * (config.hot_thirst if is_felt(Kind.HEAT) else 1.0)
 	_hunger.effort = (_hunger.config.running_factor if is_running else 1.0) * (config.cold_hunger if is_felt(Kind.COLD) else 1.0)
+	if is_asleep:
+		_thirst.effort = config.sleep_use
+		_hunger.effort = config.sleep_use
 	_starve(seconds)
 	_health.venom_pace = config.venom_rest_pace if is_resting else 1.0
 	_health.recovery_factor = config.bandage_recovery if bandage_left > 0.0 else 1.0
@@ -153,15 +160,17 @@ func _soak(seconds: float, water_depth: float) -> void:
 		wetness = minf(wetness + rain * seconds / config.soak_seconds, 1.0)
 	else:
 		var minutes := config.dry_covered_minutes if is_covered else config.dry_minutes
-		# O sol forte seca em metade do tempo.
-		wetness = maxf(wetness - (1.0 + sun) * seconds / (minutes * 60.0), 0.0)
+		# O sol forte seca em metade do tempo; o fogo, bem mais depressa.
+		wetness = maxf(wetness - (1.0 + sun + fire * config.fire_dry) * seconds / (minutes * 60.0), 0.0)
 	# Atravessar o igarapé molha as pernas.
 	wetness = maxf(wetness, clampf(water_depth, 0.0, 0.7))
 
 
 func _change_warmth(seconds: float) -> void:
 	var target := sun * config.sun_heat * (1.0 - wetness) - wetness * lerpf(config.wet_day_cold, 1.0, night)
-	warmth = move_toward(warmth, target, seconds / (config.change_minutes * 60.0))
+	# O fogo tira o frio, mas não faz calor.
+	target = lerpf(target, maxf(target, 0.0), fire)
+	warmth = move_toward(warmth, target, (1.0 + fire) * seconds / (config.change_minutes * 60.0))
 
 
 ## Sem água, a vida cai. Sem comida, o corpo gasta a reserva; só depois, a vida.
@@ -169,6 +178,9 @@ func _starve(seconds: float) -> void:
 	if _thirst.level == Need.Level.EMPTY:
 		_health.drain(_thirst.config.health_loss * seconds, _thirst.config.cause_key)
 	var per_day: float = [config.gain_fed, -config.loss_low, -config.loss_critical, -config.loss_empty][_hunger.level]
+	if is_asleep:
+		# O sono não consome o corpo.
+		per_day = maxf(per_day, 0.0)
 	reserve = clampf(reserve + per_day * seconds / (config.day_minutes * 60.0), 0.0, 100.0)
 	if _hunger.level == Need.Level.EMPTY:
 		if reserve <= 0.0:

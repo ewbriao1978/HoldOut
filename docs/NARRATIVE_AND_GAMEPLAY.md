@@ -51,6 +51,22 @@ Isso cria um engano que dura até o capítulo 4: Arthur acredita estar perto da 
 
 Depois, o despertar de 5 s: a vista de quem está caído, embaçada e torta, com os olhos piscando; ele geme e se levanta diante do avião. Só aparece em um jogo novo.
 
+## O jogo em cinco passos (proposta)
+
+**Aguarda aprovação.** O Eduardo pediu um jogo com início, meio e fim, sem complicar, e com um meio claro para vencer. A proposta usa só a região 1 e o rio que a fecha ao sul. Os cinco pedaços da carta são o fio: cada um está no lugar do passo seguinte.
+
+| Passo | Lugar | O que fazer | O que leva ao próximo |
+|---|---|---|---|
+| 1. Início | Avião | Achar o isqueiro, a garrafa e o 1º pedaço | O paredão ao norte promete abrigo |
+| 2. Meio | Abrigo de pedra | Fogueira, cama e uma noite; 2º pedaço | De manhã, fumaça ao longe |
+| 3. Meio | Mirante | Subir e olhar; 3º pedaço | Vê a fumaça rio abaixo e uma canoa na margem |
+| 4. Meio | Margem do rio | Seguir cortes de facão até a canoa, com jararacas no caminho; 4º pedaço | A canoa está solta e precisa de reparo |
+| 5. Fim | Canoa e rio | Consertar com o fio do rádio e dois tecidos, e descer; 5º pedaço | Base de apoio, helicóptero, Emanuelle |
+
+- **Vencer** é descer o rio e chegar a Emanuelle, com o epílogo já aprovado.
+- **Objetivo na tela:** uma frase curta de Arthur, que muda a cada passo.
+- As outras regiões, saídas e objetos ficam para depois, se o jogo pedir.
+
 ## Capítulos
 
 A duração é uma estimativa, a medir jogando. O caminho principal soma cerca de 3h30; explorando, até 5 horas, ou de 4 a 6 dias de jogo.

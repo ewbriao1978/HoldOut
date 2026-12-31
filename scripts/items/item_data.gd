@@ -34,6 +34,12 @@ const SCENE_PATH := "res://scenes/items/%s.tscn"
 @export_range(0.0, 1.0) var venom_relief := 0.0
 
 
+@export_group("Acampamento")
+## Seco: pega fogo fácil.
+@export var is_tinder := false
+@export var gives_flame := false
+
+
 ## Verdadeiro para o que some ao ser comido.
 func is_food() -> bool:
 	return charges == 0 and (nutrition > 0.0 or hydration > 0.0)

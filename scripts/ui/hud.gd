@@ -68,6 +68,7 @@ func _ready() -> void:
 	player.consumed.connect(_on_consumed)
 	player.bag_full.connect(_show_warning.bind("WARNING_BAG_FULL"))
 	player.bottle_empty.connect(_show_warning.bind("WARNING_BOTTLE_EMPTY"))
+	player.notice.connect(_on_notice)
 	player.bottle_filled.connect(_show_warning.bind("NOTICE_BOTTLE_FULL"))
 	player.interactor.gave_up.connect(_show_warning.bind("WARNING_OUT_OF_REACH"))
 	player.health.changed.connect(_on_health_changed)
@@ -110,6 +111,8 @@ func _process(_delta: float) -> void:
 	var place := _target.global_position if _target else player.drinking.water_point
 	var camera := get_viewport().get_camera_3d()
 	var point := camera.unproject_position(place + Vector3.UP * PROMPT_LIFT)
+	# Com um item escolhido, o botão de ação é dele.
+	_prompt.modulate.a = 0.0 if player.chosen else 1.0
 	_prompt.position = point - Vector2(_prompt.size.x / 2.0, _prompt.size.y)
 
 
@@ -138,7 +141,9 @@ func _update_prompt() -> void:
 	if not is_instance_valid(_target):
 		_target = null
 	if _target is Stash:
-		lines.append(_prompt_line("PROMPT_SEARCH", "INTERACT", _target.name_key))
+		lines.append(_prompt_line(_target.prompt_key(), "INTERACT", _target.name_key))
+	elif _target and not _target is PickupItem:
+		lines.append(_prompt_line(_target.prompt_key(), "INTERACT"))
 	elif _target:
 		lines.append(_prompt_line("PROMPT_FOOD" if _target.data.is_food() else "PROMPT_PICK_UP", "INTERACT", _target.data.name_key))
 	else:
@@ -292,6 +297,11 @@ func _on_jump_denied() -> void:
 	_pulse.tween_property(_bar, "scale", Vector2(1.06, 1.7), 0.12)
 	_pulse.tween_property(_bar, "scale", Vector2.ONE, 0.18)
 	_show_warning("WARNING_TOO_TIRED_TO_JUMP")
+
+
+## Um texto mais comprido fica mais tempo.
+func _on_notice(text: String) -> void:
+	_show_warning(text, maxf(WARNING_SECONDS, tr(text).length() * 0.06))
 
 
 ## Mostra um aviso por alguns segundos. O Label traduz sozinho, se for uma chave.

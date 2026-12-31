@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/crash_site.tscn" id="crash_site"]
 [ext_resource type="PackedScene" path="res://scenes/world/fauna.tscn" id="fauna"]
 [ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
+[ext_resource type="PackedScene" path="res://scenes/items/palm_leaf.tscn" id="palm_leaf"]
 [ext_resource type="PackedScene" path="res://scenes/items/stone.tscn" id="stone"]
 [ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/items/tapereba.tscn" id="tapereba"]
@@ -126,3 +127,147 @@ position = Vector3(-48.71, 6.738, 9.81)
 
 [node name="Tapereba6" parent="Items" instance=ExtResource("tapereba")]
 position = Vector3(-30.11, 2.093, 30.53)
+
+[node name="DryBranch3" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-41.50, 3.114, 49.35)
+rotation_degrees = Vector3(0, 87, 0)
+
+[node name="DryBranch4" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-37.6, 2.925, 42.2)
+rotation_degrees = Vector3(0, 294, 0)
+
+[node name="DryBranch5" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-47.59, 3.012, 44.66)
+rotation_degrees = Vector3(0, 259, 0)
+
+[node name="PalmLeaf1" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-39.09, 3.014, 46.00)
+rotation_degrees = Vector3(0, 182, 0)
+
+[node name="DryBranch6" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-31.08, 2.247, 32.53)
+rotation_degrees = Vector3(0, 215, 0)
+
+[node name="DryBranch7" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-34.57, 2.901, 36.25)
+rotation_degrees = Vector3(0, 123, 0)
+
+[node name="PalmLeaf2" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-32.35, 3.050, 40.03)
+rotation_degrees = Vector3(0, 11, 0)
+
+[node name="DryBranch8" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-18.33, 2.791, 27.88)
+rotation_degrees = Vector3(0, 170, 0)
+
+[node name="PalmLeaf3" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-17.40, 2.919, 26.16)
+rotation_degrees = Vector3(0, 117, 0)
+
+[node name="DryBranch9" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-5.99, 2.716, 17.80)
+rotation_degrees = Vector3(0, 34, 0)
+
+[node name="PalmLeaf4" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-11.88, 1.994, 23.81)
+rotation_degrees = Vector3(0, 38, 0)
+
+[node name="DryBranch10" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(3.75, 3.310, 9.38)
+rotation_degrees = Vector3(0, 214, 0)
+
+[node name="DryBranch11" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-0.52, 3.208, 14.08)
+rotation_degrees = Vector3(0, 78, 0)
+
+[node name="PalmLeaf5" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(1.78, 3.150, 9.80)
+rotation_degrees = Vector3(0, 195, 0)
+
+[node name="DryBranch12" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(11.28, 4.720, -8.34)
+rotation_degrees = Vector3(0, 95, 0)
+
+[node name="DryBranch13" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(6.99, 5.288, -7.64)
+rotation_degrees = Vector3(0, 207, 0)
+
+[node name="PalmLeaf6" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(10.62, 4.748, -5.86)
+rotation_degrees = Vector3(0, 265, 0)
+
+[node name="PalmLeaf7" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(12.39, 4.729, -6.19)
+rotation_degrees = Vector3(0, 326, 0)
+
+[node name="DryBranch14" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(4.70, 6.135, -27.74)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="DryBranch15" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(6.82, 5.801, -28.15)
+rotation_degrees = Vector3(0, 261, 0)
+
+[node name="PalmLeaf8" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(6.92, 5.763, -22.20)
+rotation_degrees = Vector3(0, 74, 0)
+
+[node name="PalmLeaf9" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(8.45, 5.429, -24.69)
+rotation_degrees = Vector3(0, 338, 0)
+
+[node name="DryBranch16" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(9.83, 6.190, -49.92)
+rotation_degrees = Vector3(0, 227, 0)
+
+[node name="DryBranch17" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(12.56, 6.563, -51.33)
+rotation_degrees = Vector3(0, 12, 0)
+
+[node name="DryBranch18" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(6.79, 6.321, -47.80)
+rotation_degrees = Vector3(0, 266, 0)
+
+[node name="PalmLeaf10" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(6.30, 6.673, -42.09)
+rotation_degrees = Vector3(0, 269, 0)
+
+[node name="PalmLeaf11" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(11.79, 6.307, -44.56)
+rotation_degrees = Vector3(0, 216, 0)
+
+[node name="PalmLeaf12" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(7.80, 6.211, -45.45)
+rotation_degrees = Vector3(0, 28, 0)
+
+[node name="DryBranch19" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(13.94, 6.689, -57.22)
+rotation_degrees = Vector3(0, 123, 0)
+
+[node name="DryBranch20" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(14.32, 6.677, -63.68)
+rotation_degrees = Vector3(0, 334, 0)
+
+[node name="DryBranch21" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(10.09, 6.669, -58.35)
+rotation_degrees = Vector3(0, 93, 0)
+
+[node name="DryBranch22" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(9.32, 6.551, -60.88)
+rotation_degrees = Vector3(0, 10, 0)
+
+[node name="PalmLeaf13" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(14.37, 6.662, -60.05)
+rotation_degrees = Vector3(0, 342, 0)
+
+[node name="PalmLeaf14" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(13.28, 6.658, -54.99)
+rotation_degrees = Vector3(0, 283, 0)
+
+[node name="PalmLeaf15" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(7.73, 6.614, -59.61)
+rotation_degrees = Vector3(0, 13, 0)
+
+[node name="PalmLeaf16" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(17.59, 6.647, -61.56)
+rotation_degrees = Vector3(0, 240, 0)

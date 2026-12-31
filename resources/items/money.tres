@@ -10,3 +10,4 @@ name_key = "ITEM_MONEY"
 description_key = "ITEM_MONEY_DESCRIPTION"
 icon = ExtResource("icon")
 stack_limit = 5
+is_tinder = true

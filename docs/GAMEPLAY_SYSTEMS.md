@@ -22,7 +22,7 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 - aceleração, frenagem e giro do corpo graduais;
 - braços soltos: ao andar, quase retos, dobrando pouco à frente; ao correr, cotovelos perto de 90° e mãos do quadril ao peito;
 - pulo baixo, de cerca de 0,5 m, em cinco fases: agacha com os braços para trás (0,1 s), estica o corpo, encolhe as pernas no ponto mais alto, estende-as e amortece com os joelhos dobrados;
-- subidas reduzem a velocidade, e raízes e degraus de até 30 cm não travam o personagem;
+- subidas reduzem a velocidade, e raízes e degraus de até 30 cm não travam o personagem; em ladeiras e barrancos, a subida é contínua;
 - o colisor acompanha a postura: 1,76 m em pé, 1,20 m agachado e 0,56 m rastejando.
 
 ### Andar na água
@@ -124,9 +124,11 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 | Comando | O que faz |
 |---|---|
 | Números | Usam o item direto; em **1**, segurar enche a garrafa |
-| Roda e clique esquerdo | A roda escolhe; o clique usa, até 4 s depois |
-| **Tab,** segurando | Mostra o cursor, e Arthur continua andando. O clique esquerdo usa; o direito abre a ficha, com encher, largar, trouxa e a carta |
-| **I** ou o controle | As setas percorrem os itens, com a ficha aberta. Arthur fica parado, e um golpe fecha |
+| Roda e **E** (ou clique esquerdo) | A roda escolhe; E usa, até 6 s depois. Uma frase sobre o item diz o que E fará. Usado, o item se solta, e E volta a servir para o mundo |
+| **Tab,** segurando | Mostra o cursor, e Arthur continua andando. E ou o clique esquerdo usa o item sob o cursor; o direito abre a ficha, com encher, largar, trouxa e a carta |
+| **I** ou o controle | As setas percorrem os itens, com a ficha aberta, e E usa. Arthur fica parado, e um golpe fecha |
+
+**Todo item responde.** Comida, garrafa, tecido e kit têm o uso de sempre; com a saúde em dia, dois tecidos viram a trouxa. Isqueiro, galho e dinheiro acendem a fogueira, e a folha faz a cama. Os demais, Arthur só examina.
 
 - **1** bebe um gole da garrafa, até andando. **Segurar 1** enche: no igarapé, em 4 s; na chuva, a céu aberto, em 7 s, parado.
 - A garrafa fica perto dos destroços, com 2 dos 3 goles.
@@ -136,7 +138,7 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 **Proposta, a ajustar jogando:** 15,5 de água por gole, 3 tecidos e 5 maços por espaço, a água inicial da garrafa e os tempos. Ficam em `resources/configuration/player_inventory.tres` e `resources/items/`.
 
-Pedra, galho, dinheiro e peças do rádio já podem ser guardados, mas só terão uso com a fabricação e o fogo (Fase 13).
+Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o dinheiro servem ao fogo; os outros ainda não têm uso.
 
 **Planejado.** As tabelas abaixo são o desenho completo.
 
@@ -172,7 +174,7 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados, mas só terã
 
 ## Fabricação
 
-**Planejado.** São dez objetos, e só dez. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
+**Planejado.** **Fora do jogo por enquanto,** salvo trouxa, curativo, fogueira e cama, que já existem. São dez objetos, e só dez. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
 
 | Objeto | Feito com | O que abre |
 |---|---|---|
@@ -190,6 +192,21 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados, mas só terã
 - O improvisado gasta; o encontrado (canivete, facão, lata, furador) não quebra.
 - Cada galho dá 3 min de fogo, até 15. A chuva apaga, menos sob abrigo.
 
+## Fogo e sono
+
+**Implementado (Fase 13):**
+
+- **Fogueira:** 3 galhos, algo seco (um maço de dinheiro ou uma folha de palmeira) e o isqueiro. Escolher o isqueiro ou o galho e apertar E; ou o botão na ficha.
+- O **isqueiro** está no casaco do piloto. Não ocupa espaço, não acaba e não se perde.
+- Cada galho dá 3 min de fogo, até 15. **E** põe mais um ou reacende.
+- O fogo seca e tira o frio a menos de 1,8 m, ajuda até 4,5 m e afasta cobras e aranhas. A chuva direta o apaga em 25 s; sob a pedra, ele resiste.
+- **Cama:** 4 folhas de palmeira, com E na folha ou pelo botão na ficha.
+- **Dormir:** à noite, sempre; de dia, só com sono (16 min acordado). Ele acorda ao amanhecer, descansado, com 13 pontos a menos de água.
+- Chuva, sede, fome ou um golpe o acordam antes. Ele não dorme envenenado, com perigo por perto, na chuva, nem sem água ou comida nenhuma.
+- Ao acordar em lugar coberto, o jogo salva. A morte devolve também a fogueira e a cama.
+
+Os valores ficam em `resources/camp/` e `resources/configuration/player_condition.tres`. Itens largados no abrigo continuam lá: por isso, os "guardados do abrigo" não foram feitos.
+
 ## Tempo e chuva
 
 **Implementado (Fase 10):**
@@ -204,7 +221,7 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados, mas só terã
 
 **Proposta:** os números, a ajustar jogando. Para ver a noite logo, mude `starting_hour` para 17.5 em `resources/weather/day.tres` e escolha **Novo jogo**. Para ver a chuva logo, diminua `shortest_pause` e `longest_pause` em `weather.tres`.
 
-A chuva enche a garrafa, a céu aberto. **Planejado:** molhar e esfriar Arthur, e apagar o fogo.
+A chuva enche a garrafa, a céu aberto. Ela também molha e esfria Arthur, e apaga o fogo.
 
 ## Vida e ferimentos
 
@@ -269,7 +286,7 @@ Os valores ficam em `player_thirst.tres`, `player_hunger.tres` e `player_drink.t
 - **Dor:** vem de golpes. Reduz o passo em até 35% e a volta do fôlego em até metade, e ele manca. Passa 3 por minuto; em repouso, 9; com curativo, o dobro.
 - **Umidade:** 1 min de chuva forte encharca, e atravessar o igarapé molha até a altura da água. Seca em 10 min, ou 6 sob um teto.
 - **Temperatura:** três estados. O frio, de estar molhado à noite, dá 1,5 vez mais fome; o calor, do sol do meio-dia na clareira e no mirante, 1,4 vez mais sede. A copa dá sombra no resto da mata. Sozinha, não mata.
-- **Cansaço:** os sinais começam ao anoitecer do primeiro dia. Sem dormir, o fôlego máximo cai até 60% em mais 72 min. Arthur nunca desmaia. **Dormir só chega na Fase 13:** até lá, o cansaço não tem cura.
+- **Cansaço:** os sinais começam ao anoitecer do primeiro dia. Sem dormir, o fôlego máximo cai até 60% em mais 72 min. Arthur nunca desmaia. Dormir em uma cama tira o cansaço.
 - **Reserva nutricional:** por dia, sobe 8 com a fome acima de 40; cai 10 abaixo disso, 25 abaixo de 15 e 50 com a fome zerada. Abaixo de 40, o fôlego máximo começa a cair; vazia, fica em 70%.
 - **Cansaço e reserva não se somam:** vale o pior dos dois. **Proposta.**
 
@@ -347,6 +364,8 @@ Conceitos que não podem ser confundidos:
 | Aranha-golias | 2,4 m | Ergue as patas e chia. Morde a menos de 0,75 m, após 1 s de aviso, e se esconde na toca. | Baixo |
 | Macaco-prego | 8 m | Grita, corre e sobe no tronco. Desce quando o perigo passa. | Nenhum |
 | Araracanga | 9,5 m | Grita e voa para outro poleiro. | Nenhum |
+| Caninana | 2,8 m | Passeia até 4 m do seu canto e foge depressa. Não tem veneno. | Nenhum |
+| Libélulas, borboletas e vaga-lumes | 0,8 a 1,6 m | Voam em bandos e se desviam. | Nenhum |
 
 **Hora e tempo (ajuste de 31/12/2026, pedido pelo Eduardo):**
 
@@ -354,10 +373,15 @@ Conceitos que não podem ser confundidos:
 |---|---|---|---|
 | Araracanga | Pousada; às vezes, um rasante inofensivo | Voa e se esconde na mata | Escondida |
 | Macaco-prego | No chão, à procura de comida | Na árvore | Na árvore |
-| Jararaca | Enrolada | Rasteja até 2,5 m do seu canto | Rasteja |
+| Jararaca | Enrolada | Rasteja até 2,5 m do seu canto; junto à trilha, 0,6 m | Rasteja |
 | Aranha-golias | Perto da toca | Igual | Igual |
+| Caninana | Passeia | Enrolada | Enrolada |
+| Libélulas e borboletas | Voam | Somem | Somem |
+| Vaga-lumes | Somem | Somem | Voam |
 
-Cada arara dá um rasante a cada 2,5 a 7 min, e só com o caminho livre de troncos. A área tem 6 araras, 6 macacos, 5 jararacas e 3 golias.
+Cada arara dá um rasante a cada 2,5 a 7 min, e só com o caminho livre de troncos. A área tem 6 araras, 18 macacos, 10 jararacas, 5 caninanas, 3 golias e 24 bandos de insetos.
+
+Cinco jararacas moram a pouco mais de 2 m da trilha: quem passa ouve e vê o aviso, mas fica fora do bote. Nenhuma fica perto dos lugares que salvam.
 
 Hoje, nenhum bicho persegue o personagem. No canto de cada um, a trilha fica fora do alcance: quem a segue pode ouvir um aviso, mas não é ferido. Uma jararaca espantada pode cruzar a trilha ao fugir ou voltar; ela também avisa antes.
 
@@ -395,6 +419,6 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 - Guarda os três últimos pontos. Um arquivo estragado é ignorado, com aviso, e o anterior assume.
 - Fechar o jogo não salva: ele recomeça do último ponto.
 
-**Planejado:** salvar ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história; guardar o diário. O diário não se perde na morte.
+**Planejado:** salvar ao chegar a uma região e em momentos da história; guardar o diário. O diário não se perde na morte.
 
 **Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.

@@ -69,6 +69,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_weather.gd  #
 godot --headless --fixed-fps 60 --path . --script res://tests/test_inventory.gd  # bolsa, garrafa e mala
 godot --headless --fixed-fps 60 --path . --script res://tests/test_condition.gd  # dor, frio, cansaço e simulação de dias
 godot --headless --fixed-fps 60 --path . --script res://tests/test_opening.gd  # prólogo e despertar
+godot --headless --fixed-fps 60 --path . --script res://tests/test_camp.gd  # fogo, cama e uma noite inteira
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.
@@ -89,6 +90,8 @@ python3 tools/build_stars.py                # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
 blender --background --python tools/build_forest_models.py
 blender --background --python tools/build_crash_models.py
+blender --background --python tools/build_camp_models.py
+python3 tools/build_camp_sounds.py  # requer numpy
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
 godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno

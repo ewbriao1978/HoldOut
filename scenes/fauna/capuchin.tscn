@@ -9,6 +9,7 @@
 [node name="Capuchin" type="Node3D"]
 script = ExtResource("script")
 config = ExtResource("config")
+active_distance = 24.0
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

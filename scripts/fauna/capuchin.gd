@@ -167,7 +167,9 @@ func _physics_process(delta: float) -> void:
 		_heading = (_heading - _normal * _heading.dot(_normal)).normalized()
 	# A passada cresce com a velocidade; o ciclo acompanha a distância.
 	_phase = fmod(_phase + _speed * delta / _stride(), 1.0)
-	_pose(delta)
+	var time := _pose_time(delta)
+	if time > 0.0:
+		_pose(time)
 
 
 func _is_on_tree() -> bool:

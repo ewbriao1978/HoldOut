@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InsectConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/insect_config.gd" id="1"]
+[ext_resource type="Material" path="res://resources/materials/dragonfly.tres" id="skin"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/dragonfly.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("model")
+material = ExtResource("skin")
+tints = Array[Color]([Color(0.95, 0.22, 0.12, 1), Color(0.25, 0.60, 1.0, 1), Color(0.45, 0.88, 0.40, 1)])
+lowest = 0.35
+highest = 1.7
+hover_shortest = 0.7
+hover_longest = 2.8
+flutter = 0.012
+notice_distance = 1.3
+walk_speed = 3.2
+flee_speed = 5.5
+out_at_night = false
+out_in_rain = false

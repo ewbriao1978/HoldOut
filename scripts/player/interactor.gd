@@ -18,8 +18,8 @@ signal reach_started(item: Interactable, reach: Reach)
 signal grabbed(item: PickupItem)
 ## Emitido no fim, quando o item sai do mundo.
 signal picked(data: ItemData)
-## Emitido quando a mão chega ao lugar que ele revista.
-signal searched(stash: Stash)
+## Emitido quando a mão chega a algo que fica no lugar.
+signal touched(place: Interactable)
 ## Emitido quando o item sai do alcance durante a tentativa.
 signal gave_up
 
@@ -122,10 +122,10 @@ func _reach() -> void:
 	if not _holding and _time >= config.pick_time * config.grab_ratio:
 		_holding = true
 		target.set_highlighted(false)
-		if target is Stash:
-			searched.emit(target)
-		else:
+		if target is PickupItem:
 			grabbed.emit(target)
+		else:
+			touched.emit(target)
 	if _time >= config.pick_time:
 		_finish()
 
@@ -229,7 +229,9 @@ func _is_path_clear(item: Interactable, height: float) -> bool:
 	for start: float in [eyes, shoulder]:
 		var from := _player.global_position + Vector3.UP * start
 		var ray := PhysicsRayQueryParameters3D.create(from, item.global_position, WORLD_MASK)
-		if _space().intersect_ray(ray):
+		var hit := _space().intersect_ray(ray)
+		# A colisão do próprio alvo não esconde o alvo.
+		if hit and not item.is_ancestor_of(hit.collider):
 			return false
 	return true
 

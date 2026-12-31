@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/palm_leaf.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/models/camp/palm_leaf.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/palm_dry.tres" id="material"]
+
+[ext_resource type="Material" path="res://resources/materials/palm_highlight.tres" id="highlight"]
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="PalmLeaf" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+highlight = ExtResource("highlight")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Leaves" parent="Model" index="0"]
+material_override = ExtResource("material")
+
+[editable path="Model"]

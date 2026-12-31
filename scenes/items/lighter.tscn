@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/lighter.tres" id="data"]
+
+[sub_resource type="StandardMaterial3D" id="Plastic"]
+albedo_color = Color(0.62, 0.09, 0.05, 1)
+roughness = 0.35
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.6, 0.6, 0.62, 1)
+roughness = 0.3
+metallic = 0.9
+
+[sub_resource type="CylinderMesh" id="Tank"]
+material = SubResource("Plastic")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.058
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Hood"]
+material = SubResource("Steel")
+top_radius = 0.0105
+bottom_radius = 0.0115
+height = 0.016
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="Wheel"]
+material = SubResource("Steel")
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.012
+radial_segments = 10
+
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="Lighter" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Tank" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.01, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 0.62)
+mesh = SubResource("Tank")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.027, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 0.62)
+mesh = SubResource("Hood")
+
+[node name="Wheel" type="MeshInstance3D" parent="."]
+position = Vector3(0.005, 0.037, 0)
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("Wheel")

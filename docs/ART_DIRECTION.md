@@ -110,7 +110,7 @@ Os números medem o esforço de coleta, **não a abundância**. Poucos registros
 | Capivara | *Hydrochoerus hydrochaeris* | 0 | 65 | Presente na região; confirmar no Amapá |
 | Jacaré-açu | *Melanosuchus niger* | 18 | 0 | No Amapá, mas sem registro no retângulo |
 
-O macaco-prego e a araracanga também já estão no jogo.
+O macaco-prego e a araracanga também já estão no jogo. A caninana (*Spilotes pullatus*) e a borboleta-azul (gênero *Morpho*) entraram na 0.15.1; falta confirmar os registros delas no Amapá.
 
 **Comportamento usado como base:** a jararaca vibra a cauda e arma o corpo em S antes do bote [8], [9]. A aranha-golias chia esfregando as cerdas e ergue as patas da frente; vive em tocas, e a mordida dói, mas não costuma ser grave [10], [11]. Morrer por mordidas dela é exagero do jogo. As distâncias de alerta e de ataque foram ajustadas para jogar e não vêm das fontes.
 

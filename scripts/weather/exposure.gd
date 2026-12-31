@@ -10,6 +10,7 @@ const GROUP := &"open_ground"
 @export var clock: DayCycle
 @export var weather: Weather
 @export var rain: Rain
+@export var camp_config: CampConfig
 
 var _open_places := 0
 
@@ -21,10 +22,15 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	update()
+
+
+func update() -> void:
 	var hour := clock.hour()
 	var body := player.condition
 	body.is_covered = rain.is_covered(player.global_position)
 	body.rain = 0.0 if body.is_covered else weather.rain
 	body.night = maxf(smoothstep(17.5, 19.0, hour), 1.0 - smoothstep(5.0, 6.5, hour))
+	body.fire = 1.0 - smoothstep(camp_config.warm_near, camp_config.warm_far, Campfire.nearest(get_tree(), player.global_position))
 	var height := smoothstep(9.5, 11.5, hour) * (1.0 - smoothstep(14.5, 16.5, hour))
 	body.sun = height * (1.0 - weather.clouds) if _open_places > 0 and not body.is_covered else 0.0

@@ -17,6 +17,13 @@
 [ext_resource type="PackedScene" path="res://scenes/world/rain.tscn" id="rain"]
 [ext_resource type="Script" path="res://scripts/weather/exposure.gd" id="exposure"]
 
+[ext_resource type="Script" path="res://scripts/camp/camp.gd" id="camp"]
+[ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="buildable"]
+[ext_resource type="Resource" path="res://resources/camp/campfire.tres" id="campfire"]
+[ext_resource type="Resource" path="res://resources/camp/leaf_bed.tres" id="leaf_bed"]
+[ext_resource type="Resource" path="res://resources/camp/camp.tres" id="camp_config"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sleep.tscn" id="sleep"]
+
 [node name="Main" instance=ExtResource("level")]
 
 [node name="FirstArea" parent="." instance=ExtResource("first_area")]
@@ -57,6 +64,7 @@ weather = NodePath("../Weather")
 
 [node name="Exposure" type="Node" parent="." node_paths=PackedStringArray("player", "clock", "weather", "rain")]
 script = ExtResource("exposure")
+camp_config = ExtResource("camp_config")
 player = NodePath("../Player")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
@@ -67,13 +75,21 @@ script = ExtResource("wildlife")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
 
-[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere")]
+[node name="Camp" type="Node3D" parent="." node_paths=PackedStringArray("player", "weather", "rain")]
+script = ExtResource("camp")
+player = NodePath("../Player")
+weather = NodePath("../Weather")
+rain = NodePath("../Rain")
+kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("leaf_bed")])
+
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp")]
 script = ExtResource("save_game")
 player = NodePath("../Player")
 items = NodePath("../FirstArea/Items")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
 atmosphere = NodePath("../Atmosphere")
+camp = NodePath("../Camp")
 config = ExtResource("save_config")
 
 [node name="StartPanel" parent="." node_paths=PackedStringArray("save_game") instance=ExtResource("start_panel")]
@@ -83,4 +99,14 @@ save_game = NodePath("../SaveGame")
 player = NodePath("../Player")
 save_game = NodePath("../SaveGame")
 start_panel = NodePath("../StartPanel")
+interface = [NodePath("../Hud"), NodePath("../BagPanel"), NodePath("../Interface")]
+
+[node name="Sleep" parent="." node_paths=PackedStringArray("player", "clock", "weather", "exposure", "atmosphere", "camp", "save_game", "interface") instance=ExtResource("sleep")]
+player = NodePath("../Player")
+clock = NodePath("../DayCycle")
+weather = NodePath("../Weather")
+exposure = NodePath("../Exposure")
+atmosphere = NodePath("../Atmosphere")
+camp = NodePath("../Camp")
+save_game = NodePath("../SaveGame")
 interface = [NodePath("../Hud"), NodePath("../BagPanel"), NodePath("../Interface")]

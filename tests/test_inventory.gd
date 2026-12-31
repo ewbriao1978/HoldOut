@@ -451,6 +451,27 @@ func _test_strip() -> void:
 	await _mouse(MOUSE_BUTTON_LEFT, Vector2(640, 200))
 	await _wait(_bag.config.sip_time + 0.3)
 	_check(_bag.bottle().charge == before - 1, "e o clique bebe")
+	# Roda e botão de ação: tudo na faixa responde.
+	_player.thirst._set_value(30.0)
+	before = _bag.bottle().charge
+	_check(_player.chosen == null, "depois de usado, o item se solta")
+	await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2(640, 200))
+	await _wait(0.05)
+	await _press(&"interact")
+	await _wait(_bag.config.sip_time + 0.3)
+	_check(_bag.bottle().charge == before - 1, "escolher a garrafa e apertar E bebe")
+	var said: Array[String] = []
+	var listen := func(text: String) -> void: said.append(text)
+	_player.notice.connect(listen)
+	for id: String in ["stone", "dry_branch", "letter"]:
+		for tile in _panel._item_tiles():
+			if tile.get_meta("stack") == _bag.find(id):
+				_panel._pick(tile)
+		await _wait(0.05)
+		await _press(&"interact")
+	_player.notice.disconnect(listen)
+	_check(said.size() == 3 and said[0] == "ITEM_STONE_DESCRIPTION" and said[2] == "ITEM_LETTER_DESCRIPTION", "E na pedra, no galho e na carta sempre responde (%s)" % ", ".join(said))
+	_panel._pick_left = 0.0
 	# Tab: cursor na tela, sem prender o personagem.
 	_player.thirst._set_value(30.0)
 	Input.action_press("move_forward")

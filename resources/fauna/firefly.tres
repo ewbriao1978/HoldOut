@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="InsectConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/insect_config.gd" id="1"]
+[ext_resource type="Material" path="res://resources/materials/firefly.tres" id="skin"]
+
+[sub_resource type="QuadMesh" id="Spot"]
+size = Vector2(0.09, 0.09)
+
+[resource]
+script = ExtResource("1")
+mesh = SubResource("Spot")
+material = ExtResource("skin")
+lowest = 0.4
+highest = 2.2
+hover_shortest = 0.2
+hover_longest = 1.5
+flutter = 0.03
+notice_distance = 0.8
+walk_speed = 0.5
+flee_speed = 1.0
+out_by_day = false
+out_in_rain = false

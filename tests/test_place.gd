@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_reach("sem a floresta")
 	await _test_edges()
 	await _test_slopes()
+	await _test_notch()
 
 	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
 	OS.delay_msec(100)
@@ -570,6 +571,21 @@ func _pick(spot: Vector2, direction: Vector2, label: String, posture: StringName
 		item.free()
 
 
+## Entre um tronco e uma pedra do igarapé, ele já ficou subindo e caindo sem parar.
+func _test_notch() -> void:
+	var way := Vector2(0.683941, -0.729537)
+	await _place(Vector2(-6.898, 38.94), atan2(-way.x, -way.y))
+	var rig: CameraRig = _player.get_node("CameraRig")
+	var steps := 0
+	Input.action_press("move_forward")
+	for i in 420:
+		var before := rig._step_offset
+		await physics_frame
+		steps += int(rig._step_offset < before - 0.005)
+	_release()
+	_check(steps <= 3, "contra o barranco e as pedras, não sobe e cai sem parar (%d degraus)" % steps)
+
+
 func _crawl(spot: Vector2, direction: Vector2, slope: float) -> void:
 	await _place(spot, atan2(-direction.x, -direction.y))
 	await _tap(&"crawl")
@@ -579,7 +595,8 @@ func _crawl(spot: Vector2, direction: Vector2, slope: float) -> void:
 	await _wait(2.0)
 	_release()
 	var moved := _player.global_position.distance_to(before)
-	_check(_player.posture.is_crawling() and moved > 0.5, "rasteja ladeira acima em %d° (%.2f m em 2 s, a partir de %s)" % [slope, moved, spot])
+	# A 30°, a velocidade projetada é de 0,27 m/s, menos a arrancada.
+	_check(_player.posture.is_crawling() and moved > 0.4, "rasteja ladeira acima em %d° (%.2f m em 2 s, a partir de %s)" % [slope, moved, spot])
 
 
 ## Procura, na área alcançável, um trecho de inclinação regular.

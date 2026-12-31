@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/materials/insect.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/beats = 2.6
+shader_parameter/middle = 0.35
+shader_parameter/swing = 0.95
+shader_parameter/tints_wings = true
+shader_parameter/has_underside = true
+shader_parameter/shine = 0.6
