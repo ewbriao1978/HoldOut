@@ -34,6 +34,8 @@ func _run() -> void:
 	await _test_death()
 	await _test_failure()
 	await _test_reopen()
+	await _test_objectives()
+	await _test_old_point()
 	await _test_panel()
 	_main.free()
 	_clean()
@@ -217,6 +219,83 @@ func _test_reopen() -> void:
 	_check(not _main.has_node("FirstArea/Items/Stone"), "o item pego antes continua pego")
 
 
+## O que Arthur descobriu fica depois da morte; o que fez volta ao ponto.
+func _test_objectives() -> void:
+	await _new_game()
+	var manager := _objectives()
+	manager.learn(&"early_clue")
+	await _die()
+	_check(manager.knows(&"early_clue"), "antes do primeiro ponto, a morte também não apaga uma descoberta")
+	_check(not DirAccess.dir_exists_absolute(FOLDER), "mas não cria um jogo salvo")
+
+	await _place(Vector2(-9, 21))
+	_check(_game._store.latest().objectives.knowledge.has("found_stream"), "o lugar que salva já entra no próprio ponto")
+	await _place(CLEARING)
+	manager.record(&"searched_suitcase")
+	_check(manager.start(&"inspect_radio"), "a mala revistada libera o rádio")
+	manager.record(&"built_campfire")
+	manager.learn(&"found_shelter")
+	var physical := _without_objectives(_game._store.latest())
+	var saves := _saves
+	_player.health._set_value(0.0, "CAUSE_SNAKE")
+	await _wait(0.2)
+	var kept := _game._store.latest()
+	_check(kept.objectives.knowledge.has("found_shelter") and kept.objectives.started == ["inspect_radio"], "ao morrer, a descoberta e a escolha vão para o disco na hora")
+	_check(kept.objectives.facts.is_empty() and _without_objectives(kept) == physical, "e o resto do ponto não muda")
+	_check(_saves == saves, "sem mostrar \"Jogo salvo\"")
+	await _wait(Respawn.PAUSE + 0.3)
+	_check(manager.state_of(&"find_shelter") == ObjectiveManager.State.COMPLETED, "de volta, o abrigo continua conhecido")
+	_check(manager.state_of(&"search_wreckage") == ObjectiveManager.State.ACTIVE and not manager.has_fact(&"built_campfire"), "a mala e a fogueira voltam a ser tarefas")
+	var number := _newest_number()
+	await _die()
+	_check(_newest_number() == number, "morrer sem descobrir nada não grava de novo")
+
+	# Morre e fecha o jogo antes de voltar.
+	manager.learn(&"late_clue")
+	_player.health._set_value(0.0, "CAUSE_SNAKE")
+	await _wait(0.2)
+	await _reopen()
+	_check(_objectives().knows(&"late_clue") and _objectives().knows(&"found_shelter"), "fechar depois de morrer não apaga a descoberta")
+	# Fecha sem morrer nem salvar.
+	_objectives().learn(&"lost_clue")
+	await _reopen()
+	_check(not _objectives().knows(&"lost_clue"), "fechar sem morrer perde o que veio depois do ponto")
+
+	_objectives().record(&"searched_suitcase")
+	await _leave()
+	await _place(Vector2(-9, 21))
+	await _reopen()
+	_check(_objectives().state_of(&"search_wreckage") == ObjectiveManager.State.COMPLETED and _objectives().state_of(&"inspect_radio") == ObjectiveManager.State.ACTIVE, "o que foi feito antes de salvar continua feito")
+
+
+## Pontos gravados antes de os objetivos existirem.
+func _test_old_point() -> void:
+	var old := _without_objectives(_game._store.latest())
+	old.stashes.suitcase = []
+	old.camp = [["campfire", [-47.0, 3.0, 40.0], 0.0, [0.0, false]]]
+	_check(_game._is_valid(old), "um ponto sem objetivos continua válido")
+	_game._store.write(old, true)
+	await _reopen()
+	var manager := _objectives()
+	_check(manager.has_fact(&"searched_suitcase") and manager.has_fact(&"built_campfire"), "a mala vazia e a fogueira são reconhecidas")
+	_check(not manager.knows(&"inspected_radio") and manager.state_of(&"inspect_radio") == ObjectiveManager.State.AVAILABLE, "o rádio, ainda inteiro, não")
+	manager.learn(&"new_clue")
+	await _die()
+	_check(manager.has_fact(&"searched_suitcase") and manager.knows(&"new_clue"), "e a primeira morte não desfaz nada disso")
+	await _reopen()
+	_check(_objectives().has_fact(&"searched_suitcase") and _objectives().knows(&"new_clue"), "nem no disco")
+	var broken := _game._store.latest()
+	broken.objectives.knowledge = ["found_shelter"]
+	_check(not _game._is_valid(broken), "um bloco de objetivos estragado é recusado")
+	# Deixa o jogo salvo no abrigo, como o próximo teste espera.
+	await _leave()
+	for i in SaveStore.SLOTS:
+		_game._since_saved = INF
+		await _place(CLEARING)
+		await _place(Vector2(12, -62))
+	_check(_files().size() == 3 and _game._current.point == "Shelter", "há três pontos no abrigo")
+
+
 ## A pergunta inicial e as duas respostas.
 func _test_panel() -> void:
 	for choice: String in ["Continue", "NewGame"]:
@@ -243,8 +322,46 @@ func _test_panel() -> void:
 			_check(_flat_distance(start) > 50.0, "Continuar leva ao abrigo")
 		else:
 			_check(_flat_distance(start) < 0.3 and _files().size() == 3, "Novo jogo fica na clareira e ainda não apaga nada")
+			_check(_objectives()._knowledge.is_empty() and _objectives()._facts.is_empty(), "e começa sem saber nada do jogo antigo")
+			_objectives().learn(&"early_clue")
+			await _die()
+			_check(_files().size() == 3, "morrer antes de salvar também não apaga o jogo antigo")
 			await _place(Vector2(-9, 21))
 			_check(_files().size() == 1, "ao salvar, o novo jogo substitui o antigo")
+
+
+func _objectives() -> ObjectiveManager:
+	return _main.get_node("ObjectiveManager")
+
+
+func _without_objectives(state: Dictionary) -> Dictionary:
+	var rest := state.duplicate(true)
+	rest.erase("objectives")
+	return rest
+
+
+func _newest_number() -> float:
+	var newest := 0.0
+	for slot in SaveStore.SLOTS:
+		newest = maxf(newest, _game._store._read(_game._store.path_of(slot)).get("number", 0.0))
+	return newest
+
+
+## Fecha e abre em uma pasta vazia.
+func _new_game() -> void:
+	_main.free()
+	_clean()
+	await _open_game()
+	_game.open(FOLDER)
+
+
+## Fecha e continua do disco.
+func _reopen() -> void:
+	_main.free()
+	await _open_game()
+	_game.open(FOLDER)
+	_game.resume()
+	await _wait(0.3)
 
 
 func _open_game() -> void:

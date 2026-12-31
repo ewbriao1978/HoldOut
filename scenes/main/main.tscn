@@ -96,8 +96,9 @@ player = NodePath("../Player")
 sleep = NodePath("../Sleep")
 region = NodePath("../FirstArea")
 
-[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp")]
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp", "objectives")]
 script = ExtResource("save_game")
+objectives = NodePath("../ObjectiveManager")
 player = NodePath("../Player")
 items = NodePath("../FirstArea/Items")
 clock = NodePath("../DayCycle")

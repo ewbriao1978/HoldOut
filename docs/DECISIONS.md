@@ -288,7 +288,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T49. Objetivos em duas classes
 
-**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem e escutam o jogo; faltam o ponto salvo e a tela.
+**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem, escutam o jogo e entram no ponto salvo; falta a tela.
 **Decisão:** `Objective` é um `Resource` que só descreve. `ObjectiveManager`, um nó da cena principal, calcula o estado: `LOCKED`, `AVAILABLE`, `ACTIVE` ou `COMPLETED`. Não há `FAILED`: o jogo nunca trava.
 **Regra:** um objetivo se conclui quando todos os seus fatos existem, mesmo sem ter sido iniciado. Assim, explorar fora de ordem não prende ninguém.
 **Identificadores:** descritivos e iguais ao nome do arquivo. Capítulo e tipo são campos, para o roteiro mudar sem trocar o id.
@@ -298,9 +298,9 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T50. Conhecimento fica, estado físico volta
 
-**Aprovado pelo Eduardo em 31/12/2026.** A regra existe em `ObjectiveManager`; falta ligá-la ao ponto salvo (Etapa A5).
+**Aprovado pelo Eduardo em 31/12/2026.** Implementado.
 **Decisão:** há dois tipos de fato. O que Arthur descobriu, leu ou examinou fica depois da morte. O que ele fez no mundo, como beber ou acender o fogo, volta ao último ponto.
-**Como:** o conhecimento fará parte do ponto salvo atual e será somado na volta, em vez de substituído. Não haverá um segundo salvamento.
+**Como:** o conhecimento faz parte do ponto salvo e, na volta, é somado em vez de substituído. Não há um segundo salvamento. Na morte, o ponto é regravado só com o que há de novo; antes do primeiro ponto, não, porque isso apagaria o jogo antigo de quem escolheu "Novo jogo".
 **Escolhas também ficam:** um objetivo que o jogador começou continua começado.
 **Relógio:** a morte volta a hora; uma descoberta posterior recebe a hora do ponto, para não ficar no futuro.
 **Limite:** fechar o jogo sem morrer perde o que foi descoberto depois do último ponto, como já ocorre com o resto.

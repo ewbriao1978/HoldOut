@@ -176,6 +176,9 @@ Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalCo
 3. `SaveStore` grava em um arquivo à parte, relê para conferir e troca pelo mais antigo dos três.
 4. `SaveGame` emite `saved` ou `failed`, e `hud.gd` avisa no canto.
 5. Na morte, `Respawn` espera e chama `restore()`. O estado desce pelo caminho inverso, com `load_state()`.
+6. O que Arthur descobriu é a exceção: na hora da morte, `SaveGame` o junta ao ponto guardado e regrava, sem mexer no resto. Antes do primeiro ponto, fica só na memória.
+
+Pontos de versões anteriores continuam valendo: cada parte nova é opcional. Sem os objetivos, `guess_state()` deduz a mala revistada e a fogueira olhando o mundo.
 
 Os arquivos ficam em `user://saves`; no Linux, `~/.local/share/godot/app_userdata/Hold Out/saves`.
 
@@ -240,7 +243,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 
 ### O caminho de um objetivo
 
-**Ainda não aparece na tela nem entra no ponto salvo:** depois da morte, os objetivos ficam como estavam. As próximas etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
+**Ainda não aparece na tela.** As próximas etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 1. `Objective` (`resources/objectives/*.tres`) descreve: textos, o que vem antes e os fatos que o concluem.
 2. `ObjectiveManager` escuta os Signals do jogo e os transforma em fatos: `learn()` para o que Arthur soube, `record()` para o que ele fez. Repetir um fato não muda nada.
@@ -258,8 +261,6 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | Construir | `Building.built` | `built_campfire`, `built_leaf_bed` | Volta |
 | Dormir em um lugar do grupo `discovery` | `Sleep.woke` | `slept_in_shelter` | Volta |
 
-A última coluna é a regra; ela passa a valer com a Etapa A5.
-
 **Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_`, fatos da tabela e o arquivo na lista do `ObjectiveManager`, em `main.tscn`.
 **Para um lugar novo:** um `Area3D` com máscara 2 e o grupo `discovery`. O nome do nó vira o fato.
 **Para uma região nova:** quem a carregar chama `watch(região)`.
@@ -272,7 +273,7 @@ A última coluna é a regra; ela passa a valer com a Etapa A5.
 | `changed(value, maximum)` | Health | Hud |
 | `hurt(attack, from)` | Health | Player, Condition, Wounds, Hud |
 | `venom_changed(is_poisoned)` | Health | Hud |
-| `died(cause_key)` | Health | Player, Respawn, Hud |
+| `died(cause_key)` | Health | Player, Respawn, Hud, SaveGame |
 | `revived` | Health | Wounds, Hud |
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
 | `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud; ObjectiveManager ouve `bottle_filled` |

@@ -7,7 +7,8 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 ### Adicionado
 
 - Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. Ainda não aparecem na tela.
-- `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Já acompanha a mala, o rádio, a água, a fogueira, o sono e os lugares achados; ainda não entra no ponto salvo.
+- `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Já acompanha a mala, o rádio, a água, a fogueira, o sono e os lugares achados.
+- Os objetivos entram no ponto salvo. Na morte, o que Arthur descobriu fica, e o que ele fez volta. Jogos salvos antes continuam abrindo.
 
 ### Alterado
 

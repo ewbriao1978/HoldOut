@@ -141,6 +141,19 @@ func load_state(state: Dictionary) -> void:
 	restored.emit()
 
 
+## O que dá para saber olhando o mundo, para pontos gravados antes de os
+## objetivos existirem: o que já foi revistado e se há uma fogueira feita.
+func guess_state() -> Dictionary:
+	var knowledge := {}
+	var facts := {}
+	for stash: Stash in get_tree().get_nodes_in_group(Stash.GROUP):
+		if stash.remaining.size() < stash.contents.size():
+			(knowledge if _is_known(stash) else facts)[_fact_of(stash)] = _now()
+	if get_tree().get_node_count_in_group(Campfire.GROUP) > 0:
+		facts["built_campfire"] = _now()
+	return {"knowledge": knowledge, "facts": facts, "started": []}
+
+
 ## Confere só a forma. Um nome desconhecido não estraga o ponto inteiro.
 static func is_state(state: Variant) -> bool:
 	return (state is Dictionary and _are_facts(state.get("knowledge")) and _are_facts(state.get("facts"))
@@ -156,13 +169,21 @@ func _on_arrived(_body: Node3D, place: Area3D) -> void:
 	learn(StringName("found_" + _name_of(place)))
 
 
+func _on_searched(stash: Stash, _taken: Array[ItemData]) -> void:
+	if _is_known(stash):
+		learn(_fact_of(stash))
+	else:
+		record(_fact_of(stash))
+
+
 ## O rádio só se examina: saber que ele não funciona não se desfaz. Os outros
 ## lugares voltam a ficar cheios depois da morte.
-func _on_searched(stash: Stash, _taken: Array[ItemData]) -> void:
-	if stash.id == &"radio":
-		learn(&"inspected_radio")
-	else:
-		record(StringName("searched_%s" % stash.id))
+func _is_known(stash: Stash) -> bool:
+	return stash.id == &"radio"
+
+
+func _fact_of(stash: Stash) -> String:
+	return ("inspected_%s" if _is_known(stash) else "searched_%s") % stash.id
 
 
 ## A fruta também mata a sede, mas só a garrafa tem usos.

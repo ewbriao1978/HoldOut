@@ -417,7 +417,8 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 - Cada valor volta com pelo menos 30. **Proposta:** a vida entrou nessa regra, que foi aprovada só para água e comida.
 - Ao abrir o jogo, uma pergunta: **Continuar** ou **Novo jogo**. É provisória, até existir um menu. O jogo antigo só é substituído quando o novo salvar pela primeira vez.
 - Guarda os três últimos pontos. Um arquivo estragado é ignorado, com aviso, e o anterior assume.
-- Fechar o jogo não salva: ele recomeça do último ponto.
+- **O que Arthur descobriu não se perde na morte:** os lugares achados e o rádio examinado. O que ele fez, como a fogueira, volta ao ponto.
+- Fechar o jogo não salva: ele recomeça do último ponto. Isso vale também para as descobertas, salvo se ele morreu depois delas.
 
 **Planejado:** salvar ao chegar a uma região e em momentos da história; guardar o diário. O diário não se perde na morte.
 

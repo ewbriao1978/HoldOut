@@ -4,7 +4,8 @@ extends Node
 ##
 ## Os lugares que salvam são nós Area3D no grupo "save_point". Ao chegar a um
 ## deles, o jogo salva assim que for seguro. A morte volta ao ponto guardado
-## na memória; ao abrir o jogo, ele vem do disco.
+## na memória; ao abrir o jogo, ele vem do disco. O que Arthur descobriu é a
+## exceção: não se perde na morte, e o ponto é regravado com isso.
 
 ## Emitido depois de gravar um ponto.
 signal saved
@@ -21,6 +22,7 @@ const POINT_GROUP := &"save_point"
 @export var weather: Weather
 @export var atmosphere: Atmosphere
 @export var camp: Camp
+@export var objectives: ObjectiveManager
 @export var config: SaveConfig
 @export var folder := "user://saves"
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 	for point: Area3D in get_tree().get_nodes_in_group(POINT_GROUP):
 		point.body_entered.connect(_on_arrived.bind(point))
 		point.body_exited.connect(_on_left.bind(point))
+	player.health.died.connect(func(_cause_key: String) -> void: _keep_knowledge())
 	# Só o jogo de verdade mexe no disco. Testes e ferramentas abrem a mesma
 	# cena dentro de outra e não podem tocar nos pontos do jogador.
 	if get_tree().current_scene == owner:
@@ -82,8 +85,7 @@ func start_over() -> void:
 func save(point: String) -> void:
 	_current = _capture(point)
 	_since_saved = 0.0
-	if _store == null or _store.write(_current, _is_new_game):
-		_is_new_game = false
+	if _write():
 		saved.emit()
 	else:
 		failed.emit()
@@ -112,6 +114,10 @@ func restore() -> void:
 	if _current.has("weather"):
 		weather.load_state(_current.weather)
 	atmosphere.refresh()
+	# Por último: usa o relógio e, em pontos antigos, o que já voltou ao mundo.
+	if not _current.has("objectives"):
+		_current["objectives"] = objectives.guess_state()
+	objectives.load_state(_current.objectives)
 	_since_saved = 0.0
 
 
@@ -131,6 +137,29 @@ func is_danger_near() -> bool:
 func save_soon(point: String) -> void:
 	_pending = point
 	_since_saved = INF
+
+
+## Na morte, junta ao ponto guardado o que foi descoberto depois dele. Assim,
+## fechar o jogo antes de voltar também não apaga a descoberta. A parte física
+## do ponto não muda.
+func _keep_knowledge() -> void:
+	# Sem um ponto de verdade, gravar apagaria o jogo antigo de quem começou outro.
+	if _current.point == "":
+		return
+	var now := objectives.save_state()
+	var before: Dictionary = _current.objectives
+	if now.knowledge.size() == before.knowledge.size() and now.started.size() == before.started.size():
+		return
+	_current["objectives"] = {"knowledge": now.knowledge, "facts": before.facts, "started": now.started}
+	if not _write():
+		failed.emit()
+
+
+func _write() -> bool:
+	if _store and not _store.write(_current, _is_new_game):
+		return false
+	_is_new_game = false
+	return true
 
 
 func _on_arrived(_body: Node3D, point: Area3D) -> void:
@@ -156,6 +185,7 @@ func _capture(point: String) -> Dictionary:
 		"clock": clock.save_state(),
 		"weather": weather.save_state(),
 		"camp": camp.save_state(),
+		"objectives": objectives.save_state(),
 	}
 
 
@@ -163,6 +193,8 @@ func _is_valid(state: Dictionary) -> bool:
 	if state.has("clock") and not DayCycle.is_state(state.clock) or state.has("weather") and not Weather.is_state(state.weather):
 		return false
 	if state.has("camp") and not Camp.is_state(state.camp):
+		return false
+	if state.has("objectives") and not ObjectiveManager.is_state(state.objectives):
 		return false
 	if state.has("bag") and not _is_bag_valid(state):
 		return false
