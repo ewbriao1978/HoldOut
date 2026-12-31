@@ -109,6 +109,17 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Reavaliar** se o mapa passar de cerca de 500 × 500 m ou se esculpir à mão fizer falta.
 
+### T15. Floresta em MultiMesh, distribuída por script
+
+**Motivo:** nativo do Godot, desenha milhares de plantas em poucas chamadas, e as regras de plantio podem ser lidas e testadas.
+**Alternativas:** posicionar árvores à mão no editor, lento para esta quantidade; Terrain3D, já descartado em T14.
+**Limite:** não dá para mover uma árvore com o mouse. Uma árvore especial pode ser posta à mão em `first_area.tscn`.
+
+### T16. Sombras em 2048 pixels, até 75 m
+
+**Motivo:** na mata, a sombra ocupava 20 dos 26 ms de cada quadro na GTX 1050 Ti. Com 2048 em vez de 4096, a média foi de 35 para 74 FPS no ponto mais pesado.
+**Limite:** bordas de sombra um pouco mais macias. O valor fica em `project.godot`.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

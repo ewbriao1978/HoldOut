@@ -13,7 +13,7 @@
 
 ## Personagem
 
-Homem comum de meia-idade, robusto, de barba curta e expressão cansada. Usa camisa de mangas dobradas, calça de trabalho, botas e relógio. A referência de tom é o sobrevivente maduro de jogos como *The Last of Us*, sem copiar o personagem.
+Homem comum de meia-idade, robusto, de barba curta e expressão cansada. Usa camisa polo cinza mescla, com pala preta na frente, vivo vermelho e um escudo no peito, jeans azul-escuro desbotado, botas e relógio, um pouco sujos por causa do acidente. O escudo é inventado para o jogo: montanha e sol em um triângulo dourado, sem marca nem clube real. A referência de tom é o sobrevivente maduro de jogos como *The Last of Us*, sem copiar o personagem.
 
 ### Proporções
 
@@ -25,15 +25,20 @@ O braço se move como uma corrente: o ombro lidera, e braço, cotovelo e punho o
 
 ### Rastejar
 
-O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna finca o pé e empurra até esticar, enquanto a outra volta à frente erguida. Nenhum apoio desliza. Ombros e bacia giram em sentidos contrários. Duas pernas abertas ao mesmo tempo ou cotovelos altos dão aparência de inseto. A técnica segue a descrição do [Exército dos EUA](https://www.armystudyguide.com/content/SMCT_CTT_Tasks/Skill_Level_1/0713260502-sl1-move-under.shtml), lida em resumo de busca.
+O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna finca o pé e empurra até esticar, enquanto a outra volta erguida e só se recolhe no fim. Nenhum apoio desliza. Ombros e bacia giram em sentidos contrários. Duas pernas abertas ao mesmo tempo ou cotovelos altos dão aparência de inseto. A técnica segue a descrição do [Exército dos EUA](https://www.armystudyguide.com/content/SMCT_CTT_Tasks/Skill_Level_1/0713260502-sl1-move-under.shtml), lida em resumo de busca.
+
+### Texturas
+
+`tools/human_textures.py` calcula cor e relevo pela posição de cada ponto no corpo. Por isso, a mescla e as costuras não têm emenda. Para mudar a roupa, altere as cores `GREY_LIGHT`, `GREY_DARK`, `YOKE`, `PIPING`, `DENIM` e `FADED`, ou o desenho do escudo, em `crest()`; rode `build_provisional_human.py` e importe de novo.
+
+A sujeira fica em uma camada própria: `dirt_amount`, em `character_body.tres` e `character_details.tres`, vai de 0 (limpo) a 1. No editor, a mudança aparece na hora, sem gerar nada.
 
 **Planejado para o modelo definitivo:**
 
-- texturas de pele, cabelo e tecido, coerentes com o estilo naturalista;
 - ferimentos do acidente: cortes, hematomas e sangue seco;
-- roupa rasgada, suja e molhada.
+- roupa rasgada e molhada.
 
-Ferimentos e desgaste devem poder mudar durante o jogo, para refletir a saúde e o tempo. Isso pede camadas separadas da textura de base.
+Ferimentos e desgaste devem poder mudar durante o jogo, para refletir a saúde e o tempo. Isso pede camadas separadas da textura de base, como já é a da sujeira.
 
 ## Limites técnicos
 

@@ -66,7 +66,7 @@ func _setup_noise(noise: FastNoiseLite, noise_seed: int, frequency: float, octav
 	noise.fractal_octaves = octaves
 
 
-func _smooth(points: Array[Vector2]) -> PackedVector2Array:
+static func _smooth(points: Array[Vector2]) -> PackedVector2Array:
 	var curve := Curve2D.new()
 	for i in points.size():
 		var tangent := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) / 6.0
@@ -75,7 +75,7 @@ func _smooth(points: Array[Vector2]) -> PackedVector2Array:
 
 
 ## Distância até a linha (x) e posição ao longo dela, de 0 a 1 (y).
-func _along(line: PackedVector2Array, point: Vector2) -> Vector2:
+static func _along(line: PackedVector2Array, point: Vector2) -> Vector2:
 	var best := Vector2(INF, 0.0)
 	for i in line.size() - 1:
 		var close := Geometry2D.get_closest_point_to_segment(point, line[i], line[i + 1])

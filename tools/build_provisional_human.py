@@ -1,4 +1,4 @@
-"""Gera o personagem humano provisório (malha, esqueleto e animações).
+"""Gera o personagem humano provisório (malha, texturas, esqueleto e animações).
 
 Uso, na pasta do projeto:
     blender --background --python tools/build_provisional_human.py
@@ -9,10 +9,15 @@ modelo definitivo possa reaproveitar as animações.
 """
 import math
 import os
+import sys
 
 import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.abspath("tools"))
+import human_textures  # noqa: E402
 
 OUTPUT = os.path.abspath("assets/models/player/provisional_human.glb")
 FPS = 30
@@ -80,10 +85,10 @@ THIGH, SHIN = HIP_Z - KNEE_Z, KNEE_Z - ANKLE_Z
 
 # --- Malha -----------------------------------------------------------------
 
-def add_limb(bm, p0, r0, p1, r1, segments=20):
-    """Une dois elipsoides por um envoltório convexo."""
+def add_limb(bm, *blobs, segments=20):
+    """Une elipsoides (centro, raio, centro, raio...) por um envoltório convexo."""
     verts = []
-    for center, radii in ((p0, r0), (p1, r1)):
+    for center, radii in zip(blobs[::2], blobs[1::2]):
         radii = (radii,) * 3 if isinstance(radii, (int, float)) else radii
         matrix = Matrix.Translation(center) @ Matrix.Diagonal((*radii, 1.0))
         verts += bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=segments * 3 // 5, radius=1.0, matrix=matrix)["verts"]
@@ -110,11 +115,12 @@ def build_body():
     for s in (1, -1):
         add_limb(bm, (0.050 * s, -0.052, HEAD_Z - 0.026), 0.018, (0.058 * s, -0.020, HEAD_Z - 0.020), 0.016)
         add_limb(bm, (0.077 * s, 0.005, HEAD_Z - 0.010), (0.010, 0.019, 0.026), (0.077 * s, 0.003, HEAD_Z - 0.040), (0.008, 0.012, 0.015))
-        # Braço, com a manga dobrada no cotovelo
-        add_limb(bm, (0.17 * s, 0, 1.435), 0.069, (0.30 * s, 0, 1.44), 0.058)
-        add_limb(bm, (0.30 * s, 0, 1.44), 0.055, (0.42 * s, 0, 1.44), 0.049)
-        add_limb(bm, (0.395 * s, 0, 1.44), (0.012, 0.055, 0.055), (0.430 * s, 0, 1.44), (0.012, 0.054, 0.054))
-        add_limb(bm, (0.40 * s, 0, 1.44), 0.042, (0.53 * s, 0, 1.44), 0.044)
+        # Braço, com a manga curta da polo e o punho de malha
+        add_limb(bm, (0.17 * s, 0, 1.435), 0.069, (0.30 * s, 0, 1.44), 0.060)
+        add_limb(bm, (0.300 * s, 0, 1.44), (0.014, 0.0605, 0.0605), (0.328 * s, 0, 1.44), (0.012, 0.0600, 0.0600))
+        add_limb(bm, (0.29 * s, 0, 1.44), 0.049, (0.37 * s, 0, 1.44), 0.0475)
+        add_limb(bm, (0.37 * s, 0, 1.44), 0.0475, (0.45 * s, 0, 1.44), 0.041)
+        add_limb(bm, (0.44 * s, 0, 1.44), 0.041, (0.53 * s, 0, 1.44), 0.044)
         add_limb(bm, (0.53 * s, 0, 1.44), 0.044, (0.69 * s, 0, 1.44), 0.029)
         # Mão
         add_limb(bm, (0.71 * s, 0, 1.44), (0.03, 0.031, 0.019), (0.775 * s, 0, 1.438), (0.022, 0.042, 0.016))
@@ -163,7 +169,7 @@ def cut_clothes(body):
     bm = bmesh.new()
     bm.from_mesh(body.data)
     cuts = [((0, 0, z), (0, 0, 1)) for z in (0.19, 0.882, 1.487)]
-    cuts += [((x, 0, 0), (1, 0, 0)) for x in (-0.442, -0.075, 0.075, 0.442)]
+    cuts += [((x, 0, 0), (1, 0, 0)) for x in (-0.341, -0.064, 0.064, 0.341)]
     for point, normal in cuts:
         geometry = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geometry, dist=0.0005, plane_co=point, plane_no=normal)
@@ -172,6 +178,7 @@ def cut_clothes(body):
     bm.free()
 
 
+# Cores aproximadas, vistas só no Blender. A pintura fica em human_textures.py.
 PALETTE = {
     "Skin": (0.44, 0.25, 0.165),
     "Hair": (0.045, 0.028, 0.018),
@@ -179,9 +186,10 @@ PALETTE = {
     "Lips": (0.30, 0.13, 0.10),
     "EyeWhite": (0.62, 0.58, 0.53),
     "EyeDark": (0.03, 0.018, 0.012),
-    "Shirt": (0.085, 0.145, 0.205),
-    "ShirtTrim": (0.055, 0.095, 0.140),
-    "Trousers": (0.165, 0.120, 0.070),
+    "Shirt": (0.26, 0.26, 0.26),
+    "ShirtTrim": (0.24, 0.24, 0.24),
+    "Trousers": (0.05, 0.08, 0.16),
+    "Button": (0.02, 0.02, 0.02),
     "Boots": (0.075, 0.042, 0.024),
     "Dark": (0.02, 0.018, 0.016),
 }
@@ -194,7 +202,7 @@ def paint(body):
     for polygon in body.data.polygons:
         x, _, z = polygon.center
         x = abs(x)
-        if x > 0.442 or z > 1.545 or (z > 1.487 and x < 0.075):
+        if x > 0.341 or z > 1.545 or (z > 1.487 and x < 0.064):
             slot = "Skin"
         elif z > 0.882:
             slot = "Shirt"
@@ -206,8 +214,16 @@ def paint(body):
         polygon.use_smooth = True
 
 
+def single_material(item):
+    """Com a cor na textura, um material basta: o Godot desenha de uma vez."""
+    item.data.materials.clear()
+    item.data.materials.append(material(item.name, (1, 1, 1)))
+    for polygon in item.data.polygons:
+        polygon.material_index = 0
+
+
 def detail_parts():
-    """Peças rígidas: (osso, cor, início, raio, fim, raio)."""
+    """Peças rígidas: (osso, cor, centro, raio, centro, raio...)."""
     h = HEAD_Z
     parts = [
         # Cabelo penteado para trás
@@ -237,26 +253,29 @@ def detail_parts():
             ("Head", "Skin", (0.021 * s, -0.0785, h - 0.0005), (0.006, 0.0085, 0.0042), (0.039 * s, -0.0745, h - 0.0015), (0.006, 0.0085, 0.0042)),
             ("Head", "Hair", (0.017 * s, -0.086, h + 0.014), (0.006, 0.005, 0.0045), (0.046 * s, -0.076, h + 0.017), (0.006, 0.005, 0.0035)),
             # Gola
-            ("UpperChest", "ShirtTrim", (0.022 * s, -0.083, 1.448), (0.015, 0.005, 0.020), (0.072 * s, -0.030, 1.496), (0.006, 0.014, 0.017)),
-            ("UpperChest", "ShirtTrim", (0.072 * s, -0.030, 1.496), (0.006, 0.014, 0.017), (0.030 * s, 0.074, 1.506), (0.030, 0.006, 0.016)),
+            # Aba da gola: do pescoço até a ponta, caída sobre a pala.
+            ("UpperChest", "ShirtTrim", (0.018 * s, -0.080, 1.466), (0.006, 0.005, 0.006), (0.052 * s, -0.096, 1.408), (0.005, 0.004, 0.005),
+             (0.074 * s, -0.040, 1.462), (0.006, 0.008, 0.008), (0.070 * s, -0.026, 1.505), (0.006, 0.010, 0.010), (0.044 * s, -0.064, 1.480), (0.006, 0.006, 0.006)),
+            ("UpperChest", "ShirtTrim", (0.072 * s, -0.030, 1.496), (0.007, 0.014, 0.019), (0.074 * s, 0.040, 1.503), (0.009, 0.016, 0.022)),
+            ("UpperChest", "ShirtTrim", (0.074 * s, 0.040, 1.503), (0.009, 0.016, 0.022), (0.040 * s, 0.083, 1.500), (0.016, 0.009, 0.024)),
+            ("UpperChest", "ShirtTrim", (0.040 * s, 0.083, 1.500), (0.016, 0.009, 0.024), (0, 0.089, 1.498), (0.010, 0.008, 0.024)),
         ]
-    # Botões, sobre a frente da camisa
-    for z, y in ((1.40, -0.111), (1.32, -0.120), (1.24, -0.1155), (1.16, -0.108), (1.08, -0.109), (1.00, -0.120)):
-        bone = "UpperChest" if z > 1.3 else ("Chest" if z > 1.18 else ("Spine" if z > 1.06 else "Hips"))
-        parts.append((bone, "Dark", (0, y, z), (0.0055, 0.003, 0.0055), (0, y, z), (0.0055, 0.003, 0.0055)))
+    # A polo tem só dois botões, no alto
+    for z, y in ((1.418, -0.100), (1.365, -0.1175)):
+        parts.append(("UpperChest", "Button", (0, y, z), (0.0055, 0.003, 0.0055), (0, y, z), (0.0055, 0.003, 0.0055)))
     return parts
 
 
 def build_details():
     """Cabelo, barba, olhos, gola, botões e relógio, presos a um só osso cada."""
     verts, faces, colors, names, bones = [], [], [], [], []
-    for bone, color, p0, r0, p1, r1 in detail_parts():
+    for bone, color, *blobs in detail_parts():
         if color not in names:
             names.append(color)
         # Cada peça é montada à parte: unir peças em um só bmesh muda a
         # ordem dos vértices e prenderia alguns ao osso errado.
         part = bmesh.new()
-        add_limb(part, p0, r0, p1, r1, segments=14)
+        add_limb(part, *blobs, segments=14)
         part.verts.index_update()
         start = len(verts)
         verts += [v.co.copy() for v in part.verts]
@@ -271,7 +290,7 @@ def build_details():
         polygon.use_smooth = True
     for name in names:
         shine = 0.4 if name.startswith("Eye") else 0.85
-        mesh.materials.append(material("Detail" + name, PALETTE[name], shine))
+        mesh.materials.append(material(name + ".Detail", PALETTE[name], shine))
     details = bpy.data.objects.new("Details", mesh)
     bpy.context.collection.objects.link(details)
     for bone in sorted(set(bones)):
@@ -578,9 +597,21 @@ CRAWL_CYCLE = CRAWL_SPEED * CRAWL_PERIOD  # avanço por ciclo, em metros
 # Parte do ciclo em que o apoio fica no chão. Nela, o ponto de apoio recua,
 # em relação ao corpo, na velocidade do rastejo: no mundo, fica parado.
 ELBOW_DUTY = 0.60
-LEG_DUTY = 0.54
+LEG_DUTY = 0.44
+LEG_DELAY = 2.0  # quanto maior, mais tarde a perna se recolhe
 LEG_DRAW = CRAWL_CYCLE * LEG_DUTY
 LEG_LIFT = 0.055
+
+
+def leg_stroke(p):
+    """1 recolhida, 0 estendida; e a altura do pé. No apoio, empurra em ritmo
+    constante. Na volta, segue estendida e erguida, e só se recolhe no fim,
+    quando a outra perna já esticou: as duas nunca ficam abertas juntas."""
+    p %= 1
+    if p < LEG_DUTY:
+        return 1 - p / LEG_DUTY, 0.0
+    t = (p - LEG_DUTY) / (1 - LEG_DUTY)
+    return smooth(t**LEG_DELAY), math.sin(math.pi * t) ** 0.8
 
 
 def plant_elbow(pose, side, target):
@@ -648,7 +679,7 @@ def prone(phase=None, breath=0.0):
     for side, s, offset in (("Left", 1, 0.0), ("Right", -1, 0.5)):
         if moving:
             pull, lift = pull_and_return(phase + offset, ELBOW_DUTY)
-            draw, step = pull_and_return(phase + offset + 0.5, LEG_DUTY)
+            draw, step = leg_stroke(phase + offset + 0.5)
         else:
             pull, lift, draw, step = (0.62, 0.0, 0.1, 0.0) if side == "Left" else (0.45, 0.0, 0.45, 0.0)
         # A escápula acompanha o braço.
@@ -660,9 +691,9 @@ def prone(phase=None, breath=0.0):
         forearm_down(pose, side, elbow, hand, curl=34 + 10 * lift)
 
         # O pé finca, empurra o corpo e só volta à frente fora do chão.
-        toe = Vector((0.165 * s, 1.12 - LEG_DRAW * draw, 0.045 + LEG_LIFT * step))
+        toe = Vector((0.165 * s, 1.155 - LEG_DRAW * draw, 0.045 + LEG_LIFT * step))
         # Recolhida, a perna deita de lado; estendida, o joelho volta ao chão.
-        pole = Vector((mix(0.7, 1.0, draw) * s, 0, mix(-0.35, 0.0, draw) + 0.12 * step))
+        pole = Vector((mix(0.7, 1.0, draw) * s, 0, mix(-0.15, 0.05, draw) + 0.12 * step))
         plant_foot(pose, side, toe, pole, mix(56, 38, draw))
     return pose
 
@@ -873,7 +904,11 @@ def main():
     cut_clothes(body)
     paint(body)
     details = build_details()
+    # As texturas usam as medidas originais; por isso, vêm antes de proportion().
+    human_textures.bake(body, "body", 2048)
+    human_textures.bake(details, "details", 1024, margin=0.004, repack=False)
     for part in (body, details):
+        single_material(part)
         for vertex in part.data.vertices:
             vertex.co = proportion(vertex.co)
     armature = build_armature()

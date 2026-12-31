@@ -169,9 +169,54 @@ def leaf_litter():
     save_surface("leaf_litter", np.asarray(height, dtype=float) / 255, np.asarray(color, dtype=float) / 255 * grain[..., None], 3)
 
 
+def fern():
+    """Folha de samambaia: folíolos estreitos, cada um recortado em dentes."""
+    def paint(color, alpha, size):
+        w, h = size
+        for i in range(46):
+            t = i / 45
+            y = h * (0.96 - 0.92 * t)
+            reach = w * 0.47 * math.sin(math.pi * min(1, 0.22 + t * 0.80)) ** 0.8
+            for side in (-1, 1):
+                green = tuple(int(c * random.uniform(0.75, 1.1)) for c in (84, 124, 48))
+                slope = -h * 0.018
+                teeth = 9
+                for k in range(teeth):
+                    a, b = k / teeth, (k + 1.25) / teeth
+                    half = h * 0.0105 * (1 - 0.75 * a)
+                    x0, x1 = w / 2 + side * reach * a, w / 2 + side * reach * min(b, 1)
+                    y0, y1 = y + slope * a, y + slope * min(b, 1)
+                    outline = [(x0, y0 - half), (x1, y1), (x0, y0 + half)]
+                    color.polygon(outline, fill=green)
+                    alpha.polygon(outline, fill=255)
+        for layer, fill in ((color, (96, 92, 48)), (alpha, 255)):
+            layer.line([(w / 2, h), (w / 2, h * 0.04)], fill=fill, width=8)
+
+    save_cutout("fern", (256, 1024), (66, 98, 38), paint)
+
+
+def broad_leaf():
+    """Folha única, larga, com nervuras; serve a helicônias e filodendros."""
+    def paint(color, alpha, size):
+        w, h = size
+        outline, _ = leaf_shape((w / 2, h * 0.99), -math.pi / 2, h * 0.98, w * 0.46, 0.0)
+        color.polygon(outline, fill=(64, 104, 42))
+        alpha.polygon(outline, fill=255)
+        for i in range(26):
+            y = h * (0.95 - 0.90 * i / 25)
+            for side in (-1, 1):
+                color.line([(w / 2, y), (w / 2 + side * w * 0.5, y - h * 0.10)], fill=(52, 88, 36), width=5)
+                color.line([(w / 2, y - 7), (w / 2 + side * w * 0.5, y - h * 0.10 - 7)], fill=(76, 118, 50), width=3)
+        color.line([(w / 2, h), (w / 2, h * 0.03)], fill=(116, 138, 70), width=12)
+
+    save_cutout("broad_leaf", (256, 1024), (62, 98, 40), paint)
+
+
 bark()
 stone()
 leaves()
 frond()
 soil()
 leaf_litter()
+fern()
+broad_leaf()

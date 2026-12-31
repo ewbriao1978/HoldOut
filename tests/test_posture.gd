@@ -49,9 +49,8 @@ func _test_crawl_technique() -> void:
 	var bend := func(side: String) -> float:
 		var thigh: Vector3 = point.call(side + "LowerLeg") - point.call(side + "UpperLeg")
 		return rad_to_deg(thigh.angle_to(point.call(side + "Foot") - point.call(side + "LowerLeg")))
-	# Quanto a outra perna dobra quando esta está no ponto mais recolhido.
+	var both := 0.0
 	var most := 0.0
-	var other := 0.0
 	var elbow := 0.0
 	var opposite := true
 	player.play("crawl")
@@ -59,15 +58,14 @@ func _test_crawl_technique() -> void:
 		player.seek(player.current_animation_length * i / 32.0, true)
 		var left: float = bend.call("Left")
 		var right: float = bend.call("Right")
-		if maxf(left, right) > most:
-			most = maxf(left, right)
-			other = minf(left, right)
+		both = maxf(both, minf(left, right))
+		most = maxf(most, maxf(left, right))
 		elbow = maxf(elbow, maxf(point.call("LeftLowerArm").y, point.call("RightLowerArm").y))
 		# Com uma perna bem recolhida, o cotovelo do outro lado está à frente.
 		var ahead: float = point.call("LeftLowerArm").z - point.call("RightLowerArm").z
-		if left > 75.0 and ahead > 0.0 or right > 75.0 and ahead < 0.0:
+		if left > 60.0 and ahead > 0.0 or right > 60.0 and ahead < 0.0:
 			opposite = false
-	_check(most > 75.0 and other < 45.0, "ao rastejar, uma perna se recolhe com a outra estendida (%d° e %d°)" % [most, other])
+	_check(most > 60.0 and both < 45.0, "ao rastejar, só uma perna se recolhe por vez (%d° e no máximo %d° nas duas)" % [most, both])
 	_check(elbow < 0.13, "ao rastejar, os cotovelos ficam perto do chão (até %.2f m)" % elbow)
 	_check(opposite, "ao rastejar, o cotovelo avança com o joelho oposto")
 

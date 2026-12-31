@@ -11,6 +11,7 @@ const CLEARING := Vector2(-42, 46)
 const STREAM := Vector2(-14, 24)
 const SHELTER := Vector2(12, -60)
 const LOOKOUT := Vector2(-54, 0)
+const ROUTE: Array[Vector2] = [Vector2(-31, 36), Vector2(-20, 27), Vector2(-9, 21), Vector2(2, 12), Vector2(8, -6), Vector2(4, -26), Vector2(10, -46), SHELTER]
 
 var _failures := 0
 var _main: Node
@@ -38,11 +39,21 @@ func _run() -> void:
 	_check((_player.get_node("Body") as PlayerBody).forward().dot(looking) > 0.99, "o jogo começa com o corpo e a câmera na mesma direção")
 	_test_surface()
 	_test_objects()
+	_test_forest()
 	_probe.radius = 0.25
 	_probe.height = 1.2
-	_test_steepness()
-	_test_reach()
+	_test_reach("com a floresta")
 	await _test_walk()
+	await _test_woods()
+	# Os limites são testados sem a floresta: um tronco no caminho poderia
+	# segurar o personagem e esconder uma falha do relevo.
+	_main.get_node("FirstArea/Forest").free()
+	await physics_frame
+	await physics_frame
+	for known: Dictionary in [_reached, _floors, _fits]:
+		known.clear()
+	_test_steepness()
+	_test_reach("sem a floresta")
 	await _test_edges()
 	await _test_slopes()
 
@@ -88,16 +99,58 @@ func _test_objects() -> void:
 	for item: Node3D in _main.get_node("FirstArea/Items").get_children():
 		worst = maxf(worst, absf(item.position.y - _ground_hit(_flat(item.position)).position.y - 0.05))
 	_check(worst < 0.08, "os itens estão apoiados no chão")
-	worst = 0.0
-	for tree: Node3D in _main.get_node("FirstArea/Trees").get_children():
-		worst = maxf(worst, absf(tree.position.y - _ground_hit(_flat(tree.position), "Ground").position.y + 0.12))
-	_check(worst < 0.05, "as árvores estão plantadas no chão")
+
+
+## Confere a cena gerada: plantas no chão, colisões nos troncos e áreas livres.
+func _test_forest() -> void:
+	var forest := _main.get_node("FirstArea/Forest")
+	var worst := 0.0
+	var trunks := 0
+	var hollow := 0
+	var blocking := 0
+	var plants := 0
+	var trail := PackedVector2Array(ROUTE)
+	trail.insert(0, CLEARING)
+	for group: Node in forest.get_children():
+		if group is StaticBody3D or group.name.ends_with("Leaves") or group.name.ends_with("Far"):
+			continue
+		var is_tree := group.name.ends_with("Wood")
+		for block: MultiMeshInstance3D in group.get_children():
+			for i in block.multimesh.instance_count:
+				var at := block.position + _origin(block.multimesh, i)
+				if is_tree or i % 7 == 0:
+					worst = maxf(worst, absf(at.y - _ground_hit(_flat(at), "Ground").position.y))
+				if not is_tree:
+					plants += 1
+					continue
+				trunks += 1
+				# A 1,5 m do chão precisa haver algo sólido. O açaí é uma touceira:
+				# o centro é vazio, e os estipes ficam em volta.
+				var ball := SphereShape3D.new()
+				ball.radius = 0.6 if group.name.begins_with("Acai") else 0.02
+				var query := PhysicsShapeQueryParameters3D.new()
+				query.shape = ball
+				query.transform.origin = at + Vector3.UP * 1.5
+				hollow += int(_space.intersect_shape(query).filter(func(hit: Dictionary) -> bool: return hit.collider.name.begins_with("Trunks")).is_empty())
+				for part in trail.size() - 1:
+					blocking += int(Geometry2D.get_closest_point_to_segment(_flat(at), trail[part], trail[part + 1]).distance_to(_flat(at)) < 1.5)
+	_check(trunks > 500 and plants > 5000, "a floresta é densa (%d árvores e %d plantas baixas)" % [trunks, plants])
+	_check(worst < 0.02, "toda planta nasce no chão (erro máximo de %.1f cm)" % (worst * 100.0))
+	_check(hollow == 0, "todo tronco tem colisão")
+	_check(blocking == 0, "nenhum tronco fecha a trilha")
+
+
+## Sem janela, get_instance_transform não funciona; a posição sai do buffer.
+func _origin(multimesh: MultiMesh, index: int) -> Vector3:
+	var stride := multimesh.buffer.size() / multimesh.instance_count
+	var buffer := multimesh.buffer
+	return Vector3(buffer[index * stride + 3], buffer[index * stride + 7], buffer[index * stride + 11])
 
 
 ## Percorre o mapa inteiro a partir da queda. Perto dos limites, além de
 ## andar, tenta saltos com corrida para todos os lados, inclusive de uma
 ## rocha para outra. O alcance usado é maior que o do personagem.
-func _test_reach() -> void:
+func _test_reach(label: String) -> void:
 	var start := Vector2i((CLEARING / CELL).round())
 	var queue: Array[Vector2i] = [start]
 	_reached[start] = _floor(start).position.y
@@ -141,11 +194,11 @@ func _test_reach() -> void:
 						print("    de %s sobe %.2f m até %s (%s)" % [Vector2(from[next]) * CELL, rise, Vector2(next) * CELL, _floor(next).collider.name])
 					next = from[next]
 				break
-	_check(escaped == Vector2.INF, "nenhuma borda deixa sair do mapa, nem com saltos (%d pousos testados)" % leaps)
+	_check(escaped == Vector2.INF, "%s, nenhuma borda deixa sair do mapa, nem com saltos (%d pousos testados)" % [label, leaps])
 	for place: Array in [["ao igarapé", STREAM], ["ao abrigo", SHELTER], ["ao mirante", LOOKOUT]]:
-		_check(_reached.has(Vector2i((place[1] / CELL).round())), "há caminho da queda %s" % place[0])
+		_check(_reached.has(Vector2i((place[1] / CELL).round())), "%s, há caminho da queda %s" % [label, place[0]])
 	var area := _reached.size() * CELL * CELL
-	_check(area > 15000.0, "a área livre é ampla (%.0f m²)" % area)
+	_check(area > 15000.0, "%s, a área livre é ampla (%.0f m²)" % [label, area])
 
 
 func _floor(cell: Vector2i) -> Dictionary:
@@ -196,14 +249,13 @@ func _test_steepness() -> void:
 
 ## Anda de verdade, só com o comando de avançar, da queda ao abrigo.
 func _test_walk() -> void:
-	var route: Array[Vector2] = [Vector2(-31, 36), Vector2(-20, 27), Vector2(-9, 21), Vector2(2, 12), Vector2(8, -6), Vector2(4, -26), Vector2(10, -46), SHELTER]
 	await _place(CLEARING)
 	var steepest := 0.0
 	var arrived := 0
 	var clipped := 0
 	Input.action_press("move_forward")
 	Input.action_press("run")
-	for goal in route:
+	for goal in ROUTE:
 		for i in 1500:
 			var to := goal - _flat(_player.global_position)
 			if to.length() < 1.0:
@@ -217,9 +269,43 @@ func _test_walk() -> void:
 			if camera.y < _ground_hit(_flat(camera), "Ground").position.y:
 				clipped += 1
 	_release()
-	_check(arrived == route.size(), "o personagem vai a pé da queda ao abrigo (%d de %d trechos)" % [arrived, route.size()])
+	_check(arrived == ROUTE.size(), "o personagem vai a pé da queda ao abrigo (%d de %d trechos)" % [arrived, ROUTE.size()])
 	_check(steepest <= 30.0, "o caminho tem no máximo 30° (%.0f°)" % steepest)
 	_check(clipped == 0, "a câmera nunca entra no chão")
+
+
+## Atravessa a mata fechada, fora da trilha, com a câmera entre os troncos.
+func _test_woods() -> void:
+	var arm: SpringArm3D = _rig().get_node("Pitch/Arm")
+	var inside := 0
+	var jump := 0.0
+	var moved := 0.0
+	var shortened := 0
+	for leg: Array in [[Vector2(20, -10), Vector2(50, -30)], [Vector2(50, -30), Vector2(40, 30)], [Vector2(-30, -30), Vector2(-60, -45)], [Vector2(-10, 60), Vector2(-60, 60)], [Vector2(55, 50), Vector2(50, 0)]]:
+		await _place(leg[0])
+		var from := _player.global_position
+		var last: float = _rig()._length
+		Input.action_press("move_forward")
+		Input.action_press("run")
+		for i in 420:
+			var to: Vector2 = leg[1] - _flat(_player.global_position)
+			_rig().yaw = atan2(-to.x, -to.y) + sin(i * 0.02) * 0.9
+			await physics_frame
+			await process_frame
+			# O sinal sai antes do _process; por isso, lê a distância já corrigida.
+			var length: float = _rig()._length
+			jump = maxf(jump, length - last)
+			shortened += int(length < last - 0.05)
+			last = length
+			var query := PhysicsPointQueryParameters3D.new()
+			query.position = arm.global_transform * Vector3(0.0, 0.0, length)
+			query.collision_mask = 1
+			inside += int(not _space.intersect_point(query, 1).is_empty())
+		_release()
+		moved += from.distance_to(_player.global_position)
+	_check(moved > 20.0, "anda pela mata fora da trilha (%.0f m)" % moved)
+	_check(inside == 0 and shortened > 0, "a câmera desvia dos troncos e nunca fica dentro de um (encurtou %d vezes)" % shortened)
+	_check(jump < 0.25, "a câmera se afasta aos poucos, sem saltos (até %.0f cm por quadro)" % (jump * 100.0))
 
 
 ## Corre e pula contra os limites, com fôlego cheio, ao longo de cada um.

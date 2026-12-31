@@ -22,5 +22,7 @@ extends Resource
 @export var stick_speed := 150.0
 ## Quanto maior, mais colada ao personagem a câmera fica.
 @export var follow_rate := 14.0
+## Rapidez com que a câmera se afasta de novo depois de um obstáculo.
+@export var return_rate := 3.5
 ## Abaixo desta distância, o corpo some para não tapar a visão.
 @export var hide_body_distance := 0.6

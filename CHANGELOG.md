@@ -2,6 +2,23 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.6.0 (30/12/2026)
+
+### Adicionado
+
+- Floresta da primeira área (Fase 6B): 1.066 árvores e 20.800 plantas baixas, com angelim-vermelho, açaí e paxiúba.
+- Troca gradual entre árvores detalhadas e simplificadas, e plantas baixas que crescem conforme a câmera chega perto.
+- Colisão nos troncos, sapopemas e raízes-escora.
+- Texturas do personagem: polo cinza mescla com pala preta, vivo vermelho e escudo próprio, jeans azul-escuro desbotado, pele, cabelo e botas.
+- Sujeira da roupa e da pele em camada separada, ajustável em `dirt_amount`.
+- Folhagem entre a câmera e o personagem fica vazada, para não escondê-lo.
+
+### Alterado
+
+- Sombras em 2048 pixels até 75 m, em vez de 4096 até 100 m. O jogo dobrou de velocidade na mata.
+- Depois de um obstáculo, a câmera se afasta aos poucos, sem saltar a cada tronco.
+- Rastejo: a perna que volta só se recolhe no fim, para as duas nunca ficarem abertas juntas, e os joelhos não encostam no chão.
+
 ## 0.5.0 (30/12/2026)
 
 ### Adicionado

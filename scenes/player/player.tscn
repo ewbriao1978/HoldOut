@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/player/provisional_human.glb" id="model"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/tired_breath.wav" id="breath"]
 [ext_resource type="AudioStream" path="res://assets/audio/player/jump_denied.wav" id="denied"]
+[ext_resource type="Material" path="res://resources/materials/character_body.tres" id="body_material"]
+[ext_resource type="Material" path="res://resources/materials/character_details.tres" id="details_material"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
@@ -61,6 +63,12 @@ rotation = Vector3(0, 3.14159, 0)
 script = ExtResource("body")
 
 [node name="Model" parent="Body" instance=ExtResource("model")]
+
+[node name="Body" parent="Body/Model/Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("body_material")
+
+[node name="Details" parent="Body/Model/Skeleton/Skeleton3D"]
+surface_material_override/0 = ExtResource("details_material")
 
 [node name="Breath" type="AudioStreamPlayer3D" parent="Body"]
 position = Vector3(0, 1.6, 0)

@@ -11,7 +11,10 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   ├── Chunk_0_0 ...     malha visível, em 25 blocos de 40 m
 │   │   └── Boulders          rochas, cada uma com sua colisão
 │   ├── River                 superfície provisória do rio
-│   └── Trees, Items
+│   ├── Forest                assets/forest/forest.scn, gerado por script
+│   │   ├── TallAWood ...     MultiMesh em blocos: perto, longe e plantas
+│   │   └── Trunks_0_0 ...    colisão dos troncos, em blocos de 25 m
+│   └── Items
 ├── Player                    scenes/player/player.tscn
 ├── Hud                       scenes/ui/hud.tscn
 └── Interface                 título e controles, provisórios
@@ -51,7 +54,24 @@ Para mudar o relevo:
 2. Gere de novo com `godot --headless --path . --script res://tools/build_terrain.gd`.
 3. Rode `test_place.gd`. Ele acusa objetos fora do chão, caminhos interrompidos e saídas no limite, inclusive pulando de uma rocha para outra.
 
-Não edite `terrain.scn` à mão: a próxima geração apaga a mudança. Árvores e itens ficam em `first_area.tscn`, que o gerador não toca.
+Não edite `terrain.scn` à mão: a próxima geração apaga a mudança. Os itens ficam em `first_area.tscn`, que os geradores não tocam. Depois de mudar o relevo, gere a floresta de novo.
+
+### Floresta
+
+`tools/build_forest.gd` lê as alturas do terreno, sorteia pontos e pergunta a uma regra se aquela planta vingaria ali. As regras são funções curtas, como `_acai_chance`, que usam a distância até a água e a trilha, a inclinação e as áreas abertas. A semente é fixa: o resultado é sempre o mesmo.
+
+- **`MultiMesh`** desenha muitas cópias de uma malha em uma só chamada. As cópias são agrupadas em blocos, para o Godot descartar os que não aparecem.
+- **Perto e longe:** cada árvore existe em duas versões. Entre 36 e 44 m, os shaders `foliage.gdshader` e `trunk.gdshader` apagam uma e acendem a outra em pontos alternados. As plantas baixas encolhem até sumir.
+- **Folhagem vazada:** `camera_rig.gd` envia a posição do personagem para `player_focus`, uma variável global dos shaders (**Project Settings > Shader Globals**). O shader esburaca só as folhas que ficariam na frente dele.
+- **Colisão:** peças convexas criadas no Blender com o sufixo `-convcolonly`. Só troncos têm colisão; folhas, cipós e plantas baixas, não.
+
+Para mudar a mata:
+
+1. Altere quantidades, tamanhos ou regras em `build_forest.gd`. Para mudar um modelo, altere e rode antes `build_forest_models.py` e a importação.
+2. Gere de novo com `godot --headless --path . --script res://tools/build_forest.gd`.
+3. Rode `test_place.gd`.
+
+As distâncias de troca aparecem em dois lugares, que precisam combinar: as constantes `NEAR_END` e `FAR_START` do script e os materiais `*_near` e `*_far`.
 
 ### O caminho de um pulo
 
@@ -167,7 +187,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal e traduções |
 | `test_stamina.gd` | Regras da stamina, isoladas |
-| `test_place.gd` | Primeira área: caminhos, limites, ladeiras e apoio dos objetos |
+| `test_place.gd` | Primeira área: caminhos, floresta, câmera entre troncos, limites e ladeiras |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

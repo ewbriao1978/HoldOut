@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/terrain/terrain.scn" id="terrain"]
 [ext_resource type="Material" path="res://resources/materials/river.tres" id="river"]
-[ext_resource type="PackedScene" path="res://scenes/environment/emergent_tree.tscn" id="emergent"]
-[ext_resource type="PackedScene" path="res://scenes/environment/canopy_tree.tscn" id="canopy"]
-[ext_resource type="PackedScene" path="res://scenes/environment/acai_palm.tscn" id="palm"]
+[ext_resource type="PackedScene" path="res://assets/forest/forest.scn" id="forest"]
 [ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
 [ext_resource type="PackedScene" path="res://scenes/items/stone.tscn" id="stone"]
 [ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
@@ -21,63 +19,7 @@ size = Vector2(200, 26)
 position = Vector3(0, -2.2, 90)
 mesh = SubResource("RiverMesh")
 
-[node name="Trees" type="Node3D" parent="."]
-
-[node name="Tree1" parent="Trees" instance=ExtResource("emergent")]
-position = Vector3(-58, 1.98, 30)
-rotation_degrees = Vector3(0, 120, 0)
-
-[node name="Tree2" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(-60, 2.56, 52)
-rotation_degrees = Vector3(0, 155, 0)
-
-[node name="Tree3" parent="Trees" instance=ExtResource("palm")]
-position = Vector3(-22, 3.27, 14)
-rotation_degrees = Vector3(0, 52, 0)
-
-[node name="Tree4" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(-30, 3.38, 58)
-rotation_degrees = Vector3(0, 202, 0)
-
-[node name="Tree5" parent="Trees" instance=ExtResource("emergent")]
-position = Vector3(-6, 2.23, 44)
-rotation_degrees = Vector3(0, 245, 0)
-
-[node name="Tree6" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(18, 3.33, 20)
-rotation_degrees = Vector3(0, 79, 0)
-
-[node name="Tree7" parent="Trees" instance=ExtResource("palm")]
-position = Vector3(-34, 4.21, -8)
-rotation_degrees = Vector3(0, 46, 0)
-
-[node name="Tree8" parent="Trees" instance=ExtResource("emergent")]
-position = Vector3(30, 5.18, -20)
-rotation_degrees = Vector3(0, 34, 0)
-
-[node name="Tree9" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(-16, 6.18, -34)
-rotation_degrees = Vector3(0, 10, 0)
-
-[node name="Tree10" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(46, 3.70, 10)
-rotation_degrees = Vector3(0, 205, 0)
-
-[node name="Tree11" parent="Trees" instance=ExtResource("palm")]
-position = Vector3(8, 1.81, 36)
-rotation_degrees = Vector3(0, 281, 0)
-
-[node name="Tree12" parent="Trees" instance=ExtResource("emergent")]
-position = Vector3(52, 5.69, -46)
-rotation_degrees = Vector3(0, 148, 0)
-
-[node name="Tree13" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(30, 1.14, 56)
-rotation_degrees = Vector3(0, 30, 0)
-
-[node name="Tree14" parent="Trees" instance=ExtResource("canopy")]
-position = Vector3(-64, 6.20, -30)
-rotation_degrees = Vector3(0, 113, 0)
+[node name="Forest" parent="." instance=ExtResource("forest")]
 
 [node name="Items" type="Node3D" parent="."]
 

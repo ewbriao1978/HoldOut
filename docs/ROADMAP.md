@@ -13,7 +13,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 5B | Agachar e rastejar | Concluída |
 | 5C | Pegar um item | Concluída |
 | 6A | Lugar: terreno | Concluída |
-| 6B | Lugar: floresta | Em andamento |
+| 6B | Lugar: floresta | Concluída |
 | 6C | Lugar: igarapé | Planejada, não autorizada |
 | 6D | Lugar: clareira do acidente | Planejada, não autorizada |
 

@@ -262,8 +262,10 @@ def export(name, *objects):
         bpy.data.objects.remove(item)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-broadleaf("emergent_tree", 3, height=19, radius=0.46, fork=12.5, crown=3.6, cards=620, buttress=(2.6, 1.0, 6), vines=4)
-broadleaf("canopy_tree", 8, height=11, radius=0.25, fork=5.6, crown=2.6, cards=420, buttress=(0.9, 0.28, 5), vines=1)
-palm("acai_palm", 5, stems=5)
-stairs("stone_stairs", 2)
+# Só ao executar este arquivo: build_forest_models.py importa as funções acima.
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    broadleaf("emergent_tree", 3, height=19, radius=0.46, fork=12.5, crown=3.6, cards=620, buttress=(2.6, 1.0, 6), vines=4)
+    broadleaf("canopy_tree", 8, height=11, radius=0.25, fork=5.6, crown=2.6, cards=420, buttress=(0.9, 0.28, 5), vines=1)
+    palm("acai_palm", 5, stems=5)
+    stairs("stone_stairs", 2)

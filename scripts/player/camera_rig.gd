@@ -14,6 +14,8 @@ var pitch := deg_to_rad(-10.0)
 
 var _step_offset := 0.0
 var _height := 0.0
+## Distância atual da câmera: encurta na hora e volta aos poucos.
+var _length := 0.0
 
 @onready var _player: Player = owner
 @onready var _body: Node3D = owner.get_node("Body")
@@ -29,6 +31,7 @@ func _ready() -> void:
 	yaw = _player.global_rotation.y
 	var side_angle := atan2(config.shoulder_offset, config.distance)
 	_arm.spring_length = Vector2(config.distance, config.shoulder_offset).length()
+	_length = _arm.spring_length
 	_arm.rotation.y = side_angle
 	_camera.rotation.y = -side_angle
 	_height = config.height
@@ -57,7 +60,14 @@ func _process(delta: float) -> void:
 	_arm.spring_length = lerpf(_arm.spring_length, length, 1.0 - exp(-4.0 * delta))
 	_height = lerpf(_height, _posture_height(), 1.0 - exp(-config.height_rate * delta))
 	global_position = global_position.lerp(_target_position(), 1.0 - exp(-config.follow_rate * delta))
-	_body.visible = _arm.get_hit_length() > config.hide_body_distance
+	# O braço já pôs a câmera no ponto livre mais distante. Entre árvores, isso
+	# a faria saltar para trás a cada tronco; por isso, a volta é gradual.
+	var free := _arm.get_hit_length()
+	_length = minf(free, lerpf(_length, free, 1.0 - exp(-config.return_rate * delta)))
+	_camera.position.z = _length
+	# Os shaders da mata deixam vazada a folhagem que taparia o personagem.
+	RenderingServer.global_shader_parameter_set(&"player_focus", _target_position() + Vector3.DOWN * _height * 0.35)
+	_body.visible = _length > config.hide_body_distance
 
 
 ## Recebe um giro em graus: x para os lados, y para cima e para baixo.

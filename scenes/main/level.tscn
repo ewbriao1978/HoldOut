@@ -29,6 +29,7 @@ environment = SubResource("Environment")
 rotation_degrees = Vector3(-45, 40, 0)
 light_color = Color(1, 0.95, 0.85, 1)
 shadow_enabled = true
+directional_shadow_max_distance = 75.0
 
 [node name="Player" parent="." instance=ExtResource("player")]
 

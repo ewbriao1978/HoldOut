@@ -74,7 +74,9 @@ blender --background --python tools/build_provisional_human.py
 python3 tools/build_provisional_sounds.py   # requer numpy
 python3 tools/build_environment_textures.py # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
+blender --background --python tools/build_forest_models.py
 godot --headless --path . --script res://tools/build_terrain.gd
+godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
 ```
 
 Mude o script e gere de novo, em vez de editar o arquivo `.glb`.
@@ -106,6 +108,19 @@ Planejamento da Fase 6, em 30/12/2026: 1280 × 720, Forward+, V-Sync desligado, 
 A memória de vídeo ficou em 161 MB. O teste foi em chão plano, sem água, sem colisão nos troncos e sem vento, então a cena final será mais pesada.
 
 A simplificação vale para o bloco inteiro de plantas. Blocos grandes com alcance curto apagam plantas próximas: use blocos de até 10 m na vegetação baixa e some meia diagonal ao alcance.
+
+### Floresta da primeira área
+
+Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, V-Sync desligado, com 1.066 árvores, 20.800 plantas baixas, sombras e colisão. Cada ponto foi medido por 3 segundos.
+
+| Ponto | 1280 × 720: média / 1% mais lento | 1920 × 1080: média / 1% mais lento |
+|---|---|---|
+| Igarapé | 68 / 63 FPS | 61 / 58 FPS |
+| Mata alta | 64 / 59 FPS | 57 / 53 FPS |
+| Açaizal | 65 / 58 FPS | 58 / 51 FPS |
+| Abrigo | 83 / 75 FPS | 73 / 67 FPS |
+| Mirante | 66 / 62 FPS | 57 / 54 FPS |
+| Correndo pela trilha (6 s) | 70 / 63 FPS | 63 / 57 FPS |
 
 ## Problemas conhecidos
 
