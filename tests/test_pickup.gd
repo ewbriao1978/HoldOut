@@ -119,7 +119,7 @@ func _test_choice() -> void:
 		var chosen := _interactor.target
 		_picked.clear()
 		if chosen:
-			var id := chosen.data.id
+			var id: StringName = (chosen as PickupItem).data.id
 			kinds[id] = true
 			await _tap(&"interact")
 			await _wait(3.0)
@@ -208,6 +208,8 @@ func _test_interruptions() -> void:
 
 
 func _spawn(scene: PackedScene, position: Vector3) -> PickupItem:
+	# A bolsa cheia recusaria os itens seguintes; isso é do test_inventory.
+	_player.inventory.clear()
 	var item: PickupItem = scene.instantiate()
 	item.position = position
 	_main.add_child(item)

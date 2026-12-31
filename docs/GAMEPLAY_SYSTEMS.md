@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9); dia, noite e chuva (Fase 10). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9); dia, noite e chuva (Fase 10); bolsa, garrafa e destroços (Fase 11). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -100,7 +100,7 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 1. **Escolha.** O jogo destaca um item por vez, até 1,3 m, considerando a distância e o olhar da câmera. O item precisa estar na tela. O destacado é sempre o que será pego.
 2. **Obstáculos.** Nada sólido pode ficar entre o item e os olhos, nem entre ele e o ombro.
 3. **Aproximação.** Ao apertar E, o personagem dá um passo até a distância certa e se vira para o item.
-4. **Coleta.** A mão chega ao item, ele passa para a mão e é guardado no bolso, em 1,2 s. Outros comandos esperam.
+4. **Coleta.** A mão chega ao item, ele passa para a mão e vai para a bolsa, em 1,2 s. Outros comandos esperam.
 5. **Desistência.** Se algo entrar no caminho, a coleta para com o aviso `WARNING_OUT_OF_REACH`.
 
 | Situação | Altura do item |
@@ -111,11 +111,26 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 | Agachado | Até 0,90 m |
 | Rastejando, só à frente | Até 0,35 m |
 
-Ainda não há inventário: o item pego desaparece. Os valores ficam em `resources/configuration/player_interaction.tres`.
+Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 ## Inventário
 
-**Planejado.** Espaços com tamanho, sem quilos.
+**Implementado (Fase 11):**
+
+- **Bolsos** com 4 espaços; a **trouxa**, feita na bolsa com 2 tecidos, leva a 8.
+- **E, toque curto,** guarda; **E, segurando,** come na hora. Bolsa cheia: o jogo avisa, e o item fica.
+- **I** abre a bolsa, sem pausar: Arthur fica parado, e um golpe a fecha. Nela dá para comer, beber, encher, fazer a trouxa, largar e ler a carta.
+- **1** bebe um gole da garrafa, até andando. **Segurar 1** enche: no igarapé, em 4 s; na chuva, a céu aberto, em 7 s, parado.
+- A garrafa fica perto dos destroços, com 2 dos 3 goles.
+- O que é largado continua no lugar, com a mesma água.
+- **Mala:** 3 tecidos, a carta, a chave e 5 maços de dinheiro. **Rádio:** um fio e uma chapa. Arthur leva o que couber, e o resto espera.
+- Com mais de três quartos cheios, correr gasta 25% mais fôlego.
+
+**Proposta, a ajustar jogando:** 15,5 de água por gole, 3 tecidos e 5 maços por espaço, a água inicial da garrafa e os tempos. Ficam em `resources/configuration/player_inventory.tres` e `resources/items/`.
+
+Pedra, galho, dinheiro e peças do rádio já podem ser guardados, mas só terão uso com a fabricação e o fogo (Fase 13).
+
+**Planejado.** As tabelas abaixo são o desenho completo.
 
 | Tamanho | Ocupa |
 |---|---|
@@ -132,11 +147,8 @@ Ainda não há inventário: o item pego desaparece. Os valores ficam em `resourc
 | Mochila e bolsa de fibras | 16 | 4 |
 | Guardados no abrigo | 20, à parte | — |
 
-- Com mais de três quartos cheios, correr gasta 25% mais fôlego.
 - Uma mão livre segura o que está em uso.
-- **E, toque curto,** guarda; **E, segurando,** come ou bebe na hora.
-- Abrir a bolsa não pausa o jogo. Quatro atalhos servem à emergência: garrafa, kit, luz e o que está na mão.
-- Bolsa cheia: o jogo avisa, e o item fica. O que é largado continua no lugar.
+- Quatro atalhos servem à emergência: garrafa (pronto), kit, luz e o que está na mão.
 
 | Item | Tamanho | Onde | Uso |
 |---|---|---|---|
@@ -184,7 +196,7 @@ Ainda não há inventário: o item pego desaparece. Os valores ficam em `resourc
 
 **Proposta:** os números, a ajustar jogando. Para ver a noite logo, mude `starting_hour` para 17.5 em `resources/weather/day.tres` e escolha **Novo jogo**. Para ver a chuva logo, diminua `shortest_pause` e `longest_pause` em `weather.tres`.
 
-**Planejado:** a chuva molha e esfria Arthur, enche a garrafa e apaga o fogo.
+A chuva enche a garrafa, a céu aberto. **Planejado:** molhar e esfriar Arthur, e apagar o fogo.
 
 ## Vida e ferimentos
 
@@ -341,12 +353,12 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 - Salva sozinho ao chegar ao igarapé, ao mirante e ao abrigo de pedra. "Jogo salvo" aparece no canto da tela.
 - Nunca salva em perigo: envenenado, logo após um golpe ou a menos de 6 m de uma cobra ou aranha. Também espera ele ficar de pé e livre. Se o perigo passar enquanto ele estiver no lugar, salva.
 - No mesmo lugar, só salva de novo depois de 60 s e de ele sair e voltar. Quem acabou de voltar a um ponto não precisa sair.
-- A morte mostra a causa e, após 5 s, volta ao último ponto: lugar, vida, água, comida e itens daquele momento. O fôlego volta cheio. O que foi pego depois reaparece no mapa.
+- A morte mostra a causa e, após 5 s, volta ao último ponto: lugar, vida, água, comida, bolsa e itens daquele momento. O fôlego volta cheio. O que foi pego depois reaparece no mapa.
 - Cada valor volta com pelo menos 30. **Proposta:** a vida entrou nessa regra, que foi aprovada só para água e comida.
 - Ao abrir o jogo, uma pergunta: **Continuar** ou **Novo jogo**. É provisória, até existir um menu. O jogo antigo só é substituído quando o novo salvar pela primeira vez.
 - Guarda os três últimos pontos. Um arquivo estragado é ignorado, com aviso, e o anterior assume.
 - Fechar o jogo não salva: ele recomeça do último ponto.
 
-**Planejado:** salvar ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história; guardar o inventário e o diário. O diário não se perde na morte.
+**Planejado:** salvar ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história; guardar o diário. O diário não se perde na morte.
 
 **Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.

@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/radio_wire.tres" id="data"]
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.5, 0.07, 0.05, 1)
+roughness = 0.5
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Black"]
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+roughness = 0.5
+metallic = 0.0
+
+[sub_resource type="TorusMesh" id="Coil"]
+material = SubResource("Red")
+inner_radius = 0.052
+outer_radius = 0.058
+rings = 24
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Coil2"]
+material = SubResource("Black")
+inner_radius = 0.047
+outer_radius = 0.053
+rings = 24
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="End"]
+material = SubResource("Red")
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.07
+radial_segments = 12
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="RadioWire" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Coil1" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.04, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Coil")
+
+[node name="Coil2" type="MeshInstance3D" parent="."]
+position = Vector3(0.004, -0.035, 0.002)
+rotation_degrees = Vector3(4, 0, 3)
+mesh = SubResource("Coil2")
+
+[node name="Coil3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.003, -0.03, 0.003)
+rotation_degrees = Vector3(-4, 0, 2)
+mesh = SubResource("Coil")
+
+[node name="Coil4" type="MeshInstance3D" parent="."]
+position = Vector3(0.002, -0.026, -0.003)
+rotation_degrees = Vector3(2, 0, -5)
+mesh = SubResource("Coil2")
+
+[node name="End" type="MeshInstance3D" parent="."]
+position = Vector3(0.075, -0.035, 0.03)
+rotation_degrees = Vector3(90, 40, 0)
+mesh = SubResource("End")

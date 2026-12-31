@@ -49,7 +49,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	# Com a bolsa aberta, o direcional é dela.
+	var stick := Vector2.ZERO if _player.is_browsing else Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	_look(-stick * config.stick_speed * delta)
 	rotation = Vector3(0.0, yaw, 0.0)
 	$Pitch.rotation.x = pitch

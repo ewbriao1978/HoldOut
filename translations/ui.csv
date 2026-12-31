@@ -1,6 +1,6 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/comer/beber   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/eat/drink   Mouse: camera   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   I: bolsa   1: garrafa (segurar: encher)   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   I: bag   1: bottle (hold: fill)   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 HUD_HEALTH,Vida,Health
 HUD_THIRST,Água,Water
@@ -22,8 +22,9 @@ DEATH_TITLE,Você morreu,You died
 CAUSE_SNAKE,Causa: picada de jararaca,Cause: lancehead bite
 CAUSE_SPIDER,Causa: mordida de aranha-golias,Cause: goliath birdeater bite
 PROMPT_DRINK,[{button}] Beber,[{button}] Drink
-PROMPT_EAT,[{button}] Comer: {item},[{button}] Eat: {item}
+PROMPT_FOOD,[{button}] Pegar: {item}   Segurar: comer,[{button}] Pick up: {item}   Hold: eat
 NOTICE_ATE,Comeu: {item},Ate: {item}
+NOTICE_NOT_THIRSTY,Sem sede agora,Not thirsty right now
 NOTICE_NOT_HUNGRY,Sem fome agora,Not hungry right now
 ITEM_TAPEREBA,Taperebá,Hog plum
 NOTICE_THIRST_LOW,A boca está secando,My mouth is getting dry
@@ -43,3 +44,46 @@ NOTICE_SAVE_DAMAGED,Um jogo salvo estava danificado e foi ignorado,A damaged sav
 NOTICE_RAIN_COMING,O vento mudou: vem chuva,The wind has changed: rain is coming
 NOTICE_NIGHT,Está escurecendo,It is getting dark
 NOTICE_MORNING,O dia está nascendo,The day is breaking
+PROMPT_SEARCH,[{button}] Revistar: {item},[{button}] Search: {item}
+PROMPT_FILL,[{button}] Segurar: encher a garrafa,[{button}] Hold: fill the bottle
+BUTTON_BOTTLE_KEYBOARD,1,1
+BUTTON_BOTTLE_GAMEPAD,Direcional para cima,D-pad up
+PLACE_SUITCASE,Mala,Suitcase
+PLACE_RADIO,Rádio do avião,Aircraft radio
+WARNING_BAG_FULL,"Não cabe na bolsa","It does not fit in the bag"
+WARNING_BOTTLE_EMPTY,A garrafa está vazia,The bottle is empty
+NOTICE_RADIO_DEAD,O rádio não vai chamar ninguém. Mas tem peças.,The radio will not call anyone. But it has parts.
+NOTICE_LEFT_BEHIND,O resto não coube.,The rest did not fit.
+NOTICE_DRANK,Bebeu da garrafa. Goles: {left},Drank from the bottle. Sips left: {left}
+NOTICE_BOTTLE_FULL,A garrafa está cheia,The bottle is full
+NOTICE_BUNDLE_MADE,A trouxa está pronta: agora cabe mais,The bundle is ready: it holds more now
+UI_AMOUNT,{item} ({count}),{item} ({count})
+BAG_POCKETS,Bolsos,Pockets
+BAG_BUNDLE,Bolsos e trouxa,Pockets and bundle
+BAG_SPACES,{used} de {total} espaços,{used} of {total} spaces
+BAG_HEAVY,Quase cheio: correr cansa mais,Nearly full: running is more tiring
+BAG_MEMENTOS,Guardados com carinho,Kept close
+BAG_EMPTY,Os bolsos estão vazios.,The pockets are empty.
+BAG_SIPS,Goles: {left} de {total},Sips: {left} of {total}
+BAG_EAT,Comer,Eat
+BAG_DRINK,Beber,Drink
+BAG_FILL,Encher,Fill
+BAG_MAKE_BUNDLE,Fazer uma trouxa (2 tecidos),Make a bundle (2 cloths)
+BAG_DROP,Largar,Drop
+BAG_CLOSE,Fechar,Close
+ITEM_CLOTH,Tecido,Cloth
+ITEM_MONEY,Maço de dinheiro,Wad of cash
+ITEM_LETTER,Carta de Emanuelle,Emanuelle's letter
+ITEM_APARTMENT_KEY,Chave do apartamento,Apartment key
+ITEM_RADIO_WIRE,Fio do rádio,Radio wire
+ITEM_RADIO_PLATE,Chapa do rádio,Radio plate
+ITEM_STONE_DESCRIPTION,"Uma pedra do igarapé, lisa de um lado e com quina do outro.","A stone from the creek, smooth on one side and sharp on the other."
+ITEM_DRY_BRANCH_DESCRIPTION,"Seco e leve. Deve queimar bem.","Dry and light. It should burn well."
+ITEM_TAPEREBA_DESCRIPTION,"Fruta azeda e cheirosa. Mata um pouco da fome e da sede.","A sour, fragrant fruit. Eases some hunger and thirst."
+ITEM_WATER_BOTTLE_DESCRIPTION,"Plástico comum. Aqui, vale mais do que a mala. Enche no igarapé ou na chuva, a céu aberto.","Plain plastic. Out here, worth more than the suitcase. Fill it in the creek or in the rain, under open sky."
+ITEM_CLOTH_DESCRIPTION,"Uma camisa cara, rasgada na queda. Duas dão uma trouxa.","An expensive shirt, torn in the crash. Two make a bundle."
+ITEM_MONEY_DESCRIPTION,"Ninguém aqui para receber. É só papel seco.","No one here to take it. It is just dry paper."
+ITEM_LETTER_DESCRIPTION,"“Pai, recebi a transferência. Devolvi.” O resto está manchado, difícil de ler.","“Dad, I got the transfer. I sent it back.” The rest is stained and hard to read."
+ITEM_APARTMENT_KEY_DESCRIPTION,"O presente para Emanuelle: um apartamento que ela não pediu.","The gift for Emanuelle: an apartment she never asked for."
+ITEM_RADIO_WIRE_DESCRIPTION,"Fino e forte. Serve para amarrar.","Thin and strong. Good for tying things."
+ITEM_RADIO_PLATE_DESCRIPTION,"Uma chapa clara, que reflete a luz.","A bright plate that reflects light."

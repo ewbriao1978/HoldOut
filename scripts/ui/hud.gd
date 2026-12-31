@@ -24,7 +24,7 @@ var _warning_fade: Tween
 var _pain_fade: Tween
 var _death_fade: Tween
 var _save_fade: Tween
-var _target: PickupItem
+var _target: Interactable
 var _using_gamepad := false
 
 @onready var _bar: ProgressBar = %StaminaBar
@@ -49,6 +49,11 @@ func _ready() -> void:
 	player.wading.crawl_denied.connect(_show_warning.bind("WARNING_NO_CRAWL_IN_WATER"))
 	player.interactor.target_changed.connect(_on_target_changed)
 	player.interactor.picked.connect(_on_picked)
+	player.searched.connect(_on_searched)
+	player.consumed.connect(_on_consumed)
+	player.bag_full.connect(_show_warning.bind("WARNING_BAG_FULL"))
+	player.bottle_empty.connect(_show_warning.bind("WARNING_BOTTLE_EMPTY"))
+	player.bottle_filled.connect(_show_warning.bind("NOTICE_BOTTLE_FULL"))
 	player.interactor.gave_up.connect(_show_warning.bind("WARNING_OUT_OF_REACH"))
 	player.health.changed.connect(_on_health_changed)
 	player.health.venom_changed.connect(_on_venom_changed)
@@ -56,7 +61,10 @@ func _ready() -> void:
 	player.health.died.connect(_on_died)
 	player.health.revived.connect(_on_revived)
 	player.drinking.available_changed.connect(_on_water_changed)
+	player.drinking.fill_changed.connect(_on_water_changed)
 	player.not_hungry.connect(_show_warning.bind("NOTICE_NOT_HUNGRY"))
+	player.not_thirsty.connect(_show_warning.bind("NOTICE_NOT_THIRSTY"))
+	player.browsing_changed.connect(_update_prompt)
 	_watch_need(player.thirst, _thirst_bar)
 	_watch_need(player.hunger, _hunger_bar)
 	_save_notice.modulate.a = 0.0
@@ -94,7 +102,7 @@ func _input(event: InputEvent) -> void:
 		_update_prompt()
 
 
-func _on_target_changed(item: PickupItem) -> void:
+func _on_target_changed(item: Interactable) -> void:
 	_target = item
 	_update_prompt()
 
@@ -103,23 +111,59 @@ func _on_water_changed(_is_available: bool) -> void:
 	_update_prompt()
 
 
-## Diz o que o botão de ação faz agora: pegar, comer ou beber.
+## Diz o que os botões fazem agora: pegar, revistar, beber ou encher.
 func _update_prompt() -> void:
-	_prompt.visible = _target != null or player.drinking.is_available
-	if not _prompt.visible:
-		return
-	var key := "PROMPT_DRINK"
-	if _target:
-		key = "PROMPT_EAT" if _target.data.is_food() else "PROMPT_PICK_UP"
-	_prompt.text = tr(key).format({
-		"button": tr("BUTTON_INTERACT_GAMEPAD" if _using_gamepad else "BUTTON_INTERACT_KEYBOARD"),
-		"item": tr(_target.data.name_key) if _target else "",
-	})
+	var lines: Array[String] = []
+	# O alvo pode ter sumido do mundo antes de o aviso chegar.
+	if not is_instance_valid(_target):
+		_target = null
+	if _target is Stash:
+		lines.append(_prompt_line("PROMPT_SEARCH", "INTERACT", _target.name_key))
+	elif _target:
+		lines.append(_prompt_line("PROMPT_FOOD" if _target.data.is_food() else "PROMPT_PICK_UP", "INTERACT", _target.data.name_key))
+	else:
+		if player.drinking.is_available:
+			lines.append(_prompt_line("PROMPT_DRINK", "INTERACT"))
+		if player.drinking.can_fill:
+			lines.append(_prompt_line("PROMPT_FILL", "BOTTLE"))
+	# Com a bolsa aberta, estes botões são dela.
+	_prompt.visible = not lines.is_empty() and not player.is_browsing
+	_prompt.text = "\n".join(lines)
 	_prompt.reset_size()
 
 
+func _prompt_line(key: String, button: String, name_key := "") -> String:
+	return tr(key).format({
+		"button": tr("BUTTON_%s_%s" % [button, "GAMEPAD" if _using_gamepad else "KEYBOARD"]),
+		"item": tr(name_key) if name_key else "",
+	})
+
+
 func _on_picked(data: ItemData) -> void:
-	_show_warning(tr("NOTICE_ATE" if data.is_food() else "NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
+	if not player.interactor.is_eating:
+		_show_warning(tr("NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
+
+
+func _on_consumed(data: ItemData, left: int) -> void:
+	_show_warning(tr("NOTICE_ATE" if data.is_food() else "NOTICE_DRANK").format({"item": tr(data.name_key), "left": left}))
+
+
+## Conta o que saiu do lugar revistado e se algo ficou por falta de espaço.
+func _on_searched(stash: Stash, taken: Array[ItemData]) -> void:
+	var parts: Array[String] = []
+	if stash.notice_key:
+		parts.append(tr(stash.notice_key))
+	var names: Array[String] = []
+	for data in taken:
+		var count := taken.count(data)
+		var text := tr(data.name_key) if count == 1 else tr("UI_AMOUNT").format({"item": tr(data.name_key), "count": count})
+		if text not in names:
+			names.append(text)
+	if not names.is_empty():
+		parts.append(tr("NOTICE_PICKED_UP").format({"item": ", ".join(names)}) + ".")
+	if not stash.remaining.is_empty():
+		parts.append(tr("WARNING_BAG_FULL") + "." if taken.is_empty() else tr("NOTICE_LEFT_BEHIND"))
+	_show_warning(" ".join(parts), 5.0)
 
 
 ## A barra acompanha a necessidade, e um aviso aparece quando ela piora.
@@ -208,13 +252,13 @@ func _on_jump_denied() -> void:
 
 
 ## Mostra um aviso por alguns segundos. O Label traduz sozinho, se for uma chave.
-func _show_warning(text: String) -> void:
+func _show_warning(text: String, seconds := WARNING_SECONDS) -> void:
 	_warning.text = text
 	if _warning_fade:
 		_warning_fade.kill()
 	_warning.modulate.a = 1.0
 	_warning_fade = create_tween()
-	_warning_fade.tween_interval(WARNING_SECONDS)
+	_warning_fade.tween_interval(seconds)
 	_warning_fade.tween_property(_warning, "modulate:a", 0.0, 0.4)
 
 

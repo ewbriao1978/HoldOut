@@ -17,6 +17,8 @@ var is_exhausted := false
 
 ## Ritmo da recuperação; 1.0 é o normal.
 var recovery_factor := 1.0
+## Quanto correr custa; 1.0 é o normal.
+var run_factor := 1.0
 
 var _time_since_effort := 0.0
 
@@ -38,7 +40,7 @@ func can_run() -> bool:
 ## Gasta o fôlego de um instante de corrida.
 func spend_running(delta: float) -> void:
 	_time_since_effort = 0.0
-	_set_value(value - config.run_cost * delta)
+	_set_value(value - config.run_cost * run_factor * delta)
 
 
 ## Paga o custo do pulo. Devolve falso, sem gastar nada, se faltar força.

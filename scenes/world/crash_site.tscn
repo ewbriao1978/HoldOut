@@ -30,6 +30,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/crash/rock_shelter.glb" id="28_621ex"]
 [ext_resource type="Material" path="res://resources/materials/stone.tres" id="29_wklmw"]
 [ext_resource type="Material" path="res://resources/materials/smoke.tres" id="30_s010r"]
+[ext_resource type="Script" path="res://scripts/items/stash.gd" id="stash"]
+[ext_resource type="Resource" path="res://resources/items/cloth.tres" id="item_cloth"]
+[ext_resource type="Resource" path="res://resources/items/money.tres" id="item_money"]
+[ext_resource type="Resource" path="res://resources/items/letter.tres" id="item_letter"]
+[ext_resource type="Resource" path="res://resources/items/apartment_key.tres" id="item_apartment_key"]
+[ext_resource type="Resource" path="res://resources/items/radio_wire.tres" id="item_radio_wire"]
+[ext_resource type="Resource" path="res://resources/items/radio_plate.tres" id="item_radio_plate"]
+
+[sub_resource type="SphereShape3D" id="StashShape"]
+radius = 0.2
 
 [sub_resource type="Gradient" id="Gradient_86frp"]
 offsets = PackedFloat32Array(0, 0.12, 0.5, 1)
@@ -399,3 +409,30 @@ size = Vector3(7.6, 2.2, 5.4)
 [node name="Dry" type="GPUParticlesCollisionBox3D" parent="Cabin"]
 position = Vector3(0, 1.0, 0)
 size = Vector3(1.4, 1.6, 3.4)
+
+[node name="Stash" type="Area3D" parent="Suitcase"]
+position = Vector3(0, 0.24, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("stash")
+id = &"suitcase"
+name_key = "PLACE_SUITCASE"
+contents = Array[Resource]([ExtResource("item_cloth"), ExtResource("item_cloth"), ExtResource("item_cloth"), ExtResource("item_letter"), ExtResource("item_apartment_key"), ExtResource("item_money"), ExtResource("item_money"), ExtResource("item_money"), ExtResource("item_money"), ExtResource("item_money")])
+
+[node name="Collision" type="CollisionShape3D" parent="Suitcase/Stash"]
+shape = SubResource("StashShape")
+
+[node name="Stash" type="Area3D" parent="Radio"]
+position = Vector3(0.0118, 0.0837, -0.1813)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("stash")
+id = &"radio"
+name_key = "PLACE_RADIO"
+notice_key = "NOTICE_RADIO_DEAD"
+contents = Array[Resource]([ExtResource("item_radio_wire"), ExtResource("item_radio_plate")])
+
+[node name="Collision" type="CollisionShape3D" parent="Radio/Stash"]
+shape = SubResource("StashShape")

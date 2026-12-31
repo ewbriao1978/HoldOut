@@ -1,6 +1,6 @@
 class_name Interactor
 extends Node
-## Escolhe o item ao alcance e conduz a coleta.
+## Escolhe o que está ao alcance e conduz a coleta de itens e a revista.
 ##
 ## Existe um só alvo por vez: o item destacado é sempre o que será pego.
 ## O jogador chama step() e segue a direção de aproximação; o corpo e a
@@ -11,13 +11,15 @@ enum Reach { LOW, MID, HIGH, CROUCH, CRAWL }
 enum Step { IDLE, APPROACHING, REACHING }
 
 ## Emitido quando o item destacado muda. Nulo quando não há nenhum.
-signal target_changed(item: PickupItem)
+signal target_changed(item: Interactable)
 ## Emitido quando o braço começa a se estender.
-signal reach_started(item: PickupItem, reach: Reach)
+signal reach_started(item: Interactable, reach: Reach)
 ## Emitido quando a mão fecha no item.
 signal grabbed(item: PickupItem)
-## Emitido no fim, com o item já guardado.
+## Emitido no fim, quando o item sai do mundo.
 signal picked(data: ItemData)
+## Emitido quando a mão chega ao lugar que ele revista.
+signal searched(stash: Stash)
 ## Emitido quando o item sai do alcance durante a tentativa.
 signal gave_up
 
@@ -27,11 +29,16 @@ const WORLD_MASK := 1
 
 @export var config: InteractionConfig
 
-var target: PickupItem
+var target: Interactable
+## Verdadeiro se o item vai direto para a boca, e não para a bolsa.
+var is_eating := false
+## Usos do último item pego.
+var picked_charge := -1
 
 var _step := Step.IDLE
 var _time := 0.0
 var _holding := false
+var _has_target := false
 
 @onready var _player: Player = owner
 @onready var _body: Node3D = owner.get_node("Body")
@@ -47,10 +54,11 @@ func is_reaching() -> bool:
 	return _step == Step.REACHING
 
 
-## Começa a pegar o item destacado. Sem destaque, não faz nada.
-func pick() -> void:
+## Começa a pegar ou revistar o que está destacado. Sem destaque, não faz nada.
+func pick(to_eat := false) -> void:
 	if target == null or is_busy():
 		return
+	is_eating = to_eat
 	_step = Step.APPROACHING
 	_time = 0.0
 	target_changed.emit(null)
@@ -114,33 +122,44 @@ func _reach() -> void:
 	if not _holding and _time >= config.pick_time * config.grab_ratio:
 		_holding = true
 		target.set_highlighted(false)
-		grabbed.emit(target)
+		if target is Stash:
+			searched.emit(target)
+		else:
+			grabbed.emit(target)
 	if _time >= config.pick_time:
 		_finish()
 
 
 func _finish() -> void:
-	var data := target.data
-	target.queue_free()
+	var item := target as PickupItem
 	target = null
+	_has_target = false
 	_holding = false
 	_step = Step.IDLE
-	picked.emit(data)
+	# O lugar revistado fica onde está.
+	if item:
+		picked_charge = item.charge
+		item.queue_free()
+		picked.emit(item.data)
 
 
-func _set_target(item: PickupItem) -> void:
-	if item == target:
+func _set_target(item: Interactable) -> void:
+	# Um alvo que sumiu do mundo parece igual a nenhum, mas o comando dele
+	# ainda está na tela.
+	var was_lost := _has_target and not is_instance_valid(target)
+	if item == target and not was_lost:
 		return
 	if is_instance_valid(target):
 		target.set_highlighted(false)
 	target = item
+	_has_target = target != null
 	if target:
 		target.set_highlighted(true)
 	target_changed.emit(target)
 
 
 ## Entre os itens possíveis, prefere o mais próximo e mais perto do olhar.
-func _choose() -> PickupItem:
+func _choose() -> Interactable:
 	if not _player.can_interact():
 		return null
 	var shape := SphereShape3D.new()
@@ -152,10 +171,10 @@ func _choose() -> PickupItem:
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 
-	var best: PickupItem = null
+	var best: Interactable = null
 	var best_score := INF
 	for hit in _space().intersect_shape(query, 32):
-		var item := hit.collider as PickupItem
+		var item := hit.collider as Interactable
 		if item == null or not _is_reachable(item) or not _camera.is_position_in_frustum(item.global_position):
 			continue
 		var look := (item.global_position - _camera.global_position).angle_to(-_camera.global_basis.z)
@@ -168,7 +187,7 @@ func _choose() -> PickupItem:
 	return best
 
 
-func reach_for(item: PickupItem) -> Reach:
+func reach_for(item: Interactable) -> Reach:
 	match _posture.kind:
 		Posture.Kind.CROUCHING:
 			return Reach.CROUCH
@@ -180,7 +199,7 @@ func reach_for(item: PickupItem) -> Reach:
 	return Reach.HIGH if height > config.high_above else Reach.MID
 
 
-func _is_reachable(item: PickupItem) -> bool:
+func _is_reachable(item: Interactable) -> bool:
 	var highest := config.standing_reach
 	if _posture.is_crawling():
 		highest = config.crawl_reach
@@ -199,7 +218,7 @@ func _is_reachable(item: PickupItem) -> bool:
 
 
 ## Nada sólido pode ficar entre o item e os olhos, nem entre ele e o ombro.
-func _is_path_clear(item: PickupItem, height: float) -> bool:
+func _is_path_clear(item: Interactable, height: float) -> bool:
 	var eyes := 0.42
 	var shoulder := 0.32
 	if not _posture.is_crawling():
@@ -228,7 +247,7 @@ func _distance_error() -> float:
 	return _flat_offset(target).length() - ideal
 
 
-func _flat_offset(item: PickupItem) -> Vector3:
+func _flat_offset(item: Interactable) -> Vector3:
 	var offset := item.global_position - _player.global_position
 	return Vector3(offset.x, 0.0, offset.z)
 
@@ -241,7 +260,7 @@ func _slope_rise(offset: Vector3) -> float:
 	return -(normal.x * offset.x + normal.z * offset.z) / normal.y
 
 
-func _height_of(item: PickupItem) -> float:
+func _height_of(item: Interactable) -> float:
 	return item.global_position.y - _player.global_position.y
 
 

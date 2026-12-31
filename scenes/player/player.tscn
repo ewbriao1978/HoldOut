@@ -33,6 +33,10 @@
 [ext_resource type="Material" path="res://resources/materials/character_head.tres" id="head_material"]
 [ext_resource type="Material" path="res://resources/materials/character_hair.tres" id="hair_material"]
 
+[ext_resource type="Script" path="res://scripts/items/inventory.gd" id="inventory"]
+[ext_resource type="Script" path="res://scripts/player/hand_use.gd" id="hand_use"]
+[ext_resource type="Resource" path="res://resources/configuration/player_inventory.tres" id="inventory_config"]
+
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
 radius = 0.28
@@ -88,6 +92,14 @@ config = ExtResource("thirst_config")
 [node name="Hunger" type="Node" parent="."]
 script = ExtResource("need")
 config = ExtResource("hunger_config")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("inventory")
+config = ExtResource("inventory_config")
+
+[node name="HandUse" type="Node" parent="."]
+script = ExtResource("hand_use")
+config = ExtResource("inventory_config")
 
 [node name="Drinking" type="Node" parent="."]
 script = ExtResource("drinking")

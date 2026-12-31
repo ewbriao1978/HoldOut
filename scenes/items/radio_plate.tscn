@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/radio_plate.tres" id="data"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/worn_metal_normal.png" id="worn_metal_normal"]
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.86, 0.88, 0.88, 1)
+roughness = 0.3
+metallic = 0.4
+normal_enabled = true
+normal_texture = ExtResource("worn_metal_normal")
+uv1_scale = Vector3(6, 6, 6)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="Plate"]
+material = SubResource("Metal")
+size = Vector3(0.15, 0.003, 0.1)
+
+[sub_resource type="BoxMesh" id="Lip"]
+material = SubResource("Metal")
+size = Vector3(0.15, 0.014, 0.003)
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="RadioPlate" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.04, 0)
+rotation_degrees = Vector3(0, 0, 2)
+mesh = SubResource("Plate")
+
+[node name="Lip" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.034, 0.05)
+rotation_degrees = Vector3(0, 0, 2)
+mesh = SubResource("Lip")

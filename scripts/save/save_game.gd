@@ -90,7 +90,19 @@ func save(point: String) -> void:
 
 ## Devolve o jogo ao último ponto.
 func restore() -> void:
-	items.load_state(_current.taken)
+	# Pontos gravados antes de a bolsa existir só sabem o que sumiu do mapa.
+	var has_bag := _current.has("bag")
+	items.load_state(_current.taken if has_bag else items.only_food(_current.taken))
+	items.load_dropped(_current.dropped if has_bag else [])
+	if has_bag:
+		player.inventory.load_state(_current.bag)
+	else:
+		player.inventory.clear()
+	for stash: Stash in get_tree().get_nodes_in_group(Stash.GROUP):
+		if has_bag and _current.stashes.has(String(stash.id)):
+			stash.load_state(_current.stashes[String(stash.id)])
+		else:
+			stash.reset()
 	player.load_state(_current.player, config.minimum)
 	# Pontos gravados antes de o tempo existir não têm estas partes.
 	if _current.has("clock"):
@@ -121,10 +133,16 @@ func _on_left(_body: Node3D, point: Area3D) -> void:
 
 
 func _capture(point: String) -> Dictionary:
+	var stashes := {}
+	for stash: Stash in get_tree().get_nodes_in_group(Stash.GROUP):
+		stashes[String(stash.id)] = stash.save_state()
 	return {
 		"point": point,
 		"player": player.save_state(),
 		"taken": items.save_state(),
+		"dropped": items.save_dropped(),
+		"bag": player.inventory.save_state(),
+		"stashes": stashes,
 		"clock": clock.save_state(),
 		"weather": weather.save_state(),
 	}
@@ -133,4 +151,13 @@ func _capture(point: String) -> Dictionary:
 func _is_valid(state: Dictionary) -> bool:
 	if state.has("clock") and not DayCycle.is_state(state.clock) or state.has("weather") and not Weather.is_state(state.weather):
 		return false
+	if state.has("bag") and not _is_bag_valid(state):
+		return false
 	return state.get("point") is String and Player.is_state(state.get("player")) and ItemArea.is_state(state.get("taken"))
+
+
+## A bolsa, o que foi largado e os esconderijos só valem juntos: um sem o
+## outro faria itens sumirem ou se repetirem.
+func _is_bag_valid(state: Dictionary) -> bool:
+	return (Inventory.is_state(state.bag) and ItemArea.is_dropped(state.get("dropped"))
+		and state.get("stashes") is Dictionary and state.stashes.values().all(Stash.is_state))

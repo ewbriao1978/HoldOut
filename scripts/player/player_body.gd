@@ -22,6 +22,8 @@ const PALM := 0.10
 const MOUTH := Vector3(0.0, 0.05, 0.11)
 ## Tempo para levar a comida do chão à boca, em segundos.
 const EAT_RAISE_TIME := 0.55
+## Distância entre a palma e a boca ao beber da garrafa, em metros.
+const BOTTLE_REACH := 0.15
 ## Parte da animação de pegar em que a mão está mais baixa.
 const PICK_LOWEST := 0.45
 const PICK_ANIMATIONS: Dictionary[Interactor.Reach, StringName] = {
@@ -44,7 +46,9 @@ var _arm_ik: TwoBoneIK3D
 var _hand_target: Node3D
 var _arm_tween: Tween
 ## Item para o qual a mão se estende; nulo depois de pego.
-var _reaching_for: PickupItem
+var _reaching_for: Interactable
+## Algo da bolsa que aparece na mão enquanto é usado.
+var _held: Node3D
 ## Quanto a mão já foi do item até a boca, de 0 a 1, ao comer.
 var _to_mouth := 0.0
 var _is_eating := false
@@ -61,6 +65,8 @@ var _grab_point := Vector3.ZERO
 @onready var _thirst: Need = owner.get_node("Thirst")
 @onready var _hunger: Need = owner.get_node("Hunger")
 @onready var _drinking: Drinking = owner.get_node("Drinking")
+@onready var _hand_use: HandUse = owner.get_node("HandUse")
+@onready var _inventory: Inventory = owner.get_node("Inventory")
 @onready var _animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
 @onready var _skeleton: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
 @onready var _toes: Array[int] = [_skeleton.find_bone("LeftToes"), _skeleton.find_bone("RightToes")]
@@ -78,6 +84,10 @@ func _ready() -> void:
 	_interactor.grabbed.connect(_on_grabbed)
 	_interactor.gave_up.connect(_on_gave_up)
 	_interactor.picked.connect(_on_picked)
+	_interactor.searched.connect(_on_searched)
+	_hand_use.started.connect(_on_hand_use_started)
+	_hand_use.done.connect(_on_hand_use_done)
+	_hand_use.ended.connect(_on_hand_use_ended)
 	_drinking.started.connect(_on_drinking_started)
 	_drinking.gulped.connect(_gulp_sound.play)
 	_drinking.ended.connect(_on_drinking_ended)
@@ -99,6 +109,7 @@ func _process(delta: float) -> void:
 		_to_mouth = minf(_to_mouth + delta / EAT_RAISE_TIME, 1.0)
 	_update_animation()
 	_aim_hand()
+	_aim_held()
 	_stir_water(delta)
 
 
@@ -224,7 +235,7 @@ func _build_arm() -> void:
 	_arm_ik.active = false
 
 
-func _on_reach_started(item: PickupItem, reach: Interactor.Reach) -> void:
+func _on_reach_started(item: Interactable, reach: Interactor.Reach) -> void:
 	var seconds := _interactor.config.pick_time
 	_play_once(PICK_ANIMATIONS[reach], seconds, 0.15)
 	_reaching_for = item
@@ -238,6 +249,8 @@ func _on_reach_started(item: PickupItem, reach: Interactor.Reach) -> void:
 func _aim_hand() -> void:
 	if _drinking.is_busy():
 		_hand_target.global_position = _water_wrist().lerp(_mouth_wrist(), _drinking.hand_raise())
+	elif _hand_use.is_busy():
+		_hand_target.global_position = to_global(_grab_point).lerp(_use_wrist(), _hand_use.hand_raise())
 	elif _is_eating:
 		_hand_target.global_position = _grab_point.lerp(_mouth_wrist(), smoothstep(0.0, 1.0, _to_mouth))
 	elif _reaching_for:
@@ -248,7 +261,7 @@ func _aim_hand() -> void:
 func _on_grabbed(item: PickupItem) -> void:
 	_reaching_for = null
 	item.take(_hand.get_node("Palm"))
-	if item.data.is_food():
+	if _interactor.is_eating:
 		_is_eating = true
 		_to_mouth = 0.0
 		_grab_point = _hand.global_position
@@ -256,11 +269,84 @@ func _on_grabbed(item: PickupItem) -> void:
 		_blend_arm(0.0, 0.35)
 
 
-func _on_picked(data: ItemData) -> void:
-	if data.is_food():
+func _on_picked(_data: ItemData) -> void:
+	if _is_eating:
 		_is_eating = false
 		_bite_sound.play()
 		_blend_arm(0.0, 0.35)
+
+
+func _on_searched(_stash: Stash) -> void:
+	_reaching_for = null
+	_blend_arm(0.0, 0.35)
+
+
+func _on_hand_use_started(stack: ItemStack, _kind: HandUse.Kind) -> void:
+	# A mão parte da cintura, como quem tira algo da bolsa.
+	_grab_point = Vector3(-0.2, 0.85, 0.2) if not _posture.is_low() else to_local(_hand.global_position)
+	_hold(stack.data)
+	_aim_hand()
+	_arm_ik.active = true
+	_blend_arm(1.0, 0.25)
+
+
+func _on_hand_use_done(_stack: ItemStack, kind: HandUse.Kind) -> void:
+	match kind:
+		HandUse.Kind.EAT:
+			_bite_sound.play()
+			_let_go()
+		HandUse.Kind.SIP:
+			_gulp_sound.play()
+
+
+func _on_hand_use_ended() -> void:
+	_let_go()
+	_blend_arm(0.0, 0.3)
+
+
+## Mostra na mão um item da bolsa, só como imagem.
+func _hold(data: ItemData) -> void:
+	_let_go()
+	var item: PickupItem = data.scene().instantiate()
+	item.collision_layer = 0
+	_held = item
+	_hand.get_node("Palm").add_child(_held)
+	_aim_held()
+
+
+func _let_go() -> void:
+	if is_instance_valid(_held):
+		_held.queue_free()
+	_held = null
+
+
+## A garrafa fica de pé e se inclina para a boca, ou para a água.
+func _aim_held() -> void:
+	if not is_instance_valid(_held):
+		return
+	var up := Vector3.UP
+	if _drinking.is_busy():
+		up = (forward() + Vector3.DOWN * 0.25).normalized()
+	elif _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.SIP:
+		var to_mouth := _mouth() - _held.global_position
+		up = Vector3.UP.slerp(to_mouth.normalized(), clampf(_hand_use.hand_raise() * 1.2 - 0.2, 0.0, 1.0))
+	_held.global_basis = Basis(Quaternion(Vector3.UP, up))
+
+
+## Lugar do punho no ponto alto do gesto.
+func _use_wrist() -> Vector3:
+	match _hand_use.kind:
+		HandUse.Kind.SIP:
+			# Mais longe do rosto: o gargalo é que chega à boca.
+			var away := (forward() + Vector3.UP * 0.12 - global_basis.x * 0.15).normalized()
+			return _mouth() + away * BOTTLE_REACH - _hand.global_basis.y.normalized() * PALM
+		HandUse.Kind.CATCH_RAIN:
+			return _mouth() + forward() * 0.42 - global_basis.x * 0.12 + Vector3.DOWN * 0.12
+	return _mouth_wrist()
+
+
+func _mouth() -> Vector3:
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head) * MOUTH
 
 
 ## Falta grave de água ou comida: a postura abatida avisa antes de a vida cair.
@@ -270,12 +356,15 @@ func _is_weak() -> bool:
 
 func _on_drinking_started() -> void:
 	_play_once(&"pick_crouch" if _posture.is_low() else &"pick_low", 0.0, 0.15)
+	if _drinking.is_filling:
+		_hold(_inventory.bottle().data)
 	_aim_hand()
 	_arm_ik.active = true
 	_blend_arm(1.0, _drinking.config.bend_time * 0.9)
 
 
 func _on_drinking_ended() -> void:
+	_let_go()
 	_one_shot_left = 0.0
 	_blend = CROUCH_BLEND
 	_blend_arm(0.0, 0.2)

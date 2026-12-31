@@ -1,6 +1,6 @@
 class_name DrinkConfig
 extends Resource
-## Valores de ajuste de beber com a mão. Edite o arquivo .tres no Inspector.
+## Valores de ajuste de beber com a mão e encher a garrafa. Edite o arquivo .tres no Inspector.
 
 ## Sede que cada gole mata.
 @export var hydration := 12.0
@@ -21,3 +21,4 @@ extends Resource
 @export var bend_time := 0.5
 @export var gulp_time := 1.0
 @export var rise_time := 0.7
+@export var fill_time := 2.6

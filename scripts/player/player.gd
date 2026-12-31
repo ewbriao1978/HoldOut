@@ -12,6 +12,19 @@ signal jump_denied
 signal landed
 ## Emitido quando ele tenta comer sem fome.
 signal not_hungry
+signal not_thirsty
+## Emitido ao abrir ou fechar a bolsa.
+signal browsing_changed
+## Emitido quando um item não cabe na bolsa.
+signal bag_full
+signal bottle_empty
+## Emitido depois de comer ou beber algo, com o que resta na garrafa.
+signal consumed(data: ItemData, left: int)
+signal bottle_filled
+## Emitido ao revistar um lugar, com o que ele levou.
+signal searched(stash: Stash, taken: Array[ItemData])
+## Emitido ao largar um item. Quem cuida do lugar o põe no chão.
+signal item_dropped(data: ItemData, charge: int, place: Vector3)
 
 ## Folga usada ao procurar um degrau à frente, em metros.
 const STEP_PROBE := 0.06
@@ -19,10 +32,21 @@ const STEP_PROBE := 0.06
 const CRAWL_FALL_TIME := 0.25
 ## Acima desta parte do máximo, ele recusa comida.
 const FULL_RATIO := 0.95
+## Tempo sem ouvir comandos depois de fechar a bolsa, em segundos. O botão
+## que a fechou também agacha: sem isto, faria as duas coisas.
+const CLOSE_BAG_DELAY := 0.1
 
 @export var config: MovementConfig
 
 var is_running := false
+## Verdadeiro com a bolsa aberta: o mundo segue, mas ele fica parado.
+var is_browsing := false:
+	set(value):
+		is_browsing = value
+		_deaf_left = CLOSE_BAG_DELAY
+		browsing_changed.emit()
+## Chuva que cai sobre ele agora, de 0 a 1. Quem cuida da chuva atualiza.
+var rain_exposure := 0.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time_off_floor := 0.0
@@ -31,6 +55,10 @@ var _denied_time_left := 0.0
 var _has_fallen := false
 ## Tempo até o impulso; negativo quando não há pulo em preparo.
 var _windup_left := -1.0
+var _deaf_left := 0.0
+## Há quanto tempo o botão está pressionado; negativo quando não conta.
+var _food_hold := -1.0
+var _bottle_hold := -1.0
 
 @onready var stamina: Stamina = $Stamina
 @onready var posture: Posture = $Posture
@@ -40,6 +68,8 @@ var _windup_left := -1.0
 @onready var thirst: Need = $Thirst
 @onready var hunger: Need = $Hunger
 @onready var drinking: Drinking = $Drinking
+@onready var inventory: Inventory = $Inventory
+@onready var hand_use: HandUse = $HandUse
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -53,10 +83,15 @@ func _ready() -> void:
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
 	interactor.picked.connect(_on_picked)
+	interactor.searched.connect(_on_searched)
+	hand_use.done.connect(_on_hand_use_done)
+	drinking.filled.connect(_fill_bottle)
 
 
 func _physics_process(delta: float) -> void:
 	_denied_time_left = maxf(_denied_time_left - delta, 0.0)
+	if not is_browsing:
+		_deaf_left = maxf(_deaf_left - delta, 0.0)
 	var was_on_floor := is_on_floor()
 	_time_off_floor = 0.0 if was_on_floor else _time_off_floor + delta
 	if health.is_dead:
@@ -75,11 +110,15 @@ func _physics_process(delta: float) -> void:
 	elif drinking.is_busy():
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
+	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind == HandUse.Kind.CATCH_RAIN):
+		# Anda enquanto come, mas não com a mão no chão nem aparando a chuva.
+		direction = Vector3.ZERO
+		look = Vector3.ZERO
 	_update_posture()
 	if posture.is_crawling():
 		direction = _crawl(direction, look, delta)
 	_update_running(direction, delta)
-	if Input.is_action_just_pressed("jump"):
+	if _pressed("jump"):
 		_try_jump()
 	_update_windup(delta)
 	_accelerate(direction, delta)
@@ -158,14 +197,94 @@ func is_settled() -> bool:
 func _on_hurt(_attack: Attack, _from: Vector3) -> void:
 	_windup_left = -1.0
 	drinking.cancel()
+	hand_use.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
 
 
-## Por enquanto não há inventário: o que é comida, ele come na hora.
+## Come na hora ou guarda. O espaço já foi conferido antes de pegar.
 func _on_picked(data: ItemData) -> void:
+	if interactor.is_eating:
+		_consume(data)
+	else:
+		inventory.add(data, interactor.picked_charge)
+
+
+func _on_searched(stash: Stash) -> void:
+	searched.emit(stash, stash.search(inventory))
+
+
+func _consume(data: ItemData, left := 0) -> void:
 	hunger.restore(data.nutrition)
 	thirst.restore(data.hydration)
+	consumed.emit(data, left)
+
+
+## Come ou bebe algo da bolsa.
+func use(stack: ItemStack) -> void:
+	if not can_use_hands():
+		return
+	if stack.data.is_food():
+		if hunger.ratio() > FULL_RATIO:
+			not_hungry.emit()
+		else:
+			hand_use.start(stack, HandUse.Kind.EAT)
+	elif stack == inventory.bottle():
+		if stack.charge == 0:
+			bottle_empty.emit()
+		elif thirst.ratio() > FULL_RATIO:
+			not_thirsty.emit()
+		else:
+			hand_use.start(stack, HandUse.Kind.SIP)
+
+
+## Enche a garrafa na água à frente ou na chuva.
+func fill_bottle() -> void:
+	if not can_fill_bottle():
+		return
+	if drinking.can_fill:
+		drinking.fill()
+	else:
+		hand_use.start(inventory.bottle(), HandUse.Kind.CATCH_RAIN)
+
+
+func can_fill_bottle() -> bool:
+	var bottle := inventory.bottle()
+	if bottle == null or bottle.is_full() or not can_use_hands():
+		return false
+	return drinking.can_fill or rain_exposure >= inventory.config.rain_needed
+
+
+## Larga um item no chão à frente; se houver algo no caminho, aos pés.
+func drop(stack: ItemStack) -> void:
+	if stack.data.is_story() or is_occupied() or not is_on_floor():
+		return
+	var chest := global_position + Vector3.UP * 0.35
+	var ahead := chest + _body.forward() * 0.6
+	var space := get_world_3d().direct_space_state
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, ahead + _body.forward() * 0.15, collision_mask, [get_rid()])):
+		ahead = chest
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 2.0, collision_mask, [get_rid()]))
+	var place: Vector3 = hit.position if hit else global_position
+	inventory.remove(stack)
+	item_dropped.emit(stack.data, stack.charge, place + Vector3.UP * 0.05)
+
+
+func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
+	match kind:
+		HandUse.Kind.EAT:
+			inventory.remove(stack)
+			_consume(stack.data)
+		HandUse.Kind.SIP:
+			inventory.set_charge(stack, stack.charge - 1)
+			_consume(stack.data, stack.charge)
+		HandUse.Kind.CATCH_RAIN:
+			_fill_bottle()
+
+
+func _fill_bottle() -> void:
+	inventory.set_charge(inventory.bottle(), inventory.bottle().data.charges)
+	bottle_filled.emit()
 
 
 ## Correr dá mais sede e fome. Sem água ou comida no corpo, a vida cai.
@@ -180,6 +299,7 @@ func _on_died(_cause_key: String) -> void:
 	is_running = false
 	_has_fallen = false
 	drinking.cancel()
+	hand_use.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
 	interactor.forget()
@@ -201,35 +321,108 @@ func _lie_dead(delta: float) -> void:
 
 ## Direção pedida pelo jogador, relativa à câmera e sem inclinação vertical.
 func _wanted_direction() -> Vector3:
+	if not _listens():
+		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	return Basis(Vector3.UP, _camera_rig.yaw) * Vector3(input.x, 0.0, input.y)
 
 
-## Verdadeiro enquanto pega algo ou bebe.
+## Com a bolsa aberta, os botões são dela.
+func _listens() -> bool:
+	return not is_browsing and _deaf_left <= 0.0
+
+
+func _pressed(action: StringName) -> bool:
+	return _listens() and Input.is_action_just_pressed(action)
+
+
+## Verdadeiro enquanto pega algo, bebe ou come.
 func is_occupied() -> bool:
-	return interactor.is_busy() or drinking.is_busy()
+	return interactor.is_busy() or drinking.is_busy() or hand_use.is_busy()
 
 
-## Verdadeiro quando o corpo está livre para pegar algo ou beber.
+## Verdadeiro quando ele pode pegar algo do mundo ou beber da água.
 func can_interact() -> bool:
-	return not health.is_dead and not drinking.is_busy() and is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
+	return not is_browsing and _is_steady() and not drinking.is_busy() and not hand_use.is_busy()
+
+
+## Verdadeiro quando ele pode usar algo da bolsa, aberta ou não.
+func can_use_hands() -> bool:
+	return _is_steady() and not is_occupied()
+
+
+## Vivo, no chão e sem estar mudando de posição.
+func _is_steady() -> bool:
+	return not health.is_dead and is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
 
 
 func _update_interaction(delta: float) -> void:
 	if is_occupied() and _time_off_floor > CRAWL_FALL_TIME:
 		interactor.cancel()
 		drinking.cancel()
+		hand_use.cancel()
 	interactor.step(delta)
+	hand_use.step(delta)
 	# Um item ao alcance tem preferência sobre a água.
-	drinking.step(delta, interactor.target == null and can_interact())
-	if not Input.is_action_just_pressed("interact") or not can_interact():
+	drinking.step(delta, interactor.target == null and _is_steady() and not is_occupied())
+	_update_bottle(delta)
+	_update_food_hold(delta)
+	if not _pressed("interact") or not can_interact():
 		return
 	if interactor.target == null:
 		drinking.start()
-	elif interactor.target.data.is_food() and hunger.ratio() > FULL_RATIO:
-		not_hungry.emit()
+	elif _aims_at_food():
+		_food_hold = 0.0
+	else:
+		_store_target()
+
+
+func _aims_at_food() -> bool:
+	var item := interactor.target as PickupItem
+	return item != null and item.data.is_food()
+
+
+## Diante de comida, um toque guarda e segurar come.
+func _update_food_hold(delta: float) -> void:
+	if _food_hold < 0.0:
+		return
+	_food_hold += delta
+	if not _aims_at_food() or not can_interact() or not _listens():
+		_food_hold = -1.0
+	elif not Input.is_action_pressed("interact"):
+		_food_hold = -1.0
+		_store_target()
+	elif _food_hold >= inventory.config.hold_time:
+		_food_hold = -1.0
+		if hunger.ratio() > FULL_RATIO:
+			not_hungry.emit()
+		else:
+			interactor.pick(true)
+
+
+func _store_target() -> void:
+	var item := interactor.target as PickupItem
+	if item and not inventory.can_add(item.data):
+		bag_full.emit()
 	else:
 		interactor.pick()
+
+
+## Atalho da garrafa: um toque bebe e segurar enche.
+func _update_bottle(delta: float) -> void:
+	if _pressed("use_bottle") and inventory.bottle():
+		_bottle_hold = 0.0
+	if _bottle_hold < 0.0:
+		return
+	_bottle_hold += delta
+	if not _listens():
+		_bottle_hold = -1.0
+	elif not Input.is_action_pressed("use_bottle"):
+		_bottle_hold = -1.0
+		use(inventory.bottle())
+	elif _bottle_hold >= inventory.config.hold_time:
+		_bottle_hold = -1.0
+		fill_bottle()
 
 
 func _update_posture() -> void:
@@ -244,12 +437,12 @@ func _update_posture() -> void:
 		return
 	if is_occupied():
 		return
-	if Input.is_action_just_pressed("crouch"):
+	if _pressed("crouch"):
 		var wanted := Posture.Kind.CROUCHING
 		if posture.kind == Posture.Kind.CROUCHING:
 			wanted = Posture.Kind.STANDING
 		posture.change_to(wanted, _body.basis)
-	elif Input.is_action_just_pressed("crawl"):
+	elif _pressed("crawl"):
 		if posture.is_crawling():
 			posture.rise(_body.basis)
 		elif not _can_crawl_here():
@@ -293,6 +486,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 		and _denied_time_left <= 0.0
 		and not health.is_staggered()
 	)
+	stamina.run_factor = inventory.run_factor()
 	if is_running and is_on_floor():
 		stamina.spend_running(delta)
 

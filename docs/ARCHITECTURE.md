@@ -20,6 +20,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   └── Trunks_0_0 ...    colisão dos troncos, em blocos de 25 m
 │   ├── CrashSite             scenes/world/crash_site.tscn, editável à mão
 │   │   ├── Cabin, Tail ...   destroços, troncos partidos e objetos
+│   │   ├── Suitcase, Radio   têm um filho Stash (stash.gd): o que se revista
 │   │   ├── Scorch            Decal: chão queimado e brasas
 │   │   ├── Smoke             GPUParticles3D
 │   │   └── RockShelter       abrigo de pedra
@@ -27,7 +28,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   ├── Lancehead1 ...    bichos, cada um com sua cena em scenes/fauna/
 │   │   └── Snag1 ...         árvores mortas, com poleiros (Perch1 ...)
 │   ├── SavePoints            Area3D no grupo save_point: lugares que salvam
-│   └── Items                 item_area.gd: lembra quais itens foram pegos
+│   └── Items                 item_area.gd: lembra o que foi pego e o que foi largado
 ├── Player                    scenes/player/player.tscn
 ├── Respawn                   respawn.gd: espera após a morte e pede a volta
 ├── DayCycle                  day_cycle.gd: hora e dia
@@ -37,6 +38,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 ├── SaveGame                  save_game.gd: junta, grava e devolve o estado
 ├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
+├── BagPanel                  bag_panel.gd: a bolsa na tela
 └── Interface                 título e controles, provisórios
 
 Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
@@ -49,6 +51,8 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Health (Node)             health.gd: vida, veneno e morte
 ├── Thirst, Hunger (Node)     need.gd: o mesmo script, com valores diferentes
 ├── Drinking (Node)           drinking.gd: acha a água à frente e conduz os goles
+├── Inventory (Node)          inventory.gd: o que ele carrega
+├── HandUse (Node)            hand_use.gd: comer, beber da garrafa e aparar a chuva
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
@@ -201,9 +205,18 @@ O céu muda em passos de 1 s, porque cada cor nova obriga o Godot a refazer a lu
 2. O jogador aperta E. `player.gd` chama `pick()` e passa a seguir a direção de aproximação.
 3. Na distância certa, `Interactor` emite `reach_started`. `player_body.gd` toca a animação daquela altura e liga a cinemática inversa do braço.
 4. Quando a mão fecha, `grabbed` prende o item à mão.
-5. No fim, `picked` informa os dados do item. O futuro inventário só precisará ouvir esse Signal.
+5. No fim, `picked` informa os dados do item. `player.gd` o guarda no `Inventory` ou, se for para comer, mata a fome.
 
-Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a chave do nome em `translations/ui.csv` e uma cena com `pickup_item.gd` em `scenes/items/`.
+`Interactable` é a base do que se alcança com a mão. `PickupItem` vai para a mão; `Stash`, como a mala, fica onde está e emite `searched`.
+
+### O caminho de um gole
+
+1. O jogador toca 1, ou escolhe **Beber** na bolsa. Os dois chamam `use()` no `Player`.
+2. `HandUse` conta o tempo e emite `started`. `player_body.gd` põe a garrafa na mão e leva o braço à boca.
+3. Na boca, `HandUse` emite `done`. Só então `Player` tira um gole da garrafa e mata a sede. Um golpe antes disso não gasta nada.
+4. `Inventory` emite `changed`, e `bag_panel.gd` refaz a lista.
+
+Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as chaves do nome e da descrição em `translations/ui.csv`, uma cena com `pickup_item.gd` em `scenes/items/` e um ícone em `assets/textures/items/`, feito por `tools/build_item_icons.gd`. Os quatro usam o mesmo nome, o `id`; o `test_inventory.gd` confere.
 
 | Signal | Emissor | Ouvintes |
 |---|---|---|
@@ -216,12 +229,18 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `died(cause_key)` | Health | Player, Respawn, Hud |
 | `revived` | Health | Wounds, Hud |
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
-| `not_hungry` | Player | Hud |
+| `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud |
+| `consumed(data, left)`, `searched(stash, taken)` | Player | Hud |
+| `item_dropped(data, charge, place)` | Player | Items |
+| `changed` | Inventory | BagPanel |
+| `started`, `done`, `ended` | HandUse | Body; Player ouve `done` |
+| `searched(stash)` | Interactor | Player, Body |
 | `saved`, `failed`, `damage_found` | SaveGame | Hud |
 | `night_changed(is_night)` | DayCycle | Hud |
 | `rain_coming` | Weather | Hud, Rain |
 | `rain_started`, `rain_stopped` | Weather | Nenhum ainda |
-| `available_changed` | Drinking | Hud |
+| `available_changed`, `fill_changed` | Drinking | Hud |
+| `filled` | Drinking | Player |
 | `started`, `gulped`, `ended` | Drinking | Body |
 | `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
 | `landed` | Player | Body |
@@ -242,7 +261,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 |---|---|---|
 | 1 | `world` | Chão, paredes, troncos e rochas; o jogador e a câmera colidem com ela |
 | 2 | `player` | O personagem |
-| 3 | `interactable` | Itens que podem ser pegos; não bloqueiam a passagem |
+| 3 | `interactable` | Itens e lugares para revistar; não bloqueiam a passagem |
 | 4 | `water` | Superfície da água; só a câmera colide com ela, e `Wading` a consulta |
 
 ## Princípios
@@ -316,6 +335,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
+| `test_inventory.gd` | Espaços, guardar ou comer, garrafa, mala, rádio, largar, tela da bolsa e ponto salvo |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

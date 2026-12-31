@@ -2,6 +2,23 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.13.0 (31/12/2026)
+
+### Adicionado
+
+- Bolsa (Fase 11): 4 espaços nos bolsos e 8 com a trouxa, feita de 2 tecidos.
+- Garrafa: beber em qualquer lugar e encher no igarapé ou na chuva.
+- Mala e rádio do avião para revistar. Itens novos: tecido, dinheiro, carta, chave, fio e chapa.
+- Comer da bolsa, largar itens e encontrá-los no mesmo lugar.
+- A bolsa, o que foi largado e o que resta na mala e no rádio entram no ponto salvo. Pontos antigos continuam valendo.
+- Ícones dos itens, gerados por `tools/build_item_icons.gd`, e o teste `test_inventory.gd`.
+
+### Alterado
+
+- Diante de comida, tocar E guarda; segurar E come.
+- A garrafa saiu do abrigo de pedra e foi para perto dos destroços. No abrigo há um galho seco.
+- Com a bolsa quase cheia, correr gasta 25% mais fôlego.
+
 ## 0.12.0 (31/12/2026)
 
 ### Adicionado

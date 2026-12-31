@@ -230,6 +230,26 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** a luz rasante atravessa muitas copas, e o fim da tarde caía a 35 FPS no 1% mais lento; a manhã com chuva, a 34. Com um mapa de sombras de 1024 pixels abaixo de 46 graus e sob nuvens fechadas, a tarde foi a 48.
 **Alternativas medidas:** encurtar a distância das sombras, que piorou; duas divisões em vez de quatro, com ganho pequeno; e impedir o sol de baixar, que tiraria as sombras compridas.
 
+### T36. Bolsa como lista de pilhas, com nomes de item em vez de cenas
+
+**Motivo:** cada pilha tem item, quantidade e usos, e o ponto salvo guarda só o nome do item. O mesmo nome acha os dados, a cena e o ícone.
+**Alternativa:** uma grade com posições. Obrigaria o jogador a arrumar a bolsa.
+**Limite:** mudar o `id` de um item invalida os pontos salvos que o contêm.
+
+### T37. A mala fica no mundo
+
+**Motivo:** `Stash` e `PickupItem` herdam de `Interactable`; o mesmo caminho serve a pegar e a revistar. Revistar entrega o que cabe, sem uma segunda tela.
+**Alternativa:** abrir a mala lado a lado com a bolsa. Será preciso para os guardados do abrigo (Fase 13), não aqui.
+
+### T38. A bolsa não pausa, mas prende os comandos
+
+**Motivo:** o perigo continua. Setas e botões servem à lista, por isso Arthur fica parado enquanto ela está aberta.
+**Limite:** o painel é provisório e nunca foi usado com um controle de verdade.
+
+### T39. O efeito vale quando a mão chega à boca
+
+**Motivo:** quem é interrompido por um golpe não perde o gole nem a fruta.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

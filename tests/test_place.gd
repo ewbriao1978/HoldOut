@@ -550,6 +550,7 @@ func _test_slopes() -> void:
 
 func _pick(spot: Vector2, direction: Vector2, label: String, posture: StringName) -> void:
 	var at := spot + direction * 1.0
+	_player.inventory.clear()
 	var item: PickupItem = STONE.instantiate()
 	item.position = _ground_hit(at).position + Vector3.UP * 0.04
 	_main.add_child(item)

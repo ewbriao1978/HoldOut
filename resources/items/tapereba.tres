@@ -1,10 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/items/tapereba.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
 id = &"tapereba"
 name_key = "ITEM_TAPEREBA"
+description_key = "ITEM_TAPEREBA_DESCRIPTION"
+icon = ExtResource("icon")
+stack_limit = 5
 nutrition = 18.0
 hydration = 5.0

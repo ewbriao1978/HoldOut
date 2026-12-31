@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/apartment_key.tres" id="data"]
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.78, 0.62, 0.3, 1)
+roughness = 0.35
+metallic = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Tag"]
+albedo_color = Color(0.5, 0.12, 0.1, 1)
+roughness = 0.6
+metallic = 0.0
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Brass")
+inner_radius = 0.013
+outer_radius = 0.019
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="Blade"]
+material = SubResource("Brass")
+size = Vector3(0.008, 0.003, 0.055)
+
+[sub_resource type="BoxMesh" id="Tooth"]
+material = SubResource("Brass")
+size = Vector3(0.01, 0.003, 0.005)
+
+[sub_resource type="BoxMesh" id="Tag"]
+material = SubResource("Tag")
+size = Vector3(0.03, 0.005, 0.05)
+
+[sub_resource type="TorusMesh" id="Loop"]
+material = SubResource("Brass")
+inner_radius = 0.012
+outer_radius = 0.014
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="ApartmentKey" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.04, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Ring")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.04, 0.043)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Blade")
+
+[node name="Tooth1" type="MeshInstance3D" parent="."]
+position = Vector3(0.006, -0.04, 0.052)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="."]
+position = Vector3(0.006, -0.04, 0.064)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Tooth")
+
+[node name="Loop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.012, -0.04, -0.022)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("Loop")
+
+[node name="Tag" type="MeshInstance3D" parent="."]
+position = Vector3(-0.03, -0.04, -0.052)
+rotation_degrees = Vector3(0, 30, 0)
+mesh = SubResource("Tag")

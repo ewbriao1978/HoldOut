@@ -153,8 +153,8 @@ func _test_eating() -> void:
 	_main.add_child(fruit)
 	hunger._set_value(hunger.config.maximum)
 	await _wait(0.3)
-	_check(_prompt().text == "[E] Comer: Taperebá", "a fruta oferece comer (%s)" % _prompt().text)
-	await _tap(&"interact")
+	_check(_prompt().text == "[E] Pegar: Taperebá   Segurar: comer", "a fruta oferece guardar ou comer (%s)" % _prompt().text)
+	await _hold(&"interact")
 	await _wait(0.3)
 	_check(not _player.is_occupied() and is_instance_valid(fruit), "sem fome, ele não gasta a fruta")
 	hunger._set_value(40.0)
@@ -163,8 +163,8 @@ func _test_eating() -> void:
 		var palm := (_player.find_child("Palm", true, false) as Node3D).global_position
 		closest[0] = minf(closest[0], palm.distance_to(_mouth()))
 	process_frame.connect(measure)
-	await _tap(&"interact")
-	await _wait(3.2)
+	await _hold(&"interact")
+	await _wait(3.0)
 	process_frame.disconnect(measure)
 	_check(not is_instance_valid(fruit), "com fome, ele come")
 	_check(absf(hunger.value - 58.0) < 0.5, "a fruta mata parte da fome (%.0f)" % hunger.value)
@@ -218,7 +218,7 @@ func _prompt() -> Label:
 
 ## Chão seco e plano na clareira.
 func _dry_spot() -> Vector2:
-	return Vector2(-40, 48)
+	return Vector2(-47, 42)
 
 
 func _place(at: Vector2) -> void:
@@ -231,6 +231,14 @@ func _place(at: Vector2) -> void:
 	(_player.get_node("CameraRig") as CameraRig).yaw = 0.0
 	_player.reset_physics_interpolation()
 	await _wait(0.6)
+
+
+## Segura o botão o bastante para comer.
+func _hold(action: StringName) -> void:
+	Input.action_press(action)
+	await _wait(_player.inventory.config.hold_time + 0.1)
+	Input.action_release(action)
+	await physics_frame
 
 
 func _tap(action: StringName) -> void:

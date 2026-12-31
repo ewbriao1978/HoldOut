@@ -36,16 +36,17 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | `UI_` | Interface geral | `UI_DEVELOPED_BY` |
 | `HUD_` | Indicadores durante o jogo | `HUD_STAMINA` |
 | `MENU_` | Menus | `MENU_NEW_GAME` |
-| `ITEM_` | Itens | `ITEM_WATER_DESCRIPTION` |
+| `ITEM_` | Itens | `ITEM_CLOTH_DESCRIPTION` |
 | `ANIMAL_` | Animais | `ANIMAL_JAGUAR_DESCRIPTION` |
 | `PLANT_` | Plantas | `PLANT_ACAI_DESCRIPTION` |
 | `WARNING_` | Comando que não pôde ser feito | `WARNING_TOO_TIRED_TO_JUMP` |
 | `NOTICE_` | Algo que aconteceu ou que o corpo sente | `NOTICE_THIRST_LOW` |
 | `PROMPT_` | Comando disponível | `PROMPT_DRINK` |
+| `BAG_`, `PLACE_` | Tela da bolsa e lugares para revistar | `BAG_DROP` |
 | `BUTTON_` | Nome dos botões | `BUTTON_INTERACT_KEYBOARD` |
 | `DEATH_`, `CAUSE_` | Tela de morte | `CAUSE_THIRST` |
 
-Ainda não há textos `MENU_`, `ANIMAL_` nem `PLANT_`; nos itens, só os nomes existem.
+Ainda não há textos `ANIMAL_` nem `PLANT_`.
 
 ## Frases com valores
 

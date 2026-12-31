@@ -157,7 +157,7 @@ func _test_death() -> void:
 	_player.hunger._set_value(40.0)
 	await _wait(0.3)
 	_check(_player.interactor.target != null, "há uma fruta ao alcance")
-	await _tap(&"interact")
+	await _hold(&"interact")
 	await _wait(2.5)
 	_check(not items.has_node("Tapereba1") and _player.hunger.value > 50.0, "ele come a fruta")
 	_player.thirst._set_value(90.0)
@@ -304,6 +304,14 @@ func _clean() -> void:
 	for file in _files():
 		DirAccess.remove_absolute(FOLDER.path_join(file))
 	DirAccess.remove_absolute(FOLDER)
+
+
+## Segura o botão o bastante para comer.
+func _hold(action: StringName) -> void:
+	Input.action_press(action)
+	await _wait(_player.inventory.config.hold_time + 0.1)
+	Input.action_release(action)
+	await physics_frame
 
 
 func _tap(action: StringName) -> void:

@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bag_panel.gd" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="Back"]
+bg_color = Color(0.05, 0.065, 0.05, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="BagPanel" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.15)
+
+[node name="Panel" type="PanelContainer" parent="Shade"]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -452.0
+offset_top = -260.0
+offset_right = -32.0
+offset_bottom = 260.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Back")
+
+[node name="Margin" type="MarginContainer" parent="Shade/Panel"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Column" type="VBoxContainer" parent="Shade/Panel/Margin"]
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Shade/Panel/Margin/Column"]
+
+[node name="Title" type="Label" parent="Shade/Panel/Margin/Column/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "BAG_POCKETS"
+
+[node name="Spaces" type="Label" parent="Shade/Panel/Margin/Column/Header"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+
+[node name="Tiles" type="HFlowContainer" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 84)
+
+[node name="Heavy" type="Label" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.9, 0.48, 0.22, 1)
+theme_override_font_sizes/font_size = 15
+text = "BAG_HEAVY"
+
+[node name="MementosTitle" type="Label" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 15
+text = "BAG_MEMENTOS"
+
+[node name="Mementos" type="HFlowContainer" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+theme_override_constants/h_separation = 8
+
+[node name="Line" type="HSeparator" parent="Shade/Panel/Margin/Column"]
+
+[node name="ItemName" type="Label" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+
+[node name="Charges" type="Label" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="Description" type="Label" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 72)
+size_flags_vertical = 3
+autowrap_mode = 2
+
+[node name="Bundle" type="Button" parent="Shade/Panel/Margin/Column"]
+unique_name_in_owner = true
+text = "BAG_MAKE_BUNDLE"
+
+[node name="Actions" type="HBoxContainer" parent="Shade/Panel/Margin/Column"]
+theme_override_constants/separation = 8
+
+[node name="Use" type="Button" parent="Shade/Panel/Margin/Column/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "BAG_EAT"
+
+[node name="Fill" type="Button" parent="Shade/Panel/Margin/Column/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "BAG_FILL"
+
+[node name="Drop" type="Button" parent="Shade/Panel/Margin/Column/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "BAG_DROP"
+
+[node name="Close" type="Button" parent="Shade/Panel/Margin/Column/Actions"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "BAG_CLOSE"

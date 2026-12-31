@@ -1,0 +1,487 @@
+extends SceneTree
+## Testa a bolsa: espaços, garrafa, mala, rádio, largar, tela e salvamento.
+## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_inventory.gd
+
+const FOLDER := "user://test_inventory"
+const CLEARING := Vector2(-47, 44)
+const STREAM_POINT := Vector2(-9, 21)
+const SHELTER := Vector2(12, -66)
+const BITE := preload("res://resources/fauna/goliath_bite.tres")
+
+var _failures := 0
+var _main: Node
+var _player: Player
+var _bag: Inventory
+var _items: ItemArea
+var _panel: BagPanel
+var _game: SaveGame
+var _events: Array[String] = []
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	_test_data()
+	await _open_game()
+	_test_spaces()
+	await _test_tap_and_hold()
+	await _test_bottle()
+	await _test_filling()
+	await _test_interruption()
+	await _test_drop()
+	await _test_stashes()
+	await _test_panel()
+	await _test_save()
+	_main.free()
+	_clean()
+	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
+	OS.delay_msec(100)
+	await process_frame
+	quit(0 if _failures == 0 else 1)
+
+
+## Cada item tem dados, cena, ícone e textos que combinam.
+func _test_data() -> void:
+	var portuguese := load("res://translations/ui.pt_BR.translation") as Translation
+	for file in DirAccess.get_files_at("res://resources/items"):
+		var id := file.get_basename()
+		var data := ItemData.by_id(id)
+		var item: PickupItem = data.scene().instantiate()
+		var has_text := portuguese.get_message(data.name_key) != "" and portuguese.get_message(data.description_key) != ""
+		_check(data.id == id and item.data == data and data.icon != null and has_text, "%s: dados, cena, ícone e textos combinam" % id)
+		item.free()
+	_check(not ItemData.exists("../segredo") and not ItemData.exists("nada") and not ItemData.exists(3.0), "um item desconhecido é recusado")
+
+
+func _test_spaces() -> void:
+	_bag.clear()
+	_check(_bag.capacity() == 4 and _bag.used() == 0, "começa com 4 espaços vazios")
+	for i in 3:
+		_bag.add(_data("stone"))
+	_check(_bag.used() == 1 and _bag.stacks.size() == 1, "três pedras ocupam um espaço")
+	_bag.add(_data("stone"))
+	_check(_bag.used() == 2, "a quarta abre outro")
+	_check(is_equal_approx(_bag.run_factor(), 1.0), "com folga, correr custa o normal")
+	_bag.add(_data("water_bottle"))
+	_check(_bag.used() == 4 and is_equal_approx(_bag.run_factor(), 1.25), "a garrafa ocupa dois; cheia, a bolsa pesa na corrida")
+	_check(not _bag.add(_data("tapereba")) and _bag.used() == 4, "cheia, recusa uma fruta")
+	_check(_bag.can_add(_data("stone")), "mas uma pedra ainda completa a pilha")
+	_check(_bag.add(_data("letter")) and _bag.used() == 4, "a carta não ocupa espaço")
+	_bag.clear()
+	_bag.add(_data("cloth"))
+	_bag.make_bundle()
+	_check(not _bag.has_bundle, "um tecido não dá trouxa")
+	_bag.add(_data("cloth"))
+	_bag.make_bundle()
+	_check(_bag.has_bundle and _bag.capacity() == 8 and _bag.stacks.is_empty(), "dois dão, e passa a caber o dobro")
+	_bag.clear()
+
+
+func _test_tap_and_hold() -> void:
+	await _place(CLEARING)
+	_player.hunger._set_value(40.0)
+	var fruit := _spawn("tapereba")
+	await _wait(0.3)
+	await _tap(&"interact")
+	await _wait(2.8)
+	_check(not is_instance_valid(fruit) and _bag.find("tapereba") != null and _player.hunger.value < 40.5, "um toque guarda a fruta")
+	fruit = _spawn("tapereba")
+	await _wait(0.3)
+	await _hold(&"interact")
+	await _wait(2.8)
+	_check(not is_instance_valid(fruit) and _bag.find("tapereba").amount == 1 and _player.hunger.value > 57.0, "segurar come na hora")
+	# Comer da bolsa, andando.
+	var before := _player.hunger.value
+	var at := _player.global_position
+	_player.use(_bag.find("tapereba"))
+	Input.action_press("move_back")
+	await _wait(_bag.config.eat_time * 0.4)
+	_check(_player.hunger.value < before + 1.0 and _bag.find("tapereba") != null, "a fruta só some quando chega à boca")
+	await _wait(_bag.config.eat_time)
+	Input.action_release("move_back")
+	_check(_bag.find("tapereba") == null and _player.hunger.value > before + 17.0, "come da bolsa")
+	_check(_player.global_position.distance_to(at) > 0.8, "e pode andar enquanto come")
+	# Bolsa cheia: o item fica.
+	_bag.clear()
+	for i in 2:
+		_bag.add(_data("water_bottle"))
+	var stone := _spawn("stone")
+	await _wait(0.4)
+	_events.clear()
+	await _tap(&"interact")
+	await _wait(0.3)
+	_check(_events == ["cheia"] and is_instance_valid(stone) and not _player.is_occupied(), "sem espaço, avisa e deixa o item")
+	stone.free()
+	await _wait(0.1)
+	_check(not (_main.get_node("Hud/%Prompt") as Label).visible, "se o item some do mundo, o comando some junto")
+	await _place(CLEARING)
+	fruit = _spawn("tapereba")
+	_player.hunger._set_value(40.0)
+	await _wait(0.3)
+	await _hold(&"interact")
+	await _wait(2.8)
+	_check(not is_instance_valid(fruit) and _player.hunger.value > 57.0, "mas dá para comer com a bolsa cheia")
+	_bag.clear()
+
+
+func _test_bottle() -> void:
+	await _place(CLEARING)
+	_bag.add(_data("water_bottle"), 2)
+	var bottle := _bag.bottle()
+	_player.thirst._set_value(30.0)
+	var closest := [9.0]
+	var measure := func() -> void:
+		var held := _player.get_node("Body")._held as Node3D
+		if is_instance_valid(held):
+			var neck: Vector3 = held.global_transform * Vector3(0, 0.11, 0)
+			closest[0] = minf(closest[0], neck.distance_to(_player.get_node("Body")._mouth()))
+	process_frame.connect(measure)
+	await _tap(&"use_bottle")
+	await _wait(_bag.config.sip_time + 0.2)
+	process_frame.disconnect(measure)
+	_check(bottle.charge == 1 and absf(_player.thirst.value - 45.5) < 0.5, "um toque bebe um gole (%.0f)" % _player.thirst.value)
+	_check(closest[0] < 0.07, "o gargalo chega à boca (%.0f cm)" % (closest[0] * 100.0))
+	_check(_player.get_node("Body")._held == null and not _player.is_occupied(), "depois, a garrafa some da mão")
+	await _tap(&"use_bottle")
+	await _wait(_bag.config.sip_time + 0.2)
+	_events.clear()
+	await _tap(&"use_bottle")
+	await _wait(0.2)
+	_check(bottle.charge == 0 and _events == ["vazia"] and not _player.is_occupied(), "vazia, avisa")
+	_player.rain_exposure = 0.0
+	_player.fill_bottle()
+	_check(not _player.is_occupied(), "longe da água e sem chuva, não enche")
+
+
+func _test_filling() -> void:
+	var bottle := _bag.bottle()
+	_player.thirst._set_value(100.0)
+	bottle.charge = 1
+	_player.use(bottle)
+	_check(not _player.is_occupied(), "sem sede, ele não gasta o gole")
+	bottle.charge = 0
+	await _place(STREAM_POINT)
+	var prompt: Label = _main.get_node("Hud/%Prompt")
+	_check(not _player.drinking.is_available and _player.drinking.can_fill, "sem sede, ainda dá para encher")
+	_check(prompt.visible and prompt.text == "[1] Segurar: encher a garrafa", "e a tela mostra como (%s)" % prompt.text)
+	await _press(&"bag")
+	_check(not prompt.visible, "com a bolsa aberta, o comando some")
+	await _press(&"bag")
+	await _wait(0.2)
+	_check(prompt.visible, "e volta ao fechar")
+	await _hold(&"use_bottle")
+	_check(_player.drinking.is_busy() and _player.drinking.is_filling, "segurar 1 no igarapé começa a encher")
+	await _wait(_player.drinking.duration())
+	_check(bottle.is_full() and not _player.drinking.can_fill, "enche tudo")
+	# Chuva.
+	bottle.charge = 0
+	var weather: Weather = _main.get_node("Weather")
+	weather.load_state({"state": 2.0, "time_left": 300.0, "strength": 1.0, "clouds": 1.0, "rain": 1.0, "wetness": 1.0})
+	await _place(SHELTER)
+	await _wait(1.0)
+	_player.fill_bottle()
+	_check(_player.rain_exposure < 0.05 and not _player.is_occupied(), "sob o abrigo, a chuva não enche")
+	await _place(CLEARING)
+	await _wait(1.0)
+	await _hold(&"use_bottle")
+	var at := _player.global_position
+	Input.action_press("move_back")
+	await _wait(3.0)
+	_check(_player.global_position.distance_to(at) < 0.1 and bottle.charge == 0, "na chuva, ele espera parado")
+	Input.action_release("move_back")
+	await _wait(_bag.config.rain_time)
+	_check(bottle.is_full() and not _player.is_occupied(), "e a garrafa enche")
+	weather.load_state({"state": 0.0, "time_left": 900.0, "strength": 1.0, "clouds": 0.0, "rain": 0.0, "wetness": 0.0})
+
+
+func _test_interruption() -> void:
+	await _place(CLEARING)
+	var bottle := _bag.bottle()
+	_player.thirst._set_value(30.0)
+	await _tap(&"use_bottle")
+	await _wait(0.4)
+	_player.health.take(BITE, _player.global_position)
+	await _wait(0.1)
+	_check(not _player.is_occupied() and bottle.charge == 3 and _player.get_node("Body")._held == null, "um golpe interrompe, e o gole não se perde")
+	_player.health.revive()
+	await _wait(1.0)
+
+
+func _test_drop() -> void:
+	_bag.clear()
+	await _place(CLEARING)
+	_bag.add(_data("water_bottle"), 1)
+	_bag.add(_data("letter"))
+	_player.drop(_bag.find("letter"))
+	_check(_bag.find("letter") != null, "a carta não se larga")
+	_player.drop(_bag.bottle())
+	await _wait(0.4)
+	_check(_bag.bottle() == null and _items.save_dropped().size() == 1, "larga a garrafa no chão")
+	_check(_player.interactor.target is PickupItem and (_player.interactor.target as PickupItem).data.id == &"water_bottle", "ela fica ao alcance")
+	await _tap(&"interact")
+	await _wait(2.8)
+	_check(_bag.bottle() != null and _bag.bottle().charge == 1 and _items.save_dropped().is_empty(), "e volta com a mesma água")
+
+
+## Revista a mala e o rádio de vários lados, chegando a pé.
+func _test_stashes() -> void:
+	for id: String in ["suitcase", "radio"]:
+		var stash := _stash(id)
+		var reached := 0
+		for turn in 8:
+			stash.reset()
+			_bag.clear()
+			_bag.has_bundle = true
+			_bag.changed.emit()
+			var away := Vector2.from_angle(turn * TAU / 8.0) * 0.95
+			await _place(Vector2(stash.global_position.x, stash.global_position.z) + away, atan2(away.x, away.y))
+			if _player.interactor.target != stash:
+				continue
+			await _tap(&"interact")
+			await _wait(3.0)
+			if stash.remaining.is_empty() and not _player.is_occupied():
+				reached += 1
+		_check(reached >= 5, "%s: dá para revistar por %d de 8 lados" % [id, reached])
+	_check(_bag.find("radio_wire") != null and _bag.find("radio_plate") != null, "o rádio dá o fio e a chapa")
+	# Bolsos quase cheios: leva o que cabe; o resto espera.
+	var case := _stash("suitcase")
+	case.reset()
+	_bag.clear()
+	_bag.add(_data("water_bottle"))
+	_bag.add(_data("stone"))
+	var taken := case.search(_bag)
+	_check(taken.size() == 5 and case.remaining.size() == 5, "sem espaço para o dinheiro, ele fica na mala (%d e %d)" % [taken.size(), case.remaining.size()])
+	_check(case.collision_layer != 0, "e a mala continua se oferecendo")
+	var message := (_main.get_node("Hud") as Hud)
+	message._on_searched(case, taken)
+	_check((message.get_node("%Warning") as Label).text == "Pegou: Tecido (3), Carta de Emanuelle, Chave do apartamento. O resto não coube.", "a tela conta o que veio (%s)" % (message.get_node("%Warning") as Label).text)
+	# Sem lugar nenhum, o rádio ainda conta que está mudo.
+	var radio := _stash("radio")
+	radio.reset()
+	_player.searched.emit(radio, radio.search(_bag))
+	var said := (message.get_node("%Warning") as Label).text
+	_check(radio.remaining.size() == 2 and said == "O rádio não vai chamar ninguém. Mas tem peças. Não cabe na bolsa.", "com a bolsa cheia, o rádio ainda diz que está mudo (%s)" % said)
+	_bag.make_bundle()
+	_check(radio.search(_bag).size() == 2, "com a trouxa, as duas peças vêm")
+	for id: String in ["radio_wire", "radio_plate"]:
+		_bag.remove(_bag.find(id))
+	_check(case.search(_bag).size() == 5 and case.collision_layer == 0, "com a trouxa, leva o resto, e a mala vazia se cala")
+
+
+func _test_panel() -> void:
+	_bag.clear()
+	await _place(CLEARING)
+	_bag.add(_data("water_bottle"), 2)
+	_bag.add(_data("cloth"))
+	_bag.add(_data("cloth"))
+	await _press(&"bag")
+	_check(_panel.visible and not paused, "a bolsa abre sem pausar")
+	var clock: DayCycle = _main.get_node("DayCycle")
+	var hour := clock.elapsed
+	var at := _player.global_position
+	for action: StringName in [&"move_forward", &"jump", &"crouch", &"interact"]:
+		await _tap(action)
+	Input.action_press("move_forward")
+	await _wait(0.5)
+	Input.action_release("move_forward")
+	_check(_player.global_position.distance_to(at) < 0.05 and not _player.posture.is_low(), "aberta, ele não anda, pula nem agacha")
+	_check(clock.elapsed > hour + 0.5, "mas o tempo corre")
+	_check(_shown() == ["Use", "Fill", "Drop"], "a garrafa oferece beber, encher e largar (%s)" % ", ".join(_shown()))
+	_check((_panel.get_node("%Fill") as Button).disabled, "encher só perto da água ou na chuva")
+	_player.thirst._set_value(30.0)
+	(_panel.get_node("%Use") as Button).pressed.emit()
+	await _wait(_bag.config.sip_time + 0.2)
+	_check(_bag.bottle().charge == 1 and _panel.visible, "bebe pela bolsa")
+	_panel._choose(_bag.find("cloth"))
+	_check(_shown() == ["Bundle", "Drop"], "o tecido oferece a trouxa (%s)" % ", ".join(_shown()))
+	(_panel.get_node("%Bundle") as Button).pressed.emit()
+	await _wait(0.1)
+	_check(_bag.has_bundle and _panel.get_node("%Tiles").get_child_count() == 7, "a trouxa aparece em novos espaços")
+	# O mesmo botão que fecha no controle também agacha.
+	var close := InputEventAction.new()
+	close.action = &"ui_cancel"
+	close.pressed = true
+	Input.parse_input_event(close)
+	Input.action_press("crouch")
+	await _wait(0.05)
+	Input.action_release("crouch")
+	await _wait(0.7)
+	_check(not _panel.visible and not _player.posture.is_low(), "fechar não faz agachar")
+	await _tap(&"crouch")
+	await _wait(0.7)
+	_check(_player.posture.is_low(), "e logo ele volta a obedecer")
+	await _tap(&"crouch")
+	await _wait(0.7)
+	await _press(&"bag")
+	_player.health.take(BITE, _player.global_position)
+	await _wait(0.1)
+	_check(not _panel.visible and not _player.is_browsing, "um golpe fecha a bolsa")
+	_player.health.revive()
+	await _wait(1.0)
+
+
+func _test_save() -> void:
+	_clean()
+	_game.open(FOLDER)
+	_bag.clear()
+	for id: String in ["suitcase", "radio"]:
+		_stash(id).reset()
+	_items.load_dropped([])
+	_items.load_state([])
+	await _place(CLEARING)
+	# Pega a garrafa do cenário, larga uma pedra e revista parte da mala.
+	_items.get_node("WaterBottle").free()
+	_bag.add(_data("water_bottle"), 2)
+	_bag.add(_data("stone"))
+	_stash("suitcase").search(_bag)
+	_player.drop(_bag.find("stone"))
+	await _wait(0.2)
+	var place: Vector3 = _dropped()[0].global_position
+	_game.save("Teste")
+	var bag := _bag.save_state()
+	# Depois do ponto, muda tudo e morre.
+	_player.drop(_bag.bottle())
+	_bag.make_bundle()
+	_stash("suitcase").search(_bag)
+	_stash("radio").search(_bag)
+	_dropped()[0].free()
+	await _wait(0.2)
+	_player.health._set_value(0.0, "CAUSE_SNAKE")
+	await _wait(Respawn.PAUSE + 0.4)
+	_check(_bag.save_state() == bag, "a morte devolve a bolsa do ponto")
+	_check(_stash("suitcase").remaining.size() == 5 and _stash("radio").remaining.size() == 2, "a mala e o rádio também voltam")
+	_check(_dropped().size() == 1 and _dropped()[0].global_position.distance_to(place) < 0.01, "o que foi largado antes está lá; o de depois, não")
+	_check(not _items.has_node("WaterBottle"), "e a garrafa não se repete no mapa")
+	# Outra partida, pelo disco.
+	_main.free()
+	await _open_game()
+	_game.open(FOLDER)
+	_game.resume()
+	await _wait(0.3)
+	_check(_bag.save_state() == bag and _bag.bottle().charge == 2, "ao continuar pelo disco, a bolsa é a mesma")
+	_check(_dropped().size() == 1 and _stash("suitcase").remaining.size() == 5, "com o chão e a mala iguais")
+	# Ponto antigo, de antes da bolsa.
+	var old: Dictionary = _game._current.duplicate(true)
+	for key: String in ["bag", "dropped", "stashes"]:
+		old.erase(key)
+	old.taken = ["WaterBottle", "Tapereba1"]
+	_check(_game._is_valid(old), "um ponto de antes da bolsa continua válido")
+	_game._current = old
+	_game.restore()
+	_check(_items.has_node("WaterBottle") and not _items.has_node("Tapereba1"), "nele, a garrafa volta ao mapa; a fruta comida, não")
+	_check(_bag.stacks.is_empty() and _dropped().is_empty() and _stash("suitcase").remaining.size() == 10, "com a bolsa vazia e a mala cheia")
+	# Pontos estragados.
+	for damage: Array in [
+		["item desconhecido", func(state: Dictionary) -> void: state.bag["items"][0][0] = "../x"],
+		["quantidade zero", func(state: Dictionary) -> void: state.bag["items"][0][1] = 0.0],
+		["sem o chão", func(state: Dictionary) -> void: state.erase("dropped")],
+		["mala com lixo", func(state: Dictionary) -> void: state.stashes.suitcase = [3.0]],
+	]:
+		var broken: Dictionary = _game._found.duplicate(true)
+		damage[1].call(broken)
+		_check(_game._is_valid(_game._found) and not _game._is_valid(broken), "recusa um ponto com %s" % damage[0])
+
+
+func _open_game() -> void:
+	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await physics_frame
+	_player = _main.get_node("Player")
+	_bag = _player.inventory
+	_items = _main.get_node("FirstArea/Items")
+	_panel = _main.get_node("BagPanel")
+	_game = _main.get_node("SaveGame")
+	_player.bag_full.connect(func() -> void: _events.append("cheia"))
+	_player.bottle_empty.connect(func() -> void: _events.append("vazia"))
+	await _wait(0.5)
+
+
+func _data(id: String) -> ItemData:
+	return ItemData.by_id(id)
+
+
+func _stash(id: String) -> Stash:
+	for stash: Stash in get_nodes_in_group(Stash.GROUP):
+		if stash.id == id:
+			return stash
+	return null
+
+
+func _dropped() -> Array[Node]:
+	return _items._dropped()
+
+
+## Nomes dos botões à vista, fora o de fechar.
+func _shown() -> Array[String]:
+	var names: Array[String] = []
+	for button: String in ["Bundle", "Use", "Fill", "Drop"]:
+		if (_panel.get_node("%" + button) as Button).visible:
+			names.append(button)
+	return names
+
+
+## Põe um item no chão, à frente dele.
+func _spawn(id: String) -> PickupItem:
+	var item: PickupItem = _data(id).scene().instantiate()
+	var body: PlayerBody = _player.get_node("Body")
+	item.position = _ground(_player.global_position + body.forward() * 0.8) + Vector3.UP * 0.05
+	_main.add_child(item)
+	return item
+
+
+func _ground(at: Vector3) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(at.x, 8.5 if Vector2(at.x, at.z).distance_to(SHELTER) < 5.0 else 40.0, at.z), Vector3(at.x, -10, at.z), 1)
+	return _player.get_world_3d().direct_space_state.intersect_ray(ray).position
+
+
+func _place(at: Vector2, yaw := 0.0) -> void:
+	_player.velocity = Vector3.ZERO
+	_player.global_position = _ground(Vector3(at.x, 0, at.y)) + Vector3.UP * 0.05
+	(_player.get_node("Body") as Node3D).rotation = Vector3(0, yaw + PI, 0)
+	(_player.get_node("CameraRig") as CameraRig).yaw = yaw
+	_player.reset_physics_interpolation()
+	await _wait(0.6)
+
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await _wait(0.05)
+	Input.action_release(action)
+	await physics_frame
+
+
+func _hold(action: StringName) -> void:
+	Input.action_press(action)
+	await _wait(_bag.config.hold_time + 0.1)
+	Input.action_release(action)
+	await physics_frame
+
+
+## Um evento de verdade, para quem escuta _input.
+func _press(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _wait(0.05)
+
+
+func _wait(seconds: float) -> void:
+	for i in int(seconds * 60.0):
+		await physics_frame
+
+
+func _clean() -> void:
+	var folder := DirAccess.open(FOLDER)
+	if folder:
+		for file in folder.get_files():
+			folder.remove(file)
+		DirAccess.remove_absolute(FOLDER)
+
+
+func _check(ok: bool, text: String) -> void:
+	print(("ok     " if ok else "FALHA  ") + text)
+	_failures += 0 if ok else 1

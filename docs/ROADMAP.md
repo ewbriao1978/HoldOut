@@ -21,6 +21,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | — | Planejamento da experiência | Concluído |
 | 9 | Salvamento | Concluída |
 | 10 | Dia, noite e chuva | Concluída |
+| 11 | Inventário e destroços | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -164,13 +165,18 @@ A luz muda ao longo do dia, a noite tem lua e estrelas, e a chuva vem com aviso.
 
 Ficou para depois: encher a garrafa (Fase 11), molhar-se e sentir frio (Fase 12), apagar o fogo (Fase 13), a golias caçar à noite (Fase 14) e a fenda alagada (Fase 16).
 
+## Fase 11: inventário e destroços
+
+O que se pega vai para a bolsa. A mala e o rádio podem ser revistados, e a garrafa leva água para longe do igarapé. As regras estão em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#inventário).
+
+Ficou para depois: kit de primeiros socorros (Fase 12); isqueiro, canivete, fabricação e uso de galhos, pedras, dinheiro e peças do rádio (Fase 13).
+
 ## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
 
 | Fase | Conteúdo | Pronta quando |
 |---|---|---|
-| 11 | **Inventário e destroços:** bolsa, mala, garrafa, rádio | O que se pega tem uso |
 | 12 | **O corpo:** valores planejados, dor, temperatura, cansaço, reserva e curativos | A simulação dá os resultados esperados, e o jogador percebe os sinais sem ler números |
 | 13 | **Fogo, abrigo e fabricação** | Dá para passar uma noite na região 1 |
 | 14 | **Ameaças, plantas e diário** na região 1 | Cobras e aranhas avançam, com aviso; descobertas ficam registradas |
