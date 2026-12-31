@@ -2,6 +2,22 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.10.0 (31/12/2026)
+
+### Adicionado
+
+- Sede e fome (Fase 8A), com barras, avisos em três níveis e postura abatida antes de a vida cair.
+- Beber com a mão em qualquer água ao alcance.
+- Taperebá: seis pontos com frutas caídas, que se comem na hora.
+- Morte por desidratação e por fome, com a causa na tela.
+- Teste `test_needs.gd`.
+
+### Corrigido
+
+- O abalo depois de uma picada durava um quadro, em vez de 0,6 s.
+- A vida voltava a subir assim que o veneno passava, sem a espera de 12 s.
+- Morrer durante uma coleta deixava o personagem preso a ela na volta.
+
 ## 0.9.0 (31/12/2026)
 
 ### Adicionado

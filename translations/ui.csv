@@ -1,8 +1,10 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up   Mouse: camera   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/comer/beber   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/eat/drink   Mouse: camera   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 HUD_HEALTH,Vida,Health
+HUD_THIRST,Água,Water
+HUD_HUNGER,Comida,Food
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
 WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position
 WARNING_NO_CRAWL_IN_WATER,Não dá para rastejar na água,Cannot crawl in water
@@ -19,3 +21,16 @@ NOTICE_SPIDER_BITE,Mordida de aranha-golias!,Goliath birdeater bite!
 DEATH_TITLE,Você morreu,You died
 CAUSE_SNAKE,Causa: picada de jararaca,Cause: lancehead bite
 CAUSE_SPIDER,Causa: mordida de aranha-golias,Cause: goliath birdeater bite
+PROMPT_DRINK,[{button}] Beber,[{button}] Drink
+PROMPT_EAT,[{button}] Comer: {item},[{button}] Eat: {item}
+NOTICE_ATE,Comeu: {item},Ate: {item}
+NOTICE_NOT_HUNGRY,Sem fome agora,Not hungry right now
+ITEM_TAPEREBA,Taperebá,Hog plum
+NOTICE_THIRST_LOW,A boca está secando,My mouth is getting dry
+NOTICE_THIRST_CRITICAL,Preciso de água logo,I need water soon
+NOTICE_THIRST_EMPTY,A falta de água está me matando,I am dying of thirst
+NOTICE_HUNGER_LOW,O estômago ronca,My stomach growls
+NOTICE_HUNGER_CRITICAL,Preciso comer alguma coisa,I need to eat something
+NOTICE_HUNGER_EMPTY,O corpo não aguenta mais sem comida,My body cannot go on without food
+CAUSE_THIRST,Causa: desidratação,Cause: dehydration
+CAUSE_HUNGER,Causa: fome,Cause: starvation

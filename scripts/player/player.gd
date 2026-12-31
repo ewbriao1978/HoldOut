@@ -10,11 +10,15 @@ signal jumped
 ## Emitido quando o jogador pede um pulo e falta força.
 signal jump_denied
 signal landed
+## Emitido quando ele tenta comer sem fome.
+signal not_hungry
 
 ## Folga usada ao procurar um degrau à frente, em metros.
 const STEP_PROBE := 0.06
 ## Tempo de queda, em segundos, até o personagem deixar de rastejar.
 const CRAWL_FALL_TIME := 0.25
+## Acima desta parte do máximo, ele recusa comida.
+const FULL_RATIO := 0.95
 
 @export var config: MovementConfig
 
@@ -33,6 +37,9 @@ var _windup_left := -1.0
 @onready var interactor: Interactor = $Interactor
 @onready var wading: Wading = $Wading
 @onready var health: Health = $Health
+@onready var thirst: Need = $Thirst
+@onready var hunger: Need = $Hunger
+@onready var drinking: Drinking = $Drinking
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -45,6 +52,7 @@ func _ready() -> void:
 	rotation = Vector3.ZERO
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	interactor.picked.connect(_on_picked)
 
 
 func _physics_process(delta: float) -> void:
@@ -57,12 +65,16 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y -= _gravity * delta
 
+	_update_needs(delta)
 	_update_interaction(delta)
 	var direction := _wanted_direction()
 	var look := direction
 	if interactor.is_busy():
 		direction = interactor.approach_direction()
 		look = interactor.facing()
+	elif drinking.is_busy():
+		direction = Vector3.ZERO
+		look = Vector3.ZERO
 	_update_posture()
 	if posture.is_crawling():
 		direction = _crawl(direction, look, delta)
@@ -93,19 +105,42 @@ func return_to(place: Transform3D) -> void:
 	_time_off_floor = 0.0
 	stamina.refill()
 	health.revive()
+	for need: Need in [thirst, hunger]:
+		need.reset()
+		need.set_physics_process(true)
 	reset_physics_interpolation()
 
 
 ## O golpe interrompe o que ele fazia.
 func _on_hurt(_attack: Attack, _from: Vector3) -> void:
 	_windup_left = -1.0
+	drinking.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
+
+
+## Por enquanto não há inventário: o que é comida, ele come na hora.
+func _on_picked(data: ItemData) -> void:
+	hunger.restore(data.nutrition)
+	thirst.restore(data.hydration)
+
+
+## Correr dá mais sede e fome. Sem água ou comida no corpo, a vida cai.
+func _update_needs(delta: float) -> void:
+	for need: Need in [thirst, hunger]:
+		need.effort = need.config.running_factor if is_running else 1.0
+		if need.level == Need.Level.EMPTY:
+			health.drain(need.config.health_loss * delta, need.config.cause_key)
 
 
 func _on_died(_cause_key: String) -> void:
 	is_running = false
 	_has_fallen = false
+	drinking.cancel()
+	if interactor.is_busy():
+		interactor.cancel()
+	for need: Need in [thirst, hunger]:
+		need.set_physics_process(false)
 
 
 ## Sem comando: para, cai se estiver no ar e se deita quando puder.
@@ -126,16 +161,30 @@ func _wanted_direction() -> Vector3:
 	return Basis(Vector3.UP, _camera_rig.yaw) * Vector3(input.x, 0.0, input.y)
 
 
-## Verdadeiro quando o corpo está livre para pegar algo.
+## Verdadeiro enquanto pega algo ou bebe.
+func is_occupied() -> bool:
+	return interactor.is_busy() or drinking.is_busy()
+
+
+## Verdadeiro quando o corpo está livre para pegar algo ou beber.
 func can_interact() -> bool:
-	return not health.is_dead and is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
+	return not health.is_dead and not drinking.is_busy() and is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
 
 
 func _update_interaction(delta: float) -> void:
-	if interactor.is_busy() and _time_off_floor > CRAWL_FALL_TIME:
+	if is_occupied() and _time_off_floor > CRAWL_FALL_TIME:
 		interactor.cancel()
+		drinking.cancel()
 	interactor.step(delta)
-	if Input.is_action_just_pressed("interact") and can_interact():
+	# Um item ao alcance tem preferência sobre a água.
+	drinking.step(delta, interactor.target == null and can_interact())
+	if not Input.is_action_just_pressed("interact") or not can_interact():
+		return
+	if interactor.target == null:
+		drinking.start()
+	elif interactor.target.data.is_food() and hunger.ratio() > FULL_RATIO:
+		not_hungry.emit()
+	else:
 		interactor.pick()
 
 
@@ -149,7 +198,7 @@ func _update_posture() -> void:
 		posture.rise(_body.basis)
 	if not is_on_floor() or _windup_left >= 0.0 or _denied_time_left > 0.0 or posture.transition_left > 0.0:
 		return
-	if interactor.is_busy():
+	if is_occupied():
 		return
 	if Input.is_action_just_pressed("crouch"):
 		var wanted := Posture.Kind.CROUCHING
@@ -196,7 +245,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 		and direction.length() > 0.5
 		and stamina.can_run()
 		and not posture.is_low()
-		and not interactor.is_busy()
+		and not is_occupied()
 		and _denied_time_left <= 0.0
 		and not health.is_staggered()
 	)
@@ -206,7 +255,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 
 func _try_jump() -> void:
 	# No ar, o pedido é ignorado: não é falta de força, é falta de chão.
-	if interactor.is_busy() or _windup_left >= 0.0 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.5:
+	if is_occupied() or _windup_left >= 0.0 or _time_off_floor > config.ledge_tolerance or velocity.y > 0.5:
 		return
 	if posture.is_low():
 		# Abaixado, o botão de pulo serve para se levantar.

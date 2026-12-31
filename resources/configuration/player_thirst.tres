@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NeedConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/need_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+starting = 65.0
+minutes_to_empty = 30.0
+running_factor = 2.0
+low_key = "NOTICE_THIRST_LOW"
+critical_key = "NOTICE_THIRST_CRITICAL"
+empty_key = "NOTICE_THIRST_EMPTY"
+health_loss = 0.17
+cause_key = "CAUSE_THIRST"

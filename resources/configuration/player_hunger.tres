@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NeedConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/need_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+starting = 75.0
+minutes_to_empty = 60.0
+running_factor = 1.5
+low_key = "NOTICE_HUNGER_LOW"
+critical_key = "NOTICE_HUNGER_CRITICAL"
+empty_key = "NOTICE_HUNGER_EMPTY"
+health_loss = 0.08
+cause_key = "CAUSE_HUNGER"

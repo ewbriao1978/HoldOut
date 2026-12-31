@@ -175,6 +175,17 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Alternativas:** um modelo pronto, com licença a registrar; ou escultura manual.
 **Limite:** o rosto não tem expressões: não pisca nem abre a boca.
 
+### T26. Sede e fome no mesmo script, com valores em Resource
+
+**Motivo:** as regras são iguais e só os números mudam. `Need` não conhece a vida: o jogador liga os dois.
+**Alternativa:** um nó central com todos os indicadores. Cresceria a cada sistema novo.
+**Limite:** serve a indicadores que só caem com o tempo; temperatura e dor pedirão regras próprias.
+
+### T27. Beber por raios à frente do corpo
+
+**Motivo:** funciona em qualquer água da camada `water`, sem marcar pontos no mapa.
+**Alternativa:** áreas de bebida postas à mão, uma por lugar.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -191,6 +202,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 |---|---|
 | Valores de movimento e stamina, a ajustar jogando | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#movimento) |
 | Valores de vida, veneno e distâncias dos bichos | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#vida-e-ferimentos) |
+| Valores de sede, fome e alimentos | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#sede-e-fome) |
 | Plano da sobrevivência | [ROADMAP.md](ROADMAP.md#plano-da-sobrevivência-proposta) |
 | Ajustes na lista de espécies | [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora) |
 

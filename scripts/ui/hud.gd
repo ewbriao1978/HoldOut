@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Barras de vida e de stamina, avisos e comando para pegar itens.
+## Barras de vida, água, comida e stamina, avisos e comando do botão de ação.
 ## Só escuta os Signals do jogador; nenhuma regra do jogo fica aqui.
 
 const NORMAL_COLOR := Color(0.86, 0.84, 0.72)
@@ -8,6 +8,7 @@ const TIRED_COLOR := Color(0.90, 0.48, 0.22)
 const HEALTHY_COLOR := Color(0.72, 0.80, 0.62)
 const CRITICAL_COLOR := Color(0.84, 0.24, 0.17)
 const POISONED_COLOR := Color(0.66, 0.68, 0.22)
+const NEED_COLORS: Array[Color] = [NORMAL_COLOR, TIRED_COLOR, CRITICAL_COLOR, CRITICAL_COLOR]
 const WARNING_SECONDS := 2.0
 ## Altura do comando acima do item, em metros.
 const PROMPT_LIFT := 0.22
@@ -23,6 +24,8 @@ var _using_gamepad := false
 
 @onready var _bar: ProgressBar = %StaminaBar
 @onready var _health_bar: ProgressBar = %HealthBar
+@onready var _thirst_bar: ProgressBar = %ThirstBar
+@onready var _hunger_bar: ProgressBar = %HungerBar
 @onready var _pain: TextureRect = %Pain
 @onready var _death: ColorRect = %Death
 @onready var _cause: Label = %Cause
@@ -46,6 +49,10 @@ func _ready() -> void:
 	player.health.hurt.connect(_on_hurt)
 	player.health.died.connect(_on_died)
 	player.health.revived.connect(_on_revived)
+	player.drinking.available_changed.connect(_on_water_changed)
+	player.not_hungry.connect(_show_warning.bind("NOTICE_NOT_HUNGRY"))
+	_watch_need(player.thirst, _thirst_bar)
+	_watch_need(player.hunger, _hunger_bar)
 	_pain.modulate.a = 0.0
 	_death.visible = false
 	_on_health_changed(player.health.value, player.health.config.maximum)
@@ -55,10 +62,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _target == null:
+	if not _prompt.visible:
 		return
+	var place := _target.global_position if _target else player.drinking.water_point
 	var camera := get_viewport().get_camera_3d()
-	var point := camera.unproject_position(_target.global_position + Vector3.UP * PROMPT_LIFT)
+	var point := camera.unproject_position(place + Vector3.UP * PROMPT_LIFT)
 	_prompt.position = point - Vector2(_prompt.size.x / 2.0, _prompt.size.y)
 
 
@@ -68,22 +76,50 @@ func _input(event: InputEvent) -> void:
 	var keyboard := event is InputEventKey or event is InputEventMouse
 	if gamepad != _using_gamepad and (gamepad or keyboard):
 		_using_gamepad = gamepad
-		_on_target_changed(_target)
+		_update_prompt()
 
 
 func _on_target_changed(item: PickupItem) -> void:
 	_target = item
-	_prompt.visible = item != null
-	if item:
-		_prompt.text = tr("PROMPT_PICK_UP").format({
-			"button": tr("BUTTON_INTERACT_GAMEPAD" if _using_gamepad else "BUTTON_INTERACT_KEYBOARD"),
-			"item": tr(item.data.name_key),
-		})
-		_prompt.reset_size()
+	_update_prompt()
+
+
+func _on_water_changed(_is_available: bool) -> void:
+	_update_prompt()
+
+
+## Diz o que o botão de ação faz agora: pegar, comer ou beber.
+func _update_prompt() -> void:
+	_prompt.visible = _target != null or player.drinking.is_available
+	if not _prompt.visible:
+		return
+	var key := "PROMPT_DRINK"
+	if _target:
+		key = "PROMPT_EAT" if _target.data.is_food() else "PROMPT_PICK_UP"
+	_prompt.text = tr(key).format({
+		"button": tr("BUTTON_INTERACT_GAMEPAD" if _using_gamepad else "BUTTON_INTERACT_KEYBOARD"),
+		"item": tr(_target.data.name_key) if _target else "",
+	})
+	_prompt.reset_size()
 
 
 func _on_picked(data: ItemData) -> void:
-	_show_warning(tr("NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
+	_show_warning(tr("NOTICE_ATE" if data.is_food() else "NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
+
+
+## A barra acompanha a necessidade, e um aviso aparece quando ela piora.
+func _watch_need(need: Need, bar: ProgressBar) -> void:
+	var refresh := func(value: float, maximum: float) -> void:
+		bar.max_value = maximum
+		bar.value = value
+	var react := func(level: Need.Level, previous: Need.Level) -> void:
+		bar.self_modulate = NEED_COLORS[level]
+		if level > previous:
+			_show_warning(need.notice_key())
+	need.changed.connect(refresh)
+	need.level_changed.connect(react)
+	refresh.call(need.value, need.config.maximum)
+	bar.self_modulate = NEED_COLORS[need.level]
 
 
 func _on_stamina_changed(value: float, maximum: float) -> void:

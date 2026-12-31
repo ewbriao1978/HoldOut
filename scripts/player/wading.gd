@@ -36,10 +36,19 @@ func speed_factor() -> float:
 func can_crawl(head: Vector3) -> bool:
 	if depth > config.crawl_limit:
 		return false
-	var top := head + Vector3.UP * 0.5
+	return water_at(head, config.crawl_limit) == Vector3.INF
+
+
+## Ponto da superfície perto dali, se a água tiver mais que essa profundidade;
+## Vector3.INF se não houver.
+func water_at(point: Vector3, min_depth: float) -> Vector3:
+	var top := point + Vector3.UP * 0.5
 	var query := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * LOOK_FROM, WORLD_MASK, [_body.get_rid()])
 	var ground := _body.get_world_3d().direct_space_state.intersect_ray(query)
-	return ground.is_empty() or _surface_at(ground.position) - ground.position.y <= config.crawl_limit
+	if ground.is_empty():
+		return Vector3.INF
+	var surface := _surface_at(ground.position)
+	return Vector3(point.x, surface, point.z) if surface - ground.position.y > min_depth else Vector3.INF
 
 
 ## Altura da superfície da água naquele lugar; -INF se não houver água.

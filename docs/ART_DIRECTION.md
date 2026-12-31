@@ -127,6 +127,7 @@ Sugestões ainda não aprovadas:
 | Açaizeiro | *Euterpe oleracea* | 50 | 138 | Coerente; áreas úmidas; consta no guia [7] |
 | Buritizeiro | *Mauritia flexuosa* | 46 | 26 | Coerente; áreas alagadas |
 | Paxiúba | *Socratea exorrhiza* | 10 | 320 | Coerente (sugestão); raízes aparentes; consta no guia [7] |
+| Taperebá | *Spondias mombin* | 8 | 7 | Coerente; fruta no jogo, ainda sem a árvore [12]. Confirmar em guia botânico a queda do fruto maduro |
 | Bacaba | *Oenocarpus bacaba* | 8 | 118 | Coerente (sugestão) |
 | Embaúba | *Cecropia obtusa* | 32 | 67 | Coerente; clareiras e bordas |
 | Helicônia | *Heliconia acuminata* | 21 | 120 | Coerente; sub-bosque |
@@ -150,5 +151,6 @@ Os cipós são um grupo de muitas espécies. O guia [7] traz exemplos, como *Bau
 9. University of the West Indies. *Bothrops atrox*, guia de espécies. [PDF](https://sta.uwi.edu/fst/lifesciences/sites/default/files/lifesciences/images/Bothrops_atrox%20-%20Mapepire%20Balsain%20or%20Fer-de-Lance.pdf)
 10. Live Science. *Goliath birdeater*. [Página](https://www.livescience.com/56525-goliath-birdeater-spider-photos.html)
 11. National Geographic. *Goliath birdeater tarantula*. [Página](https://www.nationalgeographic.com/animals/article/goliath-birdeater-tarantula-worlds-biggest-spider-science)
+12. Embrapa. *Processamento e utilização da polpa de cajá*. Consumo da fruta in natura; lido apenas em resumo de busca. [PDF](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/942997/1/PROCESSAMENTOEUTILIZACAODAPOLPADECAJA.pdf)
 
 **Para aprofundar:** o inventário biológico do parque (Bernard, E., ed., *RAP Bulletin of Biological Assessment* 48, Conservação Internacional) é a melhor fonte de espécies, mas o endereço oficial respondia 404 na data da consulta. O plano de manejo do ICMBio também não foi lido.

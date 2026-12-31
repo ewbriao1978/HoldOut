@@ -56,6 +56,15 @@ func take(attack: Attack, from: Vector3) -> void:
 	_set_value(value - attack.damage, attack.cause_key)
 
 
+## Perda lenta, sem golpe: falta de água ou de comida.
+func drain(amount: float, cause_key: String) -> void:
+	if is_dead:
+		return
+	# Enquanto durar, a recuperação não começa.
+	_time_since_hurt = minf(_time_since_hurt, config.stagger_seconds)
+	_set_value(value - amount, cause_key)
+
+
 ## Volta à vida, sem veneno e com a vida cheia.
 func revive() -> void:
 	is_dead = false
@@ -75,7 +84,8 @@ func _suffer_venom(delta: float) -> void:
 	_venom = _venom.filter(func(dose: Array) -> bool: return dose[1] > 0.0)
 	if _venom.is_empty():
 		venom_changed.emit(false)
-	_time_since_hurt = maxf(_time_since_hurt, config.stagger_seconds)
+	# O abalo do golpe passa, mas a recuperação só conta depois do veneno.
+	_time_since_hurt = minf(_time_since_hurt, config.stagger_seconds)
 	_set_value(value - loss, cause)
 
 

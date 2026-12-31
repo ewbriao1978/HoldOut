@@ -40,6 +40,8 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Interactor (Node)         interactor.gd: escolha do item e coleta
 ├── Wading (Node)             wading.gd: profundidade da água nos pés
 ├── Health (Node)             health.gd: vida, veneno e morte
+├── Thirst, Hunger (Node)     need.gd: o mesmo script, com valores diferentes
+├── Drinking (Node)           drinking.gd: acha a água à frente e conduz os goles
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
@@ -133,7 +135,17 @@ Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalCo
 4. `Health` emite `hurt`. `Wounds` desenha a marca, `hud.gd` mostra o aviso e `player.gd` interrompe a coleta.
 5. Sem vida, `Health` emite `died` com a causa. `hud.gd` a mostra, e `Respawn` devolve o personagem à clareira.
 
-`Health` não conhece os bichos: uma queda ou a fome poderão usar o mesmo caminho.
+`Health` não conhece os bichos: uma queda poderá usar o mesmo caminho. Perdas lentas, como a sede e a fome, usam `health.drain()`.
+
+### O caminho da sede
+
+1. `Need` baixa o valor a cada instante e emite `changed`. Ao cruzar um limite, emite `level_changed`; `hud.gd` muda a cor da barra e mostra o aviso.
+2. Perto da água, `Drinking` emite `available_changed`, e `hud.gd` mostra o comando. A água é achada por `Wading`, com raios.
+3. O jogador aperta E. `Drinking` emite `started`; `player_body.gd` abaixa o corpo e leva a mão da água à boca com a cinemática inversa.
+4. A cada gole, `Drinking` repõe a sede e emite `gulped`.
+5. Vazia, `player.gd` chama `health.drain()` com a causa.
+
+`Need` não conhece a vida nem a comida. Um novo indicador simples, como o cansaço, pode usar o mesmo script com outro `.tres`. Uma comida nova é um `ItemData` com `nutrition` ou `hydration`.
 
 ### O caminho de um pulo
 
@@ -170,6 +182,10 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `venom_changed(is_poisoned)` | Health | Hud |
 | `died(cause_key)` | Health | Player, Respawn, Hud |
 | `revived` | Health | Wounds, Hud |
+| `changed`, `level_changed` | Thirst, Hunger | Hud |
+| `not_hungry` | Player | Hud |
+| `available_changed` | Drinking | Hud |
+| `started`, `gulped`, `ended` | Drinking | Body |
 | `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
 | `landed` | Player | Body |
 | `changed(kind, previous)` | Posture | Body |
@@ -178,7 +194,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `target_changed(item)` | Interactor | Hud |
 | `reach_started(item, reach)` | Interactor | Body |
 | `grabbed(item)` | Interactor | Body |
-| `picked(data)` | Interactor | Hud |
+| `picked(data)` | Interactor | Player, Body, Hud |
 | `gave_up` | Interactor | Hud, Body |
 | `jump_started` | Player | Body |
 | `jumped` | Player | Body |
@@ -260,6 +276,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_place.gd` | Primeira área: caminhos, floresta, igarapé, câmera entre troncos, limites e ladeiras |
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
+| `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

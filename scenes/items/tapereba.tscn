@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/tapereba.tres" id="data"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stone_normal.png" id="normal"]
+
+[sub_resource type="StandardMaterial3D" id="Peel"]
+albedo_color = Color(1, 0.5, 0.03, 1)
+roughness = 0.42
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("normal")
+uv1_scale = Vector3(9, 9, 9)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Stem"]
+albedo_color = Color(0.2, 0.13, 0.07, 1)
+
+[sub_resource type="SphereMesh" id="Fruit"]
+material = SubResource("Peel")
+radius = 0.014
+height = 0.038
+radial_segments = 14
+rings = 8
+
+[sub_resource type="SphereMesh" id="Scar"]
+material = SubResource("Stem")
+radius = 0.003
+height = 0.003
+radial_segments = 6
+rings = 3
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.12
+
+[node name="Tapereba" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Fruit1" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.034, 0)
+rotation_degrees = Vector3(85, 155, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit1"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")
+
+[node name="Fruit2" type="MeshInstance3D" parent="."]
+position = Vector3(0.034, -0.034, 0.012)
+rotation_degrees = Vector3(76, 202, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit2"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")
+
+[node name="Fruit3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.02, -0.034, 0.033)
+rotation_degrees = Vector3(100, 79, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit3"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")
+
+[node name="Fruit4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.034, -0.034, -0.012)
+rotation_degrees = Vector3(75, 34, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit4"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")
+
+[node name="Fruit5" type="MeshInstance3D" parent="."]
+position = Vector3(0.012, -0.034, -0.034)
+rotation_degrees = Vector3(71, 205, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit5"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")
+
+[node name="Fruit6" type="MeshInstance3D" parent="."]
+position = Vector3(0.004, -0.010, 0.004)
+rotation_degrees = Vector3(105, 148, 0)
+mesh = SubResource("Fruit")
+
+[node name="Scar" type="MeshInstance3D" parent="Fruit6"]
+position = Vector3(0, 0.0185, 0)
+mesh = SubResource("Scar")

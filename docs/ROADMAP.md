@@ -17,6 +17,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 6C | Lugar: igarapé | Concluída |
 | 6D | Lugar: clareira do acidente | Concluída |
 | 7 | Vida: primeiros bichos | Concluída |
+| 8A | Sobrevivência: sede e fome | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -140,7 +141,7 @@ Pronta quando:
 
 ## Plano da sobrevivência (proposta)
 
-Nada disto está implementado nem autorizado. Os números são ponto de partida para ajustar jogando.
+A 8A está implementada, com valores provisórios. As demais não estão autorizadas.
 
 | Etapa | Conteúdo | Pronta quando |
 |---|---|---|
@@ -153,10 +154,11 @@ Como encaixa no que existe:
 
 - cada indicador é um nó do personagem, como `Stamina` e `Health`, com valores em `.tres`;
 - a falta prolongada tira vida por `Health`, com a sua própria causa na tela;
+- as frutas não voltam a nascer; a reposição depende da duração do dia;
 - `Stamina` recebe um limite máximo variável; hoje ele é fixo;
 - a fome só machuca depois de muito tempo, com avisos do corpo antes: respiração, postura e tom de pele.
 
-A decidir com o Eduardo: a duração de um dia no jogo, que define o ritmo de fome e sede, e se a água do igarapé pode fazer mal.
+A decidir com o Eduardo: a duração de um dia no jogo, que define o ritmo de fome e sede, e se a água do igarapé pode fazer mal. Na 8A, ela é segura.
 
 **Recomendação:** fazer o salvamento logo após a 8A. Com risco de morte, perder o progresso passa a pesar.
 

@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -141,6 +141,25 @@ Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se so
 | Stamina | Fôlego para esforços curtos |
 | Reserva nutricional | Condição do organismo no longo prazo |
 | Cansaço | Necessidade de dormir |
+
+### Sede e fome
+
+**Implementado (Fase 8A). Proposta:** todos os valores, a ajustar jogando.
+
+| Regra | Sede | Fome |
+|---|---|---|
+| Começa com | 65 de 100 | 75 de 100 |
+| De cheia a vazia | 30 min | 60 min |
+| Correndo, cai | 2 vezes mais depressa | 1,5 vez |
+| Primeiro aviso | Abaixo de 40 | Abaixo de 40 |
+| Aviso grave e postura abatida | Abaixo de 15 | Abaixo de 15 |
+| Vazia, tira de vida | 0,17 por segundo (cerca de 10 min) | 0,08 por segundo (cerca de 20 min) |
+
+- **Beber:** E, de pé ou agachado, com a água à frente. Três goles de 12, em pouco mais de 4 s. Um golpe interrompe. Um item ao alcance tem preferência.
+- **Comer:** sem inventário, a fruta é comida ao ser pega. O taperebá dá 18 de comida e 5 de água. Sem fome, o personagem recusa e a fruta fica.
+- As frutas não voltam a nascer. Vazias, a sede e a fome impedem a recuperação da vida.
+
+Os valores ficam em `player_thirst.tres`, `player_hunger.tres` e `player_drink.tres`, em `resources/configuration/`, e na fruta, em `resources/items/tapereba.tres`.
 
 Conceitos que não podem ser confundidos:
 

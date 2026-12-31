@@ -18,6 +18,12 @@ const CROUCH_BLEND := 0.3
 const TOE_CLEARANCE := 0.015
 ## Distância entre o punho e o centro da palma, em metros.
 const PALM := 0.10
+## Lugar da boca em relação ao osso da cabeça, em metros.
+const MOUTH := Vector3(0.0, 0.05, 0.11)
+## Tempo para levar a comida do chão à boca, em segundos.
+const EAT_RAISE_TIME := 0.55
+## Parte da animação de pegar em que a mão está mais baixa.
+const PICK_LOWEST := 0.45
 const PICK_ANIMATIONS: Dictionary[Interactor.Reach, StringName] = {
 	Interactor.Reach.LOW: &"pick_low",
 	Interactor.Reach.MID: &"pick_mid",
@@ -39,6 +45,11 @@ var _hand_target: Node3D
 var _arm_tween: Tween
 ## Item para o qual a mão se estende; nulo depois de pego.
 var _reaching_for: PickupItem
+## Quanto a mão já foi do item até a boca, de 0 a 1, ao comer.
+var _to_mouth := 0.0
+var _is_eating := false
+## De onde a mão parte ao levar a comida à boca.
+var _grab_point := Vector3.ZERO
 
 @onready var _player: Player = owner
 # Os filhos ficam prontos antes do pai; por isso a busca é direta, sem _player.stamina.
@@ -47,11 +58,17 @@ var _reaching_for: PickupItem
 @onready var _wading: Wading = owner.get_node("Wading")
 @onready var _model: Node3D = $Model
 @onready var _interactor: Interactor = owner.get_node("Interactor")
+@onready var _thirst: Need = owner.get_node("Thirst")
+@onready var _hunger: Need = owner.get_node("Hunger")
+@onready var _drinking: Drinking = owner.get_node("Drinking")
 @onready var _animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
 @onready var _skeleton: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
 @onready var _toes: Array[int] = [_skeleton.find_bone("LeftToes"), _skeleton.find_bone("RightToes")]
 @onready var _breath: AudioStreamPlayer3D = $Breath
 @onready var _denied_sound: AudioStreamPlayer3D = $DeniedSound
+@onready var _gulp_sound: AudioStreamPlayer3D = $GulpSound
+@onready var _bite_sound: AudioStreamPlayer3D = $BiteSound
+@onready var _head: int = _skeleton.find_bone("Head")
 
 
 func _ready() -> void:
@@ -60,6 +77,10 @@ func _ready() -> void:
 	_interactor.reach_started.connect(_on_reach_started)
 	_interactor.grabbed.connect(_on_grabbed)
 	_interactor.gave_up.connect(_on_gave_up)
+	_interactor.picked.connect(_on_picked)
+	_drinking.started.connect(_on_drinking_started)
+	_drinking.gulped.connect(_gulp_sound.play)
+	_drinking.ended.connect(_on_drinking_ended)
 	_player.jump_started.connect(_on_jump_started)
 	_player.jumped.connect(_on_jumped)
 	_player.landed.connect(_on_landed)
@@ -74,6 +95,8 @@ func _process(delta: float) -> void:
 	# Desfaz aos poucos o salto de altura causado por um degrau.
 	_step_offset = lerpf(_step_offset, 0.0, 1.0 - exp(-14.0 * delta))
 	position.y = _step_offset
+	if _is_eating:
+		_to_mouth = minf(_to_mouth + delta / EAT_RAISE_TIME, 1.0)
 	_update_animation()
 	_aim_hand()
 	_stir_water(delta)
@@ -117,6 +140,8 @@ func _update_animation() -> void:
 		if _animation.current_animation != "jump_flight":
 			_one_shot_left = 0.0
 			_play("fall", 1.0)
+	elif _drinking.is_busy():
+		_hold_bent()
 	elif _one_shot_left > 0.0:
 		return
 	elif _posture.is_crawling():
@@ -133,7 +158,7 @@ func _update_animation() -> void:
 		else:
 			_play("crouch_walk", speed / CROUCH_ANIMATION_SPEED)
 	elif speed < 0.15:
-		_play("idle_tired" if _stamina.is_tired else "idle", 1.0)
+		_play("idle_tired" if _stamina.is_tired or _is_weak() else "idle", 1.0)
 	elif speed < (RUN_TO_WALK_SPEED if _animation.current_animation == "run" else WALK_TO_RUN_SPEED):
 		# A cadência acompanha a velocidade real, para o pé não deslizar.
 		var backing := _interactor.is_busy() and _player.velocity.dot(forward()) < 0.0
@@ -211,7 +236,11 @@ func _on_reach_started(item: PickupItem, reach: Interactor.Reach) -> void:
 
 ## A IK move o punho. O alvo desconta a palma, na direção atual da mão.
 func _aim_hand() -> void:
-	if _reaching_for:
+	if _drinking.is_busy():
+		_hand_target.global_position = _water_wrist().lerp(_mouth_wrist(), _drinking.hand_raise())
+	elif _is_eating:
+		_hand_target.global_position = _grab_point.lerp(_mouth_wrist(), smoothstep(0.0, 1.0, _to_mouth))
+	elif _reaching_for:
 		var fingers := _hand.global_basis.y.normalized()
 		_hand_target.global_position = _reaching_for.global_position - fingers * PALM
 
@@ -219,11 +248,68 @@ func _aim_hand() -> void:
 func _on_grabbed(item: PickupItem) -> void:
 	_reaching_for = null
 	item.take(_hand.get_node("Palm"))
-	_blend_arm(0.0, 0.35)
+	if item.data.is_food():
+		_is_eating = true
+		_to_mouth = 0.0
+		_grab_point = _hand.global_position
+	else:
+		_blend_arm(0.0, 0.35)
+
+
+func _on_picked(data: ItemData) -> void:
+	if data.is_food():
+		_is_eating = false
+		_bite_sound.play()
+		_blend_arm(0.0, 0.35)
+
+
+## Falta grave de água ou comida: a postura abatida avisa antes de a vida cair.
+func _is_weak() -> bool:
+	return _thirst.level >= Need.Level.CRITICAL or _hunger.level >= Need.Level.CRITICAL
+
+
+func _on_drinking_started() -> void:
+	_play_once(&"pick_crouch" if _posture.is_low() else &"pick_low", 0.0, 0.15)
+	_aim_hand()
+	_arm_ik.active = true
+	_blend_arm(1.0, _drinking.config.bend_time * 0.9)
+
+
+func _on_drinking_ended() -> void:
+	_one_shot_left = 0.0
+	_blend = CROUCH_BLEND
+	_blend_arm(0.0, 0.2)
+
+
+## Abaixa-se com a animação de pegar, segura no ponto mais baixo e se ergue.
+## Só o ritmo muda: saltar de ponto em ponto congelaria a mistura das poses.
+func _hold_bent() -> void:
+	var length := _animation.current_animation_length
+	var config := _drinking.config
+	if _drinking.time > _drinking.duration() - config.rise_time:
+		_animation.speed_scale = (1.0 - PICK_LOWEST) * length / config.rise_time
+		if _arm_ik.influence >= 1.0:
+			_blend_arm(0.0, config.rise_time * 0.6)
+	elif _animation.current_animation_position < PICK_LOWEST * length:
+		_animation.speed_scale = PICK_LOWEST * length / config.bend_time
+	else:
+		_animation.speed_scale = 0.0
+
+
+## Lugar do punho para os dedos tocarem a água.
+func _water_wrist() -> Vector3:
+	return _drinking.water_point - _hand.global_basis.y.normalized() * PALM
+
+
+## Lugar do punho para a palma chegar à boca, vinda de baixo.
+func _mouth_wrist() -> Vector3:
+	var head := _skeleton.global_transform * _skeleton.get_bone_global_pose(_head)
+	return head * (MOUTH + Vector3(0.0, -0.05, 0.06))
 
 
 func _on_gave_up() -> void:
 	_reaching_for = null
+	_is_eating = false
 	_one_shot_left = 0.0
 	_blend_arm(0.0, 0.2)
 

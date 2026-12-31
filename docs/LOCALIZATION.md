@@ -39,9 +39,13 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | `ITEM_` | Itens | `ITEM_WATER_DESCRIPTION` |
 | `ANIMAL_` | Animais | `ANIMAL_JAGUAR_DESCRIPTION` |
 | `PLANT_` | Plantas | `PLANT_ACAI_DESCRIPTION` |
-| `WARNING_` | Avisos ao jogador | `WARNING_TOO_TIRED_TO_JUMP` |
+| `WARNING_` | Comando que não pôde ser feito | `WARNING_TOO_TIRED_TO_JUMP` |
+| `NOTICE_` | Algo que aconteceu ou que o corpo sente | `NOTICE_THIRST_LOW` |
+| `PROMPT_` | Comando disponível | `PROMPT_DRINK` |
+| `BUTTON_` | Nome dos botões | `BUTTON_INTERACT_KEYBOARD` |
+| `DEATH_`, `CAUSE_` | Tela de morte | `CAUSE_THIRST` |
 
-Hoje existem textos `UI_`, `HUD_`, `WARNING_`, `NOTICE_`, `DEATH_` e `CAUSE_`. Os demais são exemplos.
+Ainda não há textos `MENU_`, `ANIMAL_` nem `PLANT_`; nos itens, só os nomes existem.
 
 ## Frases com valores
 

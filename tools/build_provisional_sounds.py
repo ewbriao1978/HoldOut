@@ -39,3 +39,27 @@ save("tired_breath", np.concatenate([breath(0.45, 900, 1900, 0.6, 0.35), silence
                                      breath(0.60, 400, 1100, 0.25, 0.6), silence]))
 # Esforço curto e expiração longa, para o pulo negado.
 save("jump_denied", np.concatenate([breath(0.16, 250, 700, 0.3, 0.8), breath(0.75, 350, 1000, 0.15, 0.7)]))
+
+
+def gulp():
+    """Um gole: a água escorre na mão e desce pela garganta, em tom que cai."""
+    count = int(0.42 * RATE)
+    t = np.arange(count) / RATE
+    pitch = np.where(t < 0.2, 0, 210 - 330 * (t - 0.2))
+    throat = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-(((t - 0.27) / 0.045) ** 2))
+    water = breath(0.42, 1500, 3200, 0.3, 0.22)
+    return 0.55 * throat + water
+
+
+def bite():
+    """Mordida em fruta macia: estalos curtos e abafados, e depois a mastigação."""
+    sound = np.zeros(int(1.0 * RATE))
+    for start, gain in [(0.0, 0.6), (0.34, 0.3), (0.64, 0.24)]:
+        part = breath(0.16, 300, 1300, 0.12, gain)
+        at = int(start * RATE)
+        sound[at:at + len(part)] += part
+    return sound
+
+
+save("gulp", gulp())
+save("bite", bite())
