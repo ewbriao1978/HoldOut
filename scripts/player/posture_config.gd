@@ -18,6 +18,12 @@ extends Resource
 @export var head_radius := 0.2
 ## Altura do centro da cabeça. A folga embaixo deixa passar sobre raízes.
 @export var head_height := 0.38
+## Distância, em metros, entre o centro do corpo e a ponta das botas.
+@export var leg_reach := 1.2
+## Largura e espessura das duas pernas juntas.
+@export var leg_size := Vector2(0.46, 0.24)
+## Altura das pernas na verificação. Embaixo, a folga ignora raízes baixas.
+@export var leg_height := 0.3
 ## Deitado, o corpo gira devagar.
 @export var crawl_turn_rate := 2.5
 @export var crawl_step_height := 0.15

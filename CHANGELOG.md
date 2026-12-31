@@ -2,6 +2,18 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## Não lançado
+
+### Adicionado
+
+- `tools/benchmark.gd`: mede o desempenho em pontos fixos e confere a meta.
+- O teste de fundação acusa traduções diferentes do CSV.
+
+### Corrigido
+
+- Rastejo: as pernas atravessavam paredes em até 85 cm ao deitar, recuar ou girar.
+- Documentos: dimensões do terreno, diferença entre igarapé e rio, decisões desatualizadas e medições de desempenho. Os números antes atribuídos a 1920 × 1080 eram de uma janela menor.
+
 ## 0.6.0 (30/12/2026)
 
 ### Adicionado

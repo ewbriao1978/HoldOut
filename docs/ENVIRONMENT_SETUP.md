@@ -111,16 +111,25 @@ A simplificação vale para o bloco inteiro de plantas. Blocos grandes com alcan
 
 ### Floresta da primeira área
 
-Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, V-Sync desligado, com 1.066 árvores, 20.800 plantas baixas, sombras e colisão. Cada ponto foi medido por 3 segundos.
+```bash
+godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 3   # 3 rodadas
+godot --path . --fullscreen --script res://tools/benchmark.gd                 # 1 rodada, na resolução da tela
+```
 
-| Ponto | 1280 × 720: média / 1% mais lento | 1920 × 1080: média / 1% mais lento |
+**Método:** cinco pontos fixos por 10 s cada e uma corrida de 8 s, com V-Sync desligado e o notebook na tomada. O "1% mais lento" é o percentil 99 do tempo de quadro, convertido em FPS. A meta é 35 FPS em todos os pontos, em 1280 × 720. O comando devolve código 1 se algum ficar abaixo. Rode sozinho, sem testes nem outros programas pesados.
+
+Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, com 1.066 árvores, 20.800 plantas baixas, sombras e colisão.
+
+| Ponto | 1280 × 720, 3 rodadas: média / pior 1% mais lento | 1600 × 900, 1 rodada: média / 1% mais lento |
 |---|---|---|
-| Igarapé | 68 / 63 FPS | 61 / 58 FPS |
-| Mata alta | 64 / 59 FPS | 57 / 53 FPS |
-| Açaizal | 65 / 58 FPS | 58 / 51 FPS |
-| Abrigo | 83 / 75 FPS | 73 / 67 FPS |
-| Mirante | 66 / 62 FPS | 57 / 54 FPS |
-| Correndo pela trilha (6 s) | 70 / 63 FPS | 63 / 57 FPS |
+| Igarapé | 68 / 60 FPS | 57 / 53 FPS |
+| Mata alta | 63 / 58 FPS | 53 / 50 FPS |
+| Açaizal | 64 / 56 FPS | 53 / 48 FPS |
+| Abrigo | 81 / 70 FPS | 68 / 63 FPS |
+| Mirante | 66 / 59 FPS | 53 / 49 FPS |
+| Correndo pela mata | 70 / 60 FPS | 58 / 52 FPS |
+
+A tela usada estava em 1600 × 900. Full HD ainda não foi medido: uma janela maior que a tela é reduzida pelo sistema, sem aviso.
 
 ## Problemas conhecidos
 

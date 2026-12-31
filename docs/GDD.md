@@ -46,7 +46,7 @@ A região se chama **Tumucumaque**. É inspirada na região real das Montanhas d
 
 ### Primeira área
 
-Cerca de 150 × 150 metros, com:
+Cerca de 150 × 150 metros de área jogável, com:
 
 - clareira do acidente e destroços da aeronave;
 - floresta densa e vegetação variada;
@@ -85,6 +85,15 @@ Cerca de 150 × 150 metros, com:
 - **Paredão:** visível de várias partes do mapa; serve de referência para não se perder.
 - **Mirante:** pequena elevação de onde se veem o paredão e a clareira.
 - **Abrigo:** o ponto mais distante da queda, para dar motivo à travessia.
+
+O igarapé e o rio têm papéis opostos e não podem ser confundidos:
+
+| | Igarapé | Rio |
+|---|---|---|
+| Papel | Caminho e fonte de água; atravessado a pé | Limite sul do mapa; não é atravessado |
+| Aparência | Raso, transparente, com cerca de 6 m de largura | Largo, turvo e com correnteza forte |
+| Leito | De 0,3 a 0,5 m abaixo das margens | 1,6 m abaixo da superfície |
+| Acesso | Livre | Bloqueado por um dique de pedras e raízes |
 
 ### Limites do mapa
 

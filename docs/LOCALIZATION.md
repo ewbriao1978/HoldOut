@@ -15,7 +15,7 @@ Nenhum texto visível ao jogador fica escrito em cenas ou scripts. Usa-se uma **
    UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
    ```
 
-2. Ao importar, o Godot gera um arquivo `.translation` por idioma. Esses arquivos vão para o Git. Sem eles, a primeira abertura de um clone novo mostra erros.
+2. Ao importar, o Godot gera um arquivo `.translation` por idioma. Esses arquivos vão para o Git, ao contrário do que a [documentação do Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/version_control_systems.html) recomenda. O motivo está em [T5](DECISIONS.md#t5-traduções-em-csv-com-os-arquivos-compilados-no-git).
 3. O `project.godot` registra só o português e o define como idioma padrão. Por isso, o jogo aparece em português em qualquer sistema.
 
 Nós de interface, como `Label`, traduzem a chave sozinhos. Em scripts, use `tr("CHAVE")`.
@@ -25,6 +25,7 @@ Nós de interface, como `Label`, traduzem a chave sozinhos. Em scripts, use `tr(
 1. Crie uma linha no CSV, com o texto nos dois idiomas. Se o texto tiver vírgula, coloque-o entre aspas.
 2. Abra o editor ou rode `godot --headless --path . --import`.
 3. Use a chave na cena ou no script.
+4. Inclua no mesmo commit o CSV e os dois arquivos `.translation`. O `test_foundation.gd` acusa se eles estiverem diferentes.
 
 ## Nomes das chaves
 

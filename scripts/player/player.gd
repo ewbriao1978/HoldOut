@@ -117,14 +117,22 @@ func _update_posture() -> void:
 
 ## Deitado, o corpo só anda na direção em que aponta. Um pedido para trás
 ## faz recuar sem girar, o que permite sair de uma passagem estreita.
+## Se as pernas baterem ao girar, ele avança em arco até haver espaço.
 func _crawl(direction: Vector3, look: Vector3, delta: float) -> Vector3:
 	if look.length() < 0.1 or posture.transition_left > 0.0:
 		return Vector3.ZERO
 	var backwards := look.normalized().dot(_body.forward()) < -0.5
 	var before := _body.rotation
+	var room := posture.leg_room(_body.basis)
+	if backwards and room < 1.0:
+		return Vector3.ZERO
 	_body.face(-look if backwards else look, posture.config.crawl_turn_rate, delta)
 	if not posture.aim_head(_body.basis):
 		_body.rotation = before
+	elif not backwards and posture.leg_room(_body.basis) < room:
+		_body.rotation = before
+		posture.aim_head(_body.basis)
+		return (_body.forward() + look.normalized()).normalized() * direction.length()
 	return _body.forward() * direction.dot(_body.forward())
 
 

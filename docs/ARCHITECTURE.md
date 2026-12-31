@@ -8,7 +8,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 ├── FirstArea                 scenes/world/first_area.tscn
 │   ├── Terrain               assets/terrain/terrain.scn, gerado por script
 │   │   ├── Ground            colisão: HeightMapShape3D
-│   │   ├── Chunk_0_0 ...     malha visível, em 25 blocos de 40 m
+│   │   ├── Chunk_0_0 ...     malha visível, em 25 blocos de 40 m (200 × 200 m)
 │   │   └── Boulders          rochas, cada uma com sua colisão
 │   ├── River                 superfície provisória do rio
 │   ├── Forest                assets/forest/forest.scn, gerado por script
@@ -47,6 +47,8 @@ Uma mudança em `level.tscn` vale para as duas. No editor, crie outra com **Cena
 ### Terreno
 
 `tools/build_terrain.gd` calcula a altura de cada metro do mapa e grava `terrain.scn`. A mesma tabela de alturas gera a malha visível e a colisão, por isso os pés tocam o chão que se vê. A cor de cada vértice diz ao shader `ground.gdshader` quanto usar de terra, pedra e umidade.
+
+O terreno tem 200 × 200 m, em 5 × 5 blocos de 40 m. A área jogável é a parte central, de 150 × 150 m. Os 25 m de cada lado são cenário, para o jogador nunca ver o fim do mapa.
 
 Para mudar o relevo:
 
@@ -167,7 +169,7 @@ Autoload é um nó que o Godot mantém vivo em todas as cenas. **Hoje não há n
 | `scripts/` | Scripts, agrupados por assunto | Existe |
 | `resources/` | Dados e configurações (`.tres`) | Existe |
 | `assets/` | Modelos, texturas, animações e áudio | Existe |
-| `tools/` | Geradores do personagem e dos sons; o Godot ignora | Existe |
+| `tools/` | Geradores de personagem, terreno, floresta, texturas e sons, e o benchmark; o Godot não importa a pasta | Existe |
 
 Pastas são criadas junto com o primeiro arquivo que as utiliza.
 
@@ -185,7 +187,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 
 | Teste | O que confere |
 |---|---|
-| `test_foundation.gd` | Cena principal e traduções |
+| `test_foundation.gd` | Cena principal, traduções e CSV importado |
 | `test_stamina.gd` | Regras da stamina, isoladas |
 | `test_place.gd` | Primeira área: caminhos, floresta, câmera entre troncos, limites e ladeiras |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |

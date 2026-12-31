@@ -72,6 +72,33 @@ func aim_head(facing: Basis) -> bool:
 	return true
 
 
+## Parte do comprimento das pernas livre atrás do corpo, de 0 a 1.
+##
+## As pernas não têm colisor: um corpo comprido prenderia o personagem nas
+## curvas. Em vez disso, quem deita, recua ou gira pergunta antes.
+func leg_room(facing: Basis) -> float:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(config.leg_size.x, config.leg_size.y, config.leg_size.y)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(facing, _body.global_position + facing * Vector3(0.0, config.leg_height, 0.0))
+	query.motion = facing * Vector3(0.0, 0.0, config.leg_size.y / 2.0 - config.leg_reach)
+	query.collision_mask = _body.collision_mask
+	query.exclude = [_body.get_rid()]
+	var space := _body.get_world_3d().direct_space_state
+	var reached := space.cast_motion(query)
+	if reached[1] >= 1.0:
+		return 1.0
+	# O próprio chão, em uma ladeira que muda de inclinação, não é obstáculo.
+	query.transform.origin += query.motion * reached[1]
+	query.motion = Vector3.ZERO
+	query.margin = 0.01
+	var hit := space.get_rest_info(query)
+	if not hit.is_empty() and hit.normal.angle_to(Vector3.UP) <= _body.floor_max_angle:
+		return 1.0
+	return reached[0]
+
+
 func _set_kind(wanted: Kind) -> void:
 	var previous := kind
 	kind = wanted
@@ -99,7 +126,7 @@ func _height_of(which: Kind) -> float:
 
 func _fits(which: Kind, facing: Basis) -> bool:
 	if which == Kind.CRAWLING:
-		if not _head_fits(facing):
+		if not _head_fits(facing) or leg_room(facing) < 1.0:
 			return false
 		_head.position = _head_offset(facing)
 		return true

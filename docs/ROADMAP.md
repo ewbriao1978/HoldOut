@@ -83,6 +83,15 @@ Pronta quando:
 - a câmera não treme nem atravessa troncos;
 - nenhuma planta próxima aparece ou some de repente.
 
+**Evidências, em 30/12/2026:**
+
+| Critério | Resultado | Como foi conferido |
+|---|---|---|
+| Céu coberto | 89% em média, 82% no mínimo, em 14 pontos | Script temporário, fora do projeto |
+| Desempenho | Pior ponto com 56 FPS no 1% mais lento | `tools/benchmark.gd` ([método](ENVIRONMENT_SETUP.md#floresta-da-primeira-área)) |
+| Câmera | Nunca dentro de um tronco; até 10 cm por quadro | `test_place.gd` |
+| Troca de modelos | Sem saltos perceptíveis nas fotos comparadas | Script temporário, fora do projeto |
+
 ### 6C. Igarapé
 
 Água rasa e transparente, com correnteza leve, pedras e margens úmidas. O personagem atravessa a pé, mais devagar.
@@ -91,7 +100,7 @@ Pronta quando:
 
 - a água acompanha o leito, sem falhas nas margens, e some entre as pedras do dique, na foz;
 - atravessar reduz a velocidade, e o personagem não rasteja dentro da água;
-- o desempenho da 6B se mantém.
+- o `benchmark.gd` continua acima da meta de 35 FPS em todos os pontos.
 
 ### 6D. Clareira do acidente
 
@@ -113,7 +122,7 @@ Pronta quando:
 | Folhagem pesada demais | Medir ao fim de cada etapa e reduzir densidade antes de detalhe |
 | Câmera presa entre troncos | Teste automático em um corredor de árvores |
 | Item encostado no chão inclinado | O raio de alcance pode bater no terreno; testar em ladeira |
-| Repositório maior | Gerar por script e reaproveitar texturas; decidir o Git LFS se passar de 100 MB |
+| Repositório maior | Gerar por script e reaproveitar texturas; decidir o Git LFS se os arquivos versionados passarem de 100 MB |
 
 ## Depois do protótipo
 

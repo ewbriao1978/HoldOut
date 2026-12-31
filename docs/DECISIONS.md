@@ -43,7 +43,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** passou com folga na cena de teste e é o único com neblina volumétrica, útil para a floresta.
 **Alternativa:** Mobile, se a floresta real não mantiver 30 FPS.
-**Limite:** a cena de teste era simples. A decisão deve ser conferida com vegetação de verdade.
+**Conferido na Fase 6B:** com a floresta real, o 1% de quadros mais lento fica em 56 FPS ou mais, em 1280 × 720.
 
 ### T4. Física Jolt
 
@@ -51,7 +51,9 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T5. Traduções em CSV, com os arquivos compilados no Git
 
-**Motivo:** o CSV é simples de editar. Sem os arquivos compilados, a primeira abertura de um clone novo mostrava erros.
+**Motivo:** o CSV é simples de editar. Sem os arquivos compilados, a primeira importação de um clone novo mostra erros, porque o `project.godot` cita arquivos que ainda não existem. A segunda já fica limpa.
+**Exceção consciente:** a documentação do Godot recomenda ignorar `*.translation` no Git, por serem gerados. Aqui eles são pequenos, e gerá-los de novo dá o mesmo resultado.
+**Cuidado:** podem ficar diferentes do CSV; o `test_foundation.gd` acusa.
 **Alternativa:** gettext (`.po`), se um dia houver tradutores externos.
 
 ### T6. Inglês preparado e desativado
@@ -63,7 +65,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** não depende de download nem de licença de terceiros e pode ser refeito a qualquer momento. Os ossos usam os nomes do perfil humanoide do Godot, para facilitar a troca do modelo.
 **Alternativas:** bibliotecas de personagens e animações, ou modelagem manual.
 **Aparência:** homem de meia-idade, robusto e cansado, de barba curta. O arquétipo de sobrevivente de *The Last of Us* é só uma referência de tom; o rosto, as roupas e o nome são próprios, para não copiar um personagem protegido.
-**Limite:** o rosto e as mãos são simples, e não há texturas. O modelo definitivo continua em aberto.
+**Limite:** o rosto e as mãos são simples. As texturas chegaram na Fase 6B (T17). O modelo definitivo continua em aberto.
 
 ### T8. Subida de degraus feita por código
 
@@ -78,18 +80,19 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** modelos e texturas são próprios, sem licenças de terceiros, e podem ser refeitos com outros valores.
 **Folhagem:** planos com recorte de transparência. As normais apontam para fora da copa, para a luz tratá-la como um volume.
-**Limite:** o LOD automático está desligado nas árvores, porque destrói os planos de folhas. Uma floresta densa exigirá versões simplificadas para longe.
+**Limite:** o LOD automático está desligado nas árvores, porque destrói os planos de folhas. Na Fase 6B, cada árvore ganhou uma versão simplificada para longe (T15).
 
 ### T11. MSAA 2x
 
 **Motivo:** suaviza as bordas das folhas recortadas.
-**Alternativa:** desligar em `project.godot`, se a floresta real não mantiver 30 FPS.
+**Alternativa:** desligar em `project.godot`, se fases futuras não mantiverem 30 FPS. Com a floresta da 6B, não foi preciso.
 
 ### T12. Postura como componente, com duas colisões ao rastejar
 
 **Motivo:** deitado, o corpo é comprido, e uma cápsula em pé só pode encolher até virar uma esfera. Uma segunda esfera à frente impede a cabeça de atravessar paredes.
 **Alternativa:** uma cápsula deitada, que gira com o corpo. Prenderia o personagem ao virar em lugares apertados.
-**Limite:** as pernas não colidem. Os pés podem atravessar uma parede ao girar perto dela.
+**Pernas:** não têm colisor, que prenderia o personagem nas curvas. Quem deita, recua ou gira verifica antes o espaço atrás, com `leg_room()`.
+**Limite:** joelhos e mãos ainda podem entrar alguns centímetros em uma parede.
 
 ### T13. Mão guiada por cinemática inversa nativa
 
@@ -120,6 +123,12 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** na mata, a sombra ocupava 20 dos 26 ms de cada quadro na GTX 1050 Ti. Com 2048 em vez de 4096, a média foi de 35 para 74 FPS no ponto mais pesado.
 **Limite:** bordas de sombra um pouco mais macias. O valor fica em `project.godot`.
 
+### T17. Texturas do personagem calculadas no espaço do corpo
+
+**Motivo:** a cor e o relevo saem da posição de cada ponto no corpo, sem emendas e sem material de terceiros. A sujeira é uma camada separada, que poderá mudar durante o jogo.
+**Alternativas:** pintar à mão no Blender, melhor para o modelo definitivo; ou usar fotos de tecido, que trariam licenças.
+**Limite:** a cada mudança no desenho da roupa, é preciso rodar o Blender e importar de novo.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -138,7 +147,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ## Em aberto
 
-- **Git LFS:** decidir antes de versionar modelos e texturas. Exige instalar um pacote.
+- **Git LFS:** decidir se os arquivos versionados passarem de 100 MB; hoje são cerca de 29 MB. Exige instalar um pacote.
 - **Modelo e animações definitivos do personagem:** criar, comprar ou usar material livre, sempre com a licença registrada.
 - **Licença do projeto.**
 

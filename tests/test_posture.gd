@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_crouch_passage(main.get_node("Hud"))
 	await _test_crawl_passage()
 	await _test_walls()
+	await _test_legs()
 	await _test_terrain()
 
 	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
@@ -265,6 +266,47 @@ func _test_walls() -> void:
 	_release()
 	var head := _player.global_position + _body().basis * Vector3(0, 0.38, 0.52)
 	_check(_posture.is_crawling() and head.z < 7.85 - 0.15, "ao girar, a cabeça não atravessa a parede (z = %.2f)" % head.z)
+
+
+## As pernas não têm colisor: quem deita, recua ou gira verifica o espaço.
+func _test_legs() -> void:
+	const FACE := 7.85
+	# De costas para a parede, as pernas não cabem.
+	await _place(Vector3(-5, 0, FACE - 0.9))
+	_blocked = 0
+	await _tap("crawl")
+	_check(_blocked == 1 and _posture.kind == Posture.Kind.STANDING, "não deita com as pernas dentro da parede")
+	# Com espaço, deita e recua até quase encostar.
+	await _place(Vector3(-5, 0, FACE - 2.0))
+	await _tap("crawl")
+	await _wait(1.0)
+	var start := _player.global_position.z
+	Input.action_press("move_back")
+	var deepest := await _feet_during(4.0)
+	_release()
+	_check(_player.global_position.z > start + 0.5 and deepest < FACE, "ao recuar, os pés param antes da parede (a %.0f cm)" % ((FACE - deepest) * 100.0))
+	# Deitado ao longo da parede, vira-se para longe dela.
+	for side: float in [-1.0, 1.0]:
+		await _place(Vector3(-5 - side, 0, FACE - 0.35))
+		_body().rotation.y = side * PI / 2.0
+		await _tap("crawl")
+		await _wait(1.0)
+		Input.action_press("move_forward")
+		deepest = await _feet_during(6.0)
+		_release()
+		var turned := _body().forward().dot(Vector3.FORWARD)
+		_check(turned > 0.95 and deepest < FACE, "ao sair de perto da parede, gira sem atravessá-la com os pés (a %.0f cm)" % ((FACE - deepest) * 100.0))
+
+
+## Maior z alcançado pelos pés durante um tempo.
+func _feet_during(seconds: float) -> float:
+	var skeleton := _skeleton()
+	var deepest := -INF
+	for i in roundi(seconds * 60.0):
+		await physics_frame
+		for bone: String in ["LeftFoot", "RightFoot", "LeftToes", "RightToes"]:
+			deepest = maxf(deepest, (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))).origin.z)
+	return deepest
 
 
 func _test_terrain() -> void:

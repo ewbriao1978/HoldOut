@@ -33,7 +33,13 @@ func _test_translations() -> void:
 		return
 	# O inglês ainda não está ativo: qualquer outro idioma cai no português.
 	TranslationServer.set_locale("en")
-	var keys := _read_keys()
+	var rows := _read_rows()
+	var keys := rows.keys()
+	var outdated: Array[String] = []
+	for key: String in keys:
+		if portuguese.get_message(key) != rows[key][0] or english.get_message(key) != rows[key][1]:
+			outdated.append(key)
+	_check(outdated.is_empty(), "as traduções importadas estão iguais ao CSV %s" % ("" if outdated.is_empty() else "(importe de novo: %s)" % ", ".join(outdated)))
 	_check(keys.size() > 0, "há textos para traduzir")
 	for key in keys:
 		var expected := portuguese.get_message(key)
@@ -45,16 +51,16 @@ func _test_translations() -> void:
 	_check(TranslationServer.translate(keys[0]) == english.get_message(keys[0]), "o inglês pode ser ativado")
 
 
-## Lê a primeira coluna do CSV, sem o cabeçalho.
-func _read_keys() -> Array[String]:
-	var keys: Array[String] = []
+## Lê o CSV, sem o cabeçalho: cada chave leva aos textos em português e inglês.
+func _read_rows() -> Dictionary[String, PackedStringArray]:
+	var rows: Dictionary[String, PackedStringArray] = {}
 	var file := FileAccess.open("res://translations/ui.csv", FileAccess.READ)
 	file.get_csv_line()
 	while not file.eof_reached():
 		var line := file.get_csv_line()
 		if line[0] != "":
-			keys.append(line[0])
-	return keys
+			rows[line[0]] = PackedStringArray([line[1].c_unescape(), line[2].c_unescape()])
+	return rows
 
 
 func _check(condition: bool, description: String) -> void:

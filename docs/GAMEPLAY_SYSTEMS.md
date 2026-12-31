@@ -34,7 +34,8 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 | Levantar | Espaço | A |
 
 - **Levantar exige espaço.** Sob um teto baixo, quem rasteja se ergue só até agachar. Se nem isso couber, o jogo mostra o aviso `WARNING_NO_ROOM`.
-- **Deitar também exige espaço** à frente, para a cabeça.
+- **Deitar também exige espaço** à frente, para a cabeça, e atrás, para as pernas.
+- **As pernas não atravessam paredes nem troncos.** Ao recuar, ele para antes. Ao girar perto de um obstáculo, avança em arco até haver espaço.
 - **Rastejando, o corpo só avança para onde aponta** e gira devagar. Pedir para trás faz recuar sem girar.
 - Deitar e se erguer do chão leva 0,9 s, sem andar. Quem deita correndo ainda desliza um pouco.
 - Rastejando, passa sobre raízes e degraus de até 15 cm. Ao cair de uma borda, deixa de rastejar.
@@ -77,7 +78,8 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 - colide com troncos, rochas e paredes;
 - acompanha a altura da postura;
 - aproxima-se ao pegar um item;
-- ainda não feito: ignorar folhas, e a folhagem que cobre a visão fica translúcida.
+- ignora folhas e plantas baixas, e a folhagem que cobre o personagem fica vazada;
+- depois de um obstáculo, afasta-se aos poucos.
 
 ## Interação e coleta
 
