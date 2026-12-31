@@ -28,6 +28,7 @@ func _ready() -> void:
 	player.stamina.tired_changed.connect(_on_tired_changed)
 	player.jump_denied.connect(_on_jump_denied)
 	player.posture.blocked.connect(_show_warning.bind("WARNING_NO_ROOM"))
+	player.wading.crawl_denied.connect(_show_warning.bind("WARNING_NO_CRAWL_IN_WATER"))
 	player.interactor.target_changed.connect(_on_target_changed)
 	player.interactor.picked.connect(_on_picked)
 	player.interactor.gave_up.connect(_show_warning.bind("WARNING_OUT_OF_REACH"))

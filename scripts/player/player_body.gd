@@ -7,6 +7,10 @@ const WALK_ANIMATION_SPEED := 1.5
 const RUN_ANIMATION_SPEED := 4.5
 const CROUCH_ANIMATION_SPEED := 1.0
 const CRAWL_ANIMATION_SPEED := 0.45
+## Trocas entre andar e correr, em m/s. A diferença evita que a animação
+## fique alternando perto do limite, como ao correr dentro da água.
+const WALK_TO_RUN_SPEED := 2.5
+const RUN_TO_WALK_SPEED := 1.9
 const BLEND := 0.18
 ## Passagem entre em pé e agachado, em segundos.
 const CROUCH_BLEND := 0.3
@@ -26,6 +30,8 @@ const RUNNING_LANDING_SPEED := 2.0
 
 var _one_shot_left := 0.0
 var _step_offset := 0.0
+## Força das ondas em volta das pernas, de 0 a 1.
+var _ripple := 0.0
 var _blend := BLEND
 var _hand: BoneAttachment3D
 var _arm_ik: TwoBoneIK3D
@@ -38,6 +44,7 @@ var _reaching_for: PickupItem
 # Os filhos ficam prontos antes do pai; por isso a busca é direta, sem _player.stamina.
 @onready var _stamina: Stamina = owner.get_node("Stamina")
 @onready var _posture: Posture = owner.get_node("Posture")
+@onready var _wading: Wading = owner.get_node("Wading")
 @onready var _model: Node3D = $Model
 @onready var _interactor: Interactor = owner.get_node("Interactor")
 @onready var _animation: AnimationPlayer = $Model.find_child("AnimationPlayer")
@@ -69,6 +76,7 @@ func _process(delta: float) -> void:
 	position.y = _step_offset
 	_update_animation()
 	_aim_hand()
+	_stir_water(delta)
 
 
 ## Gira o corpo aos poucos até a direção do movimento.
@@ -126,7 +134,7 @@ func _update_animation() -> void:
 			_play("crouch_walk", speed / CROUCH_ANIMATION_SPEED)
 	elif speed < 0.15:
 		_play("idle_tired" if _stamina.is_tired else "idle", 1.0)
-	elif speed < (WALK_ANIMATION_SPEED + RUN_ANIMATION_SPEED) * 0.42:
+	elif speed < (RUN_TO_WALK_SPEED if _animation.current_animation == "run" else WALK_TO_RUN_SPEED):
 		# A cadência acompanha a velocidade real, para o pé não deslizar.
 		var backing := _interactor.is_busy() and _player.velocity.dot(forward()) < 0.0
 		_play("walk", (-speed if backing else speed) / WALK_ANIMATION_SPEED)
@@ -142,6 +150,16 @@ func _keep_feet_above_ground() -> void:
 	for toe in _toes:
 		lowest = minf(lowest, (to_model * _skeleton.get_bone_global_pose(toe).origin).y)
 	_model.position.y = TOE_CLEARANCE - lowest
+
+
+## O shader da água desenha as ondas em volta do personagem. Parado, a
+## correnteza ainda forma algumas em volta das pernas.
+func _stir_water(delta: float) -> void:
+	var wanted := 0.0
+	if _wading.depth > 0.03:
+		wanted = clampf(0.25 + _player.velocity.length() * 0.45, 0.0, 1.0)
+	_ripple = lerpf(_ripple, wanted, 1.0 - exp(-5.0 * delta))
+	RenderingServer.global_shader_parameter_set(&"player_ripple", _ripple)
 
 
 func _play(animation: StringName, speed: float) -> void:

@@ -11,6 +11,8 @@ const SIDE := HALF * 2 + 1
 const CHUNK := 40
 const PLAY_HALF := 75.0
 const RIVER_LEVEL := -2.2
+## Profundidade média do igarapé, em metros.
+const STREAM_DEPTH := 0.3
 
 ## Curso do igarapé, da nascente no paredão até o rio.
 const STREAM: Array[Vector2] = [
@@ -86,6 +88,31 @@ static func _along(line: PackedVector2Array, point: Vector2) -> Vector2:
 	return best
 
 
+## Altura média do leito do igarapé, da nascente (0) ao rio (1).
+static func _bed(along: float) -> float:
+	return lerpf(5.6, -1.1, along)
+
+
+## Altura da superfície do igarapé.
+static func _stream_level(along: float) -> float:
+	return _bed(along) + STREAM_DEPTH
+
+
+## Altura exata em um ponto, no triângulo da malha. Para os outros geradores,
+## que recebem a tabela de alturas já pronta.
+static func _height_on(heights: PackedFloat32Array, p: Vector2) -> float:
+	var c := (p + Vector2.ONE * HALF).clampf(0.0, SIDE - 1.001)
+	var i := Vector2i(c.floor())
+	var f := c - Vector2(i)
+	var corner := i.y * SIDE + i.x
+	var right := heights[corner + 1]
+	var below := heights[corner + SIDE]
+	if f.x + f.y < 1.0:
+		return heights[corner] + (right - heights[corner]) * f.x + (below - heights[corner]) * f.y
+	var last := heights[corner + SIDE + 1]
+	return last + (below - last) * (1.0 - f.x) + (right - last) * (1.0 - f.y)
+
+
 func _build_heights() -> void:
 	_heights.resize(SIDE * SIDE)
 	for row in SIDE:
@@ -129,7 +156,7 @@ func _land(p: Vector2, stream: Vector2) -> float:
 	height = lerpf(_hills(SHELTER), height, smoothstep(6.0, 14.0, p.distance_to(SHELTER)))
 	height += 5.0 * exp(-p.distance_squared_to(LOOKOUT) / (2.0 * 81.0))
 	# Leito do igarapé: desce sempre, da nascente ao rio.
-	var bed := lerpf(5.6, -1.1, stream.y)
+	var bed := _bed(stream.y)
 	height = lerpf(bed + 1.3, height, smoothstep(6.0, 24.0, stream.x))
 	height = lerpf(bed, height, smoothstep(1.2, 6.5, stream.x))
 	return height + _detail.get_noise_2dv(p) * 0.16

@@ -77,6 +77,7 @@ blender --background --python tools/build_provisional_environment.py
 blender --background --python tools/build_forest_models.py
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
+godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno
 ```
 
 Mude o script e gere de novo, em vez de editar o arquivo `.glb`.
@@ -128,6 +129,8 @@ Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, com 1.066 árvores, 20.800 planta
 | Abrigo | 81 / 70 FPS | 68 / 63 FPS |
 | Mirante | 66 / 59 FPS | 53 / 49 FPS |
 | Correndo pela mata | 70 / 60 FPS | 58 / 52 FPS |
+
+Na Fase 6C, com a água, uma rodada em 1280 × 720 deu de 54 FPS (açaizal) a 70 FPS (abrigo) no 1% mais lento. Olhando para o igarapé: 65 / 59 FPS.
 
 A tela usada estava em 1600 × 900. Full HD ainda não foi medido: uma janela maior que a tela é reduzida pelo sistema, sem aviso.
 

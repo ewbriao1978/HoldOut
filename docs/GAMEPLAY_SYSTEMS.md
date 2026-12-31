@@ -13,7 +13,7 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 | Postura | Velocidade | Pulo | Stamina |
 |---|---|---|---|
 | Andar | 1,5 m/s | Sim | Recupera |
-| Correr | 4,5 m/s | Sim | Gasta 12/s |
+| Correr | 4,5 m/s | Sim | Gasta 6/s |
 | Agachado | 1,0 m/s | Não; o botão levanta | Recupera |
 | Rastejando | 0,45 m/s | Não; o botão levanta | Recupera pela metade |
 
@@ -24,6 +24,14 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 - pulo baixo, de cerca de 0,5 m, em cinco fases: agacha com os braços para trás (0,1 s), estica o corpo, encolhe as pernas no ponto mais alto, estende-as e amortece com os joelhos dobrados;
 - subidas reduzem a velocidade, e raízes e degraus de até 30 cm não travam o personagem;
 - o colisor acompanha a postura: 1,76 m em pé, 1,20 m agachado e 0,56 m rastejando.
+
+### Andar na água
+
+- A velocidade cai com a profundidade, até a metade com 30 cm de água. Vale para andar e correr.
+- Na água com mais de 8 cm não se rasteja: aparece o aviso `WARNING_NO_CRAWL_IN_WATER`. Quem chega rastejando se levanta antes de molhar o rosto.
+- Pular e pegar itens funcionam normalmente. Não há nado.
+
+Os valores ficam em `resources/configuration/player_wading.tres`.
 
 ### Agachar e rastejar
 
@@ -53,6 +61,8 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 | Custo do pulo | 20 |
 | Recuperação | 15/s, a partir de 1 s após o esforço |
 | Retorno à corrida depois de zerar | 25 |
+
+**Definido em 30/12/2026:** descansado e alimentado, o personagem corre por cerca de 17 s, o dobro de antes. Na fase de sobrevivência, a fome e a fraqueza reduzirão esse fôlego aos poucos.
 
 O último valor evita que a corrida ligue e desligue sem parar quando a stamina está no fim.
 

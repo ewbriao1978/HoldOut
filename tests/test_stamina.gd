@@ -25,8 +25,12 @@ func _initialize() -> void:
 	_wait(stamina, 1.1)
 	_check(stamina.value > before + config.recovery * 0.9, "recupera depois da pausa")
 
+	_wait(stamina, 5.0)
+	var ran := 0.0
 	while stamina.can_run():
 		stamina.spend_running(STEP)
+		ran += STEP
+	_check(ran > 16.0, "com fôlego cheio, corre por %.0f s" % ran)
 	_check(stamina.value == 0.0 and stamina.is_exhausted, "correr até o fim esgota")
 	_check(tired_events == [true], "avisa o cansaço uma única vez")
 	_check(not stamina.try_spend_jump() and stamina.value == 0.0, "nega o pulo sem gastar")

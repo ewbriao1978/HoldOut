@@ -129,6 +129,17 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Alternativas:** pintar à mão no Blender, melhor para o modelo definitivo; ou usar fotos de tecido, que trariam licenças.
 **Limite:** a cada mudança no desenho da roupa, é preciso rodar o Blender e importar de novo.
 
+### T18. Água com shader próprio e reflexo calculado
+
+**Motivo:** a refração e a cor por profundidade mostram o leito, e o reflexo inventado das copas custa pouco. A queda foi de até 3 FPS.
+**Alternativas:** reflexo em espaço de tela do Godot, que não funciona em materiais transparentes; ou uma segunda câmera, que desenharia a floresta duas vezes.
+**Limite:** o reflexo não mostra as árvores reais nem o personagem.
+
+### T19. Profundidade da água por raio, em camada própria
+
+**Motivo:** o igarapé é inclinado e curvo, e o raio encontra a superfície exata em qualquer ponto. Serve para outras águas.
+**Alternativa:** `Area3D` com caixas, simples para um lago plano, mas imprecisa aqui.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

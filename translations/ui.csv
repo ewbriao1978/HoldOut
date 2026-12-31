@@ -4,6 +4,7 @@ UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: 
 HUD_STAMINA,Fôlego,Stamina
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
 WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position
+WARNING_NO_CRAWL_IN_WATER,Não dá para rastejar na água,Cannot crawl in water
 WARNING_OUT_OF_REACH,Fora de alcance,Out of reach
 PROMPT_PICK_UP,[{button}] Pegar: {item},[{button}] Pick up: {item}
 BUTTON_INTERACT_KEYBOARD,E,E

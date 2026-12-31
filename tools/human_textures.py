@@ -7,7 +7,8 @@ espaço; por isso não há emendas entre as partes da textura.
 Saída, em assets/textures/player/:
     <nome>_albedo.png  cor, sem sujeira
     <nome>_normal.png  relevo do tecido, das dobras e da pele
-    <nome>_mask.png    vermelho = onde a sujeira se deposita; verde = aspereza
+    <nome>_mask.png    vermelho = onde a sujeira se deposita; verde = aspereza;
+                       azul = pele, que recebe poros no shader
 """
 import math
 import os
@@ -274,6 +275,20 @@ def wrinkles(p):
     return np.maximum(lines, folds * step(1.545, 1.538, z) * step(0.09, 0.08, x) * 0.7)
 
 
+def face_lines(p):
+    """Marcas de expressão: entre as sobrancelhas, bolsas dos olhos e do nariz à boca."""
+    h, x, y, z = HEAD, np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    front = step(-0.045, -0.065, y)
+    wobble = (noise(p, 0.012, 9.0) - 0.5) * 0.004
+    frown = bump(x + wobble * 0.5, 0.009, 0.0016) * step(h + 0.004, h + 0.010, z) * step(h + 0.032, h + 0.022, z)
+    bag = np.maximum(bump(z - (x - 0.030) ** 2 * 9 + wobble, h - 0.021, 0.0018), 0.6 * bump(z - (x - 0.032) ** 2 * 7 + wobble, h - 0.028, 0.0016))
+    bag = bag * step(0.012, 0.018, x) * step(0.056, 0.046, x)
+    smile = bump(x - (h - 0.040 - z) * 0.55 + wobble, 0.024, 0.0042) * step(h - 0.032, h - 0.042, z) * step(h - 0.092, h - 0.080, z)
+    # Rede de linhas finas, que só aparece de perto.
+    fine = np.abs(noise(p, (0.007, 0.007, 0.0034), 51.0) - 0.5)
+    return np.maximum.reduce([frown * 0.55, bag * 0.42, smile * 0.45, bump(fine, 0, 0.05) * 0.28]) * front
+
+
 def knuckles(p):
     q = mirrored(p)
     folds = np.abs(np.sin((q[:, 0] - 0.826) * math.tau / 0.0065))
@@ -282,7 +297,7 @@ def knuckles(p):
 
 def skin_height(p, n):
     pores = noise(p, 0.0021) * 0.6 + noise(p, 0.0045) * 0.4
-    return pores * 0.00034 - wrinkles(p) * 0.0009 + veins(p) * 0.0008 - knuckles(p) * 0.0002
+    return pores * 0.00034 - wrinkles(p) * 0.0014 - face_lines(p) * 0.0013 + (noise(p, 0.0095, 23.0) - 0.5) * 0.0011 * step(1.55, 1.58, p[:, 2]) + veins(p) * 0.0008 - knuckles(p) * 0.0002
 
 
 def skin_color(p, n):
@@ -305,6 +320,25 @@ def skin_color(p, n):
     color *= mix((1, 1, 1), (0.50, 0.46, 0.47), np.clip(beard * (0.45 + 0.25 * hairs), 0, 1))
     freckles = step(0.74, 0.82, noise(p, 0.0042, 40.0)) * step(0.40, 0.65, noise(p, 0.05, 11.0))
     color *= (1 - 0.12 * freckles)[:, None]
+    # Rosto: sol na testa e no nariz, manchas da idade, vasinhos e pintas.
+    face = step(1.555, 1.575, z) * step(0.03, -0.01, y)
+    sun = np.maximum(step(h + 0.012, h + 0.045, z), spot(p, (0, -0.10, h - 0.020), (0.020, 0.03, 0.035)))
+    color *= mix((1, 1, 1), (0.90, 0.77, 0.70), face * sun * 0.75)
+    blotch = step(0.52, 0.78, noise(p, 0.0135, 61.0))
+    color *= mix((1, 1, 1), (0.86, 0.68, 0.62), face * blotch * 0.55)
+    spots = step(0.70, 0.80, noise(p, 0.0062, 77.0)) * step(0.35, 0.60, noise(p, 0.030, 19.0))
+    color *= mix((1, 1, 1), (0.68, 0.55, 0.47), face * spots * 0.55)
+    vessels = bump(np.abs(noise(p, 0.0065, 33.0) - 0.5), 0, 0.035) * np.clip(red, 0, 1)
+    color *= mix((1, 1, 1), (0.95, 0.60, 0.58), face * vessels * 0.55)
+    mole = np.maximum(spot(p, (0.052, -0.066, h - 0.036), 0.0022), spot(p, (-0.040, -0.074, h + 0.026), 0.0018))
+    color = mix(color, np.array((0.10, 0.055, 0.04)), np.clip(mole * 1.4, 0, 1) * 0.8)
+    # Fios curtos subindo pelo rosto, acima da barba cheia.
+    stubble = step(0.60, 0.80, noise(p, (0.0016, 0.0016, 0.0034), 87.0)) * step(h - 0.012, h - 0.050, z) * step(0.022, 0.036, x)
+    color *= (1 - 0.34 * face * stubble)[:, None]
+    color *= (1 - 0.34 * face_lines(p))[:, None]
+    # Pálpebras: pele fina, mais escura e avermelhada.
+    lid = spot(q, (0.030, -0.079, h + 0.001), (0.017, 0.02, 0.008))
+    color *= mix((1, 1, 1), (0.76, 0.60, 0.56), np.clip(lid * 1.3, 0, 1))
     # Pelos do antebraço, ao longo do braço.
     arm = step(0.46, 0.52, x) * step(0.72, 0.68, x) * step(1.425, 1.45, z)
     color *= (1 - 0.22 * arm * step(0.60, 0.80, noise(p, (0.014, 0.0018, 0.0018), 21.0)))[:, None]
@@ -313,7 +347,8 @@ def skin_color(p, n):
     # Unhas, com terra embaixo.
     nail = (step(0.845, 0.848, x) * step(0.4, 0.7, n[:, 2]))
     color = mix(color, np.array((0.50, 0.31, 0.24)), nail * 0.8)
-    rough = 0.66 - 0.12 * step(1.58, 1.62, z) + 0.10 * noise(p, 0.004)
+    # Testa e nariz são mais oleosos; as faces, foscas.
+    rough = 0.72 - 0.20 * face * sun + 0.10 * noise(p, 0.004)
     return color, rough
 
 
@@ -409,8 +444,42 @@ def unwrap(item, margin, repack):
     if repack:
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.average_islands_scale()
+        bpy.ops.object.mode_set(mode="OBJECT")
+        enlarge_head(item.data)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.pack_islands(shape_method="CONCAVE", rotate=True, scale=True, margin_method="FRACTION", margin=margin)
     bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def enlarge_head(mesh, factor=2.0):
+    """Dá à cabeça mais pixels por centímetro: é o que a câmera vê de perto."""
+    uv = mesh.uv_layers.active.data
+    group = list(range(len(mesh.polygons)))
+
+    def root(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+
+    # Faces que dividem uma aresta com as mesmas coordenadas são da mesma peça.
+    seen = {}
+    for face in mesh.polygons:
+        loops = list(face.loop_indices)
+        for a, b in zip(loops, loops[1:] + loops[:1]):
+            ends = [(mesh.loops[k].vertex_index, round(uv[k].uv.x, 5), round(uv[k].uv.y, 5)) for k in (a, b)]
+            other = seen.setdefault(tuple(sorted(ends)), face.index)
+            group[root(face.index)] = root(other)
+    pieces = {}
+    for face in mesh.polygons:
+        pieces.setdefault(root(face.index), []).append(face)
+    for faces in pieces.values():
+        area = sum(face.area for face in faces)
+        if sum(face.center.z * face.area for face in faces) / area > 1.555:
+            for face in faces:
+                for k in face.loop_indices:
+                    uv[k].uv *= factor
 
 
 def rasterize(uv, size):
@@ -514,6 +583,7 @@ def bake(item, name, size, margin=0.002, repack=True):
         splash = step(0.80, 0.86, noise(q, 0.0075, 17.0)) * step(0.25, 0.7, level)
         mask[here, 0] = np.maximum(np.maximum(stain, splash * 0.8), level * 0.16)
         mask[here, 1] = rough
+        mask[here, 2] = slot.name.startswith("Skin")
 
     srgb = np.clip(color, 0, 1)
     srgb = np.where(srgb <= 0.0031308, srgb * 12.92, 1.055 * srgb ** (1 / 2.4) - 0.055)

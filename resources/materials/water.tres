@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/materials/water.gdshader" id="1"]
+
+[sub_resource type="FastNoiseLite" id="WaveNoise"]
+noise_type = 1
+frequency = 0.018
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="Waves"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+as_normal_map = true
+bump_strength = 6.0
+noise = SubResource("WaveNoise")
+
+[sub_resource type="FastNoiseLite" id="StreakNoise"]
+noise_type = 1
+seed = 8
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="Streaks"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("StreakNoise")
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/waves = SubResource("Waves")
+shader_parameter/streaks = SubResource("Streaks")

@@ -10,6 +10,10 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   ├── Ground            colisão: HeightMapShape3D
 │   │   ├── Chunk_0_0 ...     malha visível, em 25 blocos de 40 m (200 × 200 m)
 │   │   └── Boulders          rochas, cada uma com sua colisão
+│   ├── Stream                assets/water/stream.scn, gerado por script
+│   │   ├── Water0 ...        superfície do igarapé, em pedaços de 24 m
+│   │   ├── Surface           a mesma superfície, só para consultas de física
+│   │   └── Pebbles0 ...      seixos do leito, em MultiMesh
 │   ├── River                 superfície provisória do rio
 │   ├── Forest                assets/forest/forest.scn, gerado por script
 │   │   ├── TallAWood ...     MultiMesh em blocos: perto, longe e plantas
@@ -25,8 +29,10 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Stamina (Node)            stamina.gd: fôlego e suas regras
 ├── Posture (Node)            posture.gd: postura, colisor e espaço livre
 ├── Interactor (Node)         interactor.gd: escolha do item e coleta
+├── Wading (Node)             wading.gd: profundidade da água nos pés
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
+│   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
 │   ├── Breath                respiração ofegante
 │   └── DeniedSound           esforço do pulo negado
 └── CameraRig (Node3D)        camera_rig.gd: segue o jogador
@@ -75,6 +81,17 @@ Para mudar a mata:
 
 As distâncias de troca aparecem em dois lugares, que precisam combinar: as constantes `NEAR_END` e `FAR_START` do script e os materiais `*_near` e `*_far`.
 
+### Água
+
+`tools/build_stream.gd` cria uma fita que segue o mesmo curso usado para escavar o leito e passa por baixo das margens. A beira da água é onde o chão corta a fita, por isso não há vãos. Cada vértice leva a própria profundidade.
+
+- **Aparência:** `water.gdshader` soma o leito, visto através da água, e um reflexo inventado das copas com frestas de céu. A correnteza é o deslocamento das ondas ao longo do curso.
+- **Física:** ninguém colide com a água. `Wading` lança um raio de cima para baixo, na camada `water`, e mede a distância da superfície até os pés. `player.gd` pergunta a ele a velocidade permitida e se dá para rastejar.
+- **Ondas nas pernas:** `player_body.gd` envia a força delas para `player_ripple`, variável global dos shaders.
+- **Câmera:** o braço dela colide também com a camada `water`, para não mergulhar.
+
+Para mudar a água, ajuste os parâmetros em `resources/materials/water.tres`. Para mudar a profundidade, altere `STREAM_DEPTH` em `build_terrain.gd`, e gere o igarapé e a floresta de novo. Outra água, como um lago, só precisa de um corpo na camada `water`.
+
 ### O caminho de um pulo
 
 1. O jogador aperta Espaço. `player.gd` confere se há chão e pede força a `Stamina`.
@@ -108,6 +125,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `landed` | Player | Body |
 | `changed(kind, previous)` | Posture | Body |
 | `blocked` | Posture | Hud |
+| `crawl_denied` | Wading | Hud |
 | `target_changed(item)` | Interactor | Hud |
 | `reach_started(item, reach)` | Interactor | Body |
 | `grabbed(item)` | Interactor | Body |
@@ -123,6 +141,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | 1 | `world` | Chão, paredes, troncos e rochas; o jogador e a câmera colidem com ela |
 | 2 | `player` | O personagem |
 | 3 | `interactable` | Itens que podem ser pegos; não bloqueiam a passagem |
+| 4 | `water` | Superfície da água; só a câmera colide com ela, e `Wading` a consulta |
 
 ## Princípios
 
@@ -189,7 +208,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal, traduções e CSV importado |
 | `test_stamina.gd` | Regras da stamina, isoladas |
-| `test_place.gd` | Primeira área: caminhos, floresta, câmera entre troncos, limites e ladeiras |
+| `test_place.gd` | Primeira área: caminhos, floresta, igarapé, câmera entre troncos, limites e ladeiras |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

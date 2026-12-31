@@ -75,7 +75,9 @@ func _test_speeds() -> void:
 	_check_near(_speed(), _player.config.run_speed, 0.05, "corre na velocidade definida")
 	_check(_animation() == "run", "usa a animação de correr")
 	_check(_player.stamina.value < 100.0, "a corrida gasta stamina")
-	await _wait(9.0)
+	# Encurta a corrida: com fôlego cheio, ela sairia da área de teste.
+	_player.stamina._set_value(30.0)
+	await _wait(6.0)
 	_check_near(_speed(), _player.config.walk_speed, 0.05, "sem fôlego, volta a andar")
 	_release()
 	await _wait(0.6)

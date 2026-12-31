@@ -2,15 +2,25 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
-## Não lançado
+## 0.7.0 (30/12/2026)
 
 ### Adicionado
 
+- Igarapé com água (Fase 6C): rasa, cor de chá, com correnteza, leito de areia e seixos, reflexo das copas e ondas em volta de quem atravessa.
+- A água reduz a velocidade conforme a profundidade. Nela não se rasteja, e quem chega rastejando se levanta.
+- Sombra leve sob o personagem, que acompanha a postura e some no pulo.
+- Rosto com mais textura: poros, rugas, marcas de expressão, manchas de sol, vasinhos e barba rala.
 - `tools/benchmark.gd`: mede o desempenho em pontos fixos e confere a meta.
 - O teste de fundação acusa traduções diferentes do CSV.
 
+### Alterado
+
+- O fôlego dura o dobro ao correr: cerca de 17 s.
+- Floresta mais densa: cerca de 1.260 árvores e 24.800 plantas baixas.
+
 ### Corrigido
 
+- A animação não alterna mais entre andar e correr em velocidades intermediárias.
 - Rastejo: as pernas atravessavam paredes em até 85 cm ao deitar, recuar ou girar.
 - Documentos: dimensões do terreno, diferença entre igarapé e rio, decisões desatualizadas e medições de desempenho. Os números antes atribuídos a 1920 × 1080 eram de uma janela menor.
 

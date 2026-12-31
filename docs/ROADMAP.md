@@ -14,7 +14,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 5C | Pegar um item | Concluída |
 | 6A | Lugar: terreno | Concluída |
 | 6B | Lugar: floresta | Concluída |
-| 6C | Lugar: igarapé | Planejada, não autorizada |
+| 6C | Lugar: igarapé | Concluída |
 | 6D | Lugar: clareira do acidente | Planejada, não autorizada |
 
 ## Fase 5: primeiro protótipo
@@ -130,7 +130,7 @@ Ordem sugerida, sujeita a revisão:
 
 1. **Lugar:** detalhado na Fase 6, acima.
 2. **Ambiente:** dia e noite, clima e áudio.
-3. **Sobrevivência:** interações, inventário e indicadores. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
+3. **Sobrevivência:** interações, inventário e indicadores. A fome e a fraqueza passam a reduzir o fôlego aos poucos. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
 4. **Salvamento.** Vale antecipá-lo: quanto mais sistemas existirem, mais difícil será incluí-lo.
 5. **Recursos:** coleta, fabricação, abrigo e fogueira.
 6. **Vida:** fauna, pesca, diário e enciclopédia.

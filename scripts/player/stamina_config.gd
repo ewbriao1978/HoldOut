@@ -5,7 +5,7 @@ extends Resource
 @export var maximum := 100.0
 @export var jump_cost := 20.0
 ## Gasto por segundo durante a corrida.
-@export var run_cost := 12.0
+@export var run_cost := 6.0
 ## Recuperação por segundo.
 @export var recovery := 15.0
 ## Pausa, em segundos, entre o último esforço e o início da recuperação.

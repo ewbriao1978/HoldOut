@@ -13,6 +13,7 @@ uniform sampler2D rock_normal : hint_normal, repeat_enable, filter_linear_mipmap
 uniform float ground_scale = 0.42;
 uniform float rock_scale = 0.22;
 uniform float brightness = 1.7;
+uniform vec3 sand_color : source_color = vec3(0.74, 0.64, 0.47);
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -42,6 +43,10 @@ void fragment() {
 	vec3 color = mix(litter, soil, soil_amount) * brightness;
 	color = mix(vec3(dot(color, vec3(0.3, 0.6, 0.1))), color, 0.78);
 	vec3 bump = mix(unpack(texture(litter_normal, uv).rgb), unpack(texture(soil_normal, uv).rgb), soil_amount);
+	// No leito do igarapé, a correnteza lava a terra e deixa areia clara.
+	float sand = smoothstep(0.50, 0.85, COLOR.a + (soil.r - 0.2) * 0.5) * smoothstep(0.3, 0.6, COLOR.r);
+	color = mix(color, sand_color * (0.55 + dot(soil, vec3(1.1))), sand);
+	bump = mix(bump, vec3(0.0, 0.0, 1.0), sand * 0.5);
 	vec3 normal = normalize(vec3(n.x + bump.x, n.y * bump.z, n.z - bump.y));
 
 	float rock_amount = smoothstep(0.35, 0.65, COLOR.g + (edge - 0.25) * 0.4);

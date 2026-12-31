@@ -48,16 +48,16 @@ func _initialize() -> void:
 	_scene.name = "Forest"
 	# Das maiores para as menores: cada uma ocupa o espaço que sobrou.
 	_plant("Angelim", "angelim", 28, 14.0, _giant_chance, Vector2(1.0, 1.0), Color(1.05, 0.80, 0.66), "canopy", 0.0)
-	_plant("TallA", "tall_tree_a", 290, 3.4, _tree_chance, Vector2(0.85, 1.25), Color(1.0, 0.96, 0.88), "canopy")
-	_plant("TallB", "tall_tree_b", 280, 2.8, _tree_chance, Vector2(0.8, 1.2), Color(1.25, 1.2, 1.08), "canopy")
+	_plant("TallA", "tall_tree_a", 345, 3.4, _tree_chance, Vector2(0.85, 1.25), Color(1.0, 0.96, 0.88), "canopy")
+	_plant("TallB", "tall_tree_b", 335, 2.8, _tree_chance, Vector2(0.8, 1.2), Color(1.25, 1.2, 1.08), "canopy")
 	_plant("Crest", "tall_tree_b", 34, 3.4, _crest_chance, Vector2(0.7, 1.0), Color(1.25, 1.2, 1.08), "canopy", 0.12, Vector2(70, 82))
-	_plant("Acai", "acai_tall", 58, 3.0, _acai_chance, Vector2(0.85, 1.15), Color(1.1, 1.08, 1.0), "palm")
-	_plant("Paxiuba", "paxiuba", 50, 2.4, _paxiuba_chance, Vector2(0.85, 1.2), Color(0.95, 0.9, 0.82), "palm")
-	_plant("Slender", "slender_tree", 330, 1.6, _slender_chance, Vector2(0.7, 1.3), Color(1.15, 1.1, 1.0), "canopy")
-	_scatter("Shrubs", "shrub", 2100, _shrub_chance, Vector2(0.6, 1.25), 52.0, "shrub", 0.2)
-	_scatter("BroadPlants", "broad_plant", 3100, _damp_chance, Vector2(0.6, 1.2), 42.0, "broad_leaf", 0.35)
-	_scatter("Ferns", "fern", 4800, _damp_chance, Vector2(0.55, 1.15), 36.0, "fern", 0.6)
-	_scatter("Seedlings", "seedling", 10800, _seedling_chance, Vector2(0.6, 1.6), 30.0, "seedling", 0.5)
+	_plant("Acai", "acai_tall", 68, 3.0, _acai_chance, Vector2(0.85, 1.15), Color(1.1, 1.08, 1.0), "palm")
+	_plant("Paxiuba", "paxiuba", 60, 2.4, _paxiuba_chance, Vector2(0.85, 1.2), Color(0.95, 0.9, 0.82), "palm")
+	_plant("Slender", "slender_tree", 400, 1.6, _slender_chance, Vector2(0.7, 1.3), Color(1.15, 1.1, 1.0), "canopy")
+	_scatter("Shrubs", "shrub", 2600, _shrub_chance, Vector2(0.6, 1.25), 52.0, "shrub", 0.2)
+	_scatter("BroadPlants", "broad_plant", 3800, _damp_chance, Vector2(0.6, 1.2), 42.0, "broad_leaf", 0.35)
+	_scatter("Ferns", "fern", 5800, _damp_chance, Vector2(0.55, 1.15), 36.0, "fern", 0.6)
+	_scatter("Seedlings", "seedling", 12600, _seedling_chance, Vector2(0.6, 1.6), 30.0, "seedling", 0.5)
 
 	DirAccess.make_dir_recursive_absolute(OUT.get_base_dir())
 	var packed := PackedScene.new()
@@ -161,19 +161,8 @@ func _distance_to_trail(p: Vector2) -> float:
 
 # --- Terreno -----------------------------------------------------------------
 
-func _at(column: int, row: int) -> float:
-	return _heights[clampi(row, 0, Terrain.SIDE - 1) * Terrain.SIDE + clampi(column, 0, Terrain.SIDE - 1)]
-
-
-## Altura no triângulo da malha, com a mesma diagonal do terreno.
 func _height(p: Vector2) -> float:
-	var c := p + Vector2.ONE * Terrain.HALF
-	var i := Vector2i(c.floor())
-	var f := c - Vector2(i)
-	if f.x + f.y < 1.0:
-		return _at(i.x, i.y) + (_at(i.x + 1, i.y) - _at(i.x, i.y)) * f.x + (_at(i.x, i.y + 1) - _at(i.x, i.y)) * f.y
-	var corner := _at(i.x + 1, i.y + 1)
-	return corner + (_at(i.x, i.y + 1) - corner) * (1.0 - f.x) + (_at(i.x + 1, i.y) - corner) * (1.0 - f.y)
+	return Terrain._height_on(_heights, p)
 
 
 func _normal(p: Vector2) -> Vector3:
@@ -191,6 +180,9 @@ func _random_point() -> Vector2:
 
 
 func _is_under_water(p: Vector2) -> bool:
+	var stream := Terrain._along(_stream, p)
+	if stream.x < 6.0 and _height(p) < Terrain._stream_level(stream.y) + 0.03:
+		return true
 	return _height(p) < Terrain.RIVER_LEVEL + 0.3
 
 

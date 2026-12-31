@@ -31,6 +31,8 @@ O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna f
 
 `tools/human_textures.py` calcula cor e relevo pela posição de cada ponto no corpo. Por isso, a mescla e as costuras não têm emenda. Para mudar a roupa, altere as cores `GREY_LIGHT`, `GREY_DARK`, `YOKE`, `PIPING`, `DENIM` e `FADED`, ou o desenho do escudo, em `crest()`; rode `build_provisional_human.py` e importe de novo.
 
+A cabeça ocupa mais pixels do que o resto do corpo. Os poros, pequenos demais para a textura, vêm de um ruído repetido, `skin_detail.tres`, que o shader aplica só na pele. A força fica em `detail_depth`.
+
 A sujeira fica em uma camada própria: `dirt_amount`, em `character_body.tres` e `character_details.tres`, vai de 0 (limpo) a 1. No editor, a mudança aparece na hora, sem gerar nada.
 
 **Planejado para o modelo definitivo:**

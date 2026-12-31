@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/terrain/terrain.scn" id="terrain"]
 [ext_resource type="Material" path="res://resources/materials/river.tres" id="river"]
 [ext_resource type="PackedScene" path="res://assets/forest/forest.scn" id="forest"]
+[ext_resource type="PackedScene" path="res://assets/water/stream.scn" id="stream"]
 [ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
 [ext_resource type="PackedScene" path="res://scenes/items/stone.tscn" id="stone"]
 [ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
@@ -14,6 +15,8 @@ size = Vector2(200, 26)
 [node name="FirstArea" type="Node3D"]
 
 [node name="Terrain" parent="." instance=ExtResource("terrain")]
+
+[node name="Stream" parent="." instance=ExtResource("stream")]
 
 [node name="River" type="MeshInstance3D" parent="."]
 position = Vector3(0, -2.2, 90)

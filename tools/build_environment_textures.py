@@ -220,3 +220,15 @@ soil()
 leaf_litter()
 fern()
 broad_leaf()
+
+
+def contact_shadow(size=128):
+    """Mancha escura e macia que fica sob o personagem (contact_shadow.gd)."""
+    y, x = (np.mgrid[0:size, 0:size] + 0.5) / size * 2 - 1
+    fall = np.clip((1 - np.hypot(x, y)) / 0.8, 0, 1)
+    image = np.zeros((size, size, 4), np.uint8)
+    image[..., 3] = 250 * fall * fall * (3 - 2 * fall)
+    Image.fromarray(image).save("assets/textures/player/contact_shadow.png")
+
+
+contact_shadow()

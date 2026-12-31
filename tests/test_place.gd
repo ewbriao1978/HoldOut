@@ -45,6 +45,8 @@ func _run() -> void:
 	_test_reach("com a floresta")
 	await _test_walk()
 	await _test_woods()
+	_test_water()
+	await _test_wading()
 	# Os limites são testados sem a floresta: um tronco no caminho poderia
 	# segurar o personagem e esconder uma falha do relevo.
 	_main.get_node("FirstArea/Forest").free()
@@ -306,6 +308,107 @@ func _test_woods() -> void:
 	_check(moved > 20.0, "anda pela mata fora da trilha (%.0f m)" % moved)
 	_check(inside == 0 and shortened > 0, "a câmera desvia dos troncos e nunca fica dentro de um (encurtou %d vezes)" % shortened)
 	_check(jump < 0.25, "a câmera se afasta aos poucos, sem saltos (até %.0f cm por quadro)" % (jump * 100.0))
+
+
+## A água acompanha o leito: há fundo em todo o curso e margem dos dois lados.
+func _test_water() -> void:
+	var terrain := load("res://tools/build_terrain.gd")
+	var line: PackedVector2Array = terrain._smooth(terrain.STREAM)
+	var dry := 0
+	var open := 0
+	var shallowest := INF
+	var deepest := 0.0
+	var widest := 0.0
+	var samples := 0
+	for i in line.size() - 1:
+		# Fora a nascente, sob o paredão, e a foz, dentro do dique.
+		if line[i].y < -66.0 or line[i].y > 68.0:
+			continue
+		samples += 1
+		var across := (line[i + 1] - line[i]).normalized().orthogonal()
+		var middle := _water_depth(line[i])
+		dry += int(middle <= 0.0)
+		shallowest = minf(shallowest, middle)
+		deepest = maxf(deepest, middle)
+		var width := 0.0
+		for side: float in [-1.0, 1.0]:
+			var reach := 0.0
+			while reach < 6.0 and _water_depth(line[i] + across * side * reach) > 0.0:
+				reach += 0.1
+			# Ali a fita precisa continuar, já sob o chão; se acabasse, haveria um vão.
+			open += int(reach >= 6.0 or _water_depth(line[i] + across * side * reach) == -INF)
+			width += reach
+		widest = maxf(widest, width)
+	_check(samples > 60 and dry == 0, "há água em todo o curso (de %.0f a %.0f cm no meio, em %d pontos)" % [shallowest * 100.0, deepest * 100.0, samples])
+	_check(open == 0, "a água encosta nas duas margens, sem vãos (até %.1f m de largura)" % widest)
+	var floating := 0
+	for x in range(0, 51):
+		for z in range(70, 96):
+			floating += int(_water_depth(Vector2(x, z)) > 1.0)
+	_check(floating == 0, "na foz, a água some no dique, sem sobrar no ar")
+
+
+## Profundidade da água; negativa sob o chão e -INF onde não há superfície.
+func _water_depth(p: Vector2) -> float:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 60, p.y), Vector3(p.x, -30, p.y), Wading.WATER_MASK)
+	var hit := _space.intersect_ray(query)
+	return -INF if hit.is_empty() else hit.position.y - _ground_hit(p, "Ground").position.y
+
+
+## Atravessa o igarapé a pé, mais devagar, e tenta rastejar nele.
+func _test_wading() -> void:
+	var denied := [0]
+	var count := func() -> void: denied[0] += 1
+	_player.wading.crawl_denied.connect(count)
+	var middle := Vector2(-8.5, 23.0)
+	var across := Vector2(0.874, -0.485)
+	var bank := middle - across * 6.0
+	var yaw := atan2(-across.x, -across.y)
+	await _place(bank, yaw)
+	var fastest := 0.0
+	var slowest := INF
+	var deepest := 0.0
+	var below := 0
+	_rig().pitch = 0.6
+	Input.action_press("move_forward")
+	for i in 900:
+		await physics_frame
+		var speed := _flat(_player.velocity).length()
+		if i > 60:
+			fastest = maxf(fastest, speed)
+			slowest = minf(slowest, speed)
+		deepest = maxf(deepest, _player.wading.depth)
+		var camera := (_rig().get_node("Pitch/Arm/Camera") as Node3D).global_position
+		below += int(_water_depth(_flat(camera)) > 0.0 and camera.y < _ground_hit(_flat(camera), "Ground").position.y + _water_depth(_flat(camera)))
+		if _flat(_player.global_position).distance_to(bank) > 12.0:
+			break
+	_release()
+	_check(_flat(_player.global_position).distance_to(bank) > 12.0, "atravessa o igarapé a pé (até %.0f cm de água)" % (deepest * 100.0))
+	_check(slowest < 1.0 and fastest > 1.4, "a água reduz a velocidade (de %.2f para %.2f m/s)" % [fastest, slowest])
+	_check(below == 0, "a câmera não mergulha")
+
+	await _place(middle, yaw)
+	await _tap(&"crawl")
+	_check(_player.posture.kind == Posture.Kind.STANDING and denied[0] == 1, "na água, não deita e avisa")
+
+	# Rasteja da margem para a água.
+	await _place(middle - across * 5.0, yaw)
+	denied[0] = 0
+	await _tap(&"crawl")
+	await _wait(1.0)
+	var lying := _player.posture.is_crawling()
+	var wettest := 0.0
+	Input.action_press("move_forward")
+	for i in 1200:
+		await physics_frame
+		if not _player.posture.is_crawling():
+			break
+		var head := _player.global_position + (_player.get_node("Body") as PlayerBody).forward() * 0.52
+		wettest = maxf(wettest, _water_depth(_flat(head)))
+	_release()
+	_check(lying and denied[0] == 1 and _player.posture.kind == Posture.Kind.STANDING and wettest < 0.12, "ao rastejar até a água, levanta-se antes de molhar o rosto (até %.0f cm)" % (wettest * 100.0))
+	await _wait(1.5)
+	_player.wading.crawl_denied.disconnect(count)
 
 
 ## Corre e pula contra os limites, com fôlego cheio, ao longo de cada um.

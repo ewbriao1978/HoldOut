@@ -29,6 +29,7 @@ var _windup_left := -1.0
 @onready var stamina: Stamina = $Stamina
 @onready var posture: Posture = $Posture
 @onready var interactor: Interactor = $Interactor
+@onready var wading: Wading = $Wading
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -99,6 +100,10 @@ func _update_posture() -> void:
 	stamina.recovery_factor = posture.config.crawl_recovery if posture.is_crawling() else 1.0
 	if posture.is_crawling() and _time_off_floor > CRAWL_FALL_TIME:
 		posture.rise(_body.basis)
+	elif posture.is_crawling() and posture.transition_left <= 0.0 and not _can_crawl_here():
+		# Chegou à água: levanta-se antes de afundar o rosto.
+		wading.crawl_denied.emit()
+		posture.rise(_body.basis)
 	if not is_on_floor() or _windup_left >= 0.0 or _denied_time_left > 0.0 or posture.transition_left > 0.0:
 		return
 	if interactor.is_busy():
@@ -111,8 +116,14 @@ func _update_posture() -> void:
 	elif Input.is_action_just_pressed("crawl"):
 		if posture.is_crawling():
 			posture.rise(_body.basis)
+		elif not _can_crawl_here():
+			wading.crawl_denied.emit()
 		else:
 			posture.change_to(Posture.Kind.CRAWLING, _body.basis_on(get_floor_normal()))
+
+
+func _can_crawl_here() -> bool:
+	return wading.can_crawl(global_position + _body.forward() * posture.config.head_reach)
 
 
 ## Deitado, o corpo só anda na direção em que aponta. Um pedido para trás
@@ -185,7 +196,7 @@ func _accelerate(direction: Vector3, delta: float) -> void:
 	var speed := _posture_speed()
 	if _denied_time_left > 0.0:
 		speed *= 0.15
-	speed *= _slope_factor(direction)
+	speed *= _slope_factor(direction) * wading.speed_factor()
 
 	var target := direction * speed
 	var current := Vector3(velocity.x, 0.0, velocity.z)
