@@ -2,6 +2,24 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.8.0 (30/12/2026)
+
+### Adicionado
+
+- Clareira do acidente (Fase 6D): monomotor inventado, sem marca nem matrícula, partido em cabine, cauda e asa, com motor exposto, cabos e chapa rasgada.
+- Objetos espalhados: rádio danificado, mala com roupas, banco, porta, roda, caixote com latas, quepe e fones do piloto.
+- Rasgo na mata por onde o avião veio, com troncos partidos, copas caídas e um sulco no chão.
+- Queimado em volta do motor: fuligem na lataria, chão e plantas carbonizados, brasas e uma coluna de fumaça que marca a clareira de longe.
+- Abrigo de pedra ao norte, com teto e espaço para ficar em pé. Ainda não tem função.
+- Texturas de madeira partida, carvão, metal gasto, couro, tecido e vidro rachado.
+- Ponto "Clareira" no `benchmark.gd` e verificações da queda e do abrigo no `test_place.gd`.
+
+### Alterado
+
+- Floresta mais densa: 1.624 árvores e 32.100 plantas baixas.
+- O jogo começa olhando para o avião.
+- Sombra sob o personagem mais leve.
+
 ## 0.7.0 (30/12/2026)
 
 ### Adicionado

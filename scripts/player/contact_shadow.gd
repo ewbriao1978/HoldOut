@@ -10,7 +10,7 @@ extends Decal
 @export var standing_size := Vector2(1.5, 1.35)
 @export var crouching_size := Vector2(1.6, 1.7)
 @export var crawling_size := Vector2(1.6, 2.9)
-@export_range(0.0, 1.0) var strength := 0.95
+@export_range(0.0, 1.0) var strength := 0.7
 ## Altura, em metros, em que a sombra some durante um pulo.
 @export var fade_height := 0.9
 

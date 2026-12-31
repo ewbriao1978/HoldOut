@@ -18,10 +18,10 @@ const TREE_BLOCK := 25.0
 const PLANT_BLOCK := 12.5
 ## Pontos que ficam livres, com o raio em metros. Os três últimos são itens.
 const OPEN: Array[Vector3] = [
-	Vector3(-42, 46, 11), Vector3(12, -62, 8), Vector3(-54, 0, 6),
+	Vector3(-42, 46, 11), Vector3(-45, 52, 9), Vector3(12, -62, 8), Vector3(12, -67, 7.5), Vector3(-54, 0, 6),
 	Vector3(-39.5, 44, 1.2), Vector3(-14.5, 24.5, 1.2), Vector3(13, -61, 1.2),
 ]
-const ITEMS_FROM := 3
+const ITEMS_FROM := 5
 
 var _random := RandomNumberGenerator.new()
 var _patches := FastNoiseLite.new()
@@ -48,16 +48,16 @@ func _initialize() -> void:
 	_scene.name = "Forest"
 	# Das maiores para as menores: cada uma ocupa o espaço que sobrou.
 	_plant("Angelim", "angelim", 28, 14.0, _giant_chance, Vector2(1.0, 1.0), Color(1.05, 0.80, 0.66), "canopy", 0.0)
-	_plant("TallA", "tall_tree_a", 345, 3.4, _tree_chance, Vector2(0.85, 1.25), Color(1.0, 0.96, 0.88), "canopy")
-	_plant("TallB", "tall_tree_b", 335, 2.8, _tree_chance, Vector2(0.8, 1.2), Color(1.25, 1.2, 1.08), "canopy")
+	_plant("TallA", "tall_tree_a", 440, 3.1, _tree_chance, Vector2(0.85, 1.25), Color(1.0, 0.96, 0.88), "canopy")
+	_plant("TallB", "tall_tree_b", 430, 2.6, _tree_chance, Vector2(0.8, 1.2), Color(1.25, 1.2, 1.08), "canopy")
 	_plant("Crest", "tall_tree_b", 34, 3.4, _crest_chance, Vector2(0.7, 1.0), Color(1.25, 1.2, 1.08), "canopy", 0.12, Vector2(70, 82))
-	_plant("Acai", "acai_tall", 68, 3.0, _acai_chance, Vector2(0.85, 1.15), Color(1.1, 1.08, 1.0), "palm")
-	_plant("Paxiuba", "paxiuba", 60, 2.4, _paxiuba_chance, Vector2(0.85, 1.2), Color(0.95, 0.9, 0.82), "palm")
-	_plant("Slender", "slender_tree", 400, 1.6, _slender_chance, Vector2(0.7, 1.3), Color(1.15, 1.1, 1.0), "canopy")
-	_scatter("Shrubs", "shrub", 2600, _shrub_chance, Vector2(0.6, 1.25), 52.0, "shrub", 0.2)
-	_scatter("BroadPlants", "broad_plant", 3800, _damp_chance, Vector2(0.6, 1.2), 42.0, "broad_leaf", 0.35)
-	_scatter("Ferns", "fern", 5800, _damp_chance, Vector2(0.55, 1.15), 36.0, "fern", 0.6)
-	_scatter("Seedlings", "seedling", 12600, _seedling_chance, Vector2(0.6, 1.6), 30.0, "seedling", 0.5)
+	_plant("Acai", "acai_tall", 85, 2.8, _acai_chance, Vector2(0.85, 1.15), Color(1.1, 1.08, 1.0), "palm")
+	_plant("Paxiuba", "paxiuba", 75, 2.3, _paxiuba_chance, Vector2(0.85, 1.2), Color(0.95, 0.9, 0.82), "palm")
+	_plant("Slender", "slender_tree", 560, 1.5, _slender_chance, Vector2(0.7, 1.3), Color(1.15, 1.1, 1.0), "canopy")
+	_scatter("Shrubs", "shrub", 3500, _shrub_chance, Vector2(0.6, 1.25), 52.0, "shrub", 0.2)
+	_scatter("BroadPlants", "broad_plant", 4900, _damp_chance, Vector2(0.6, 1.2), 42.0, "broad_leaf", 0.35)
+	_scatter("Ferns", "fern", 7500, _damp_chance, Vector2(0.55, 1.15), 36.0, "fern", 0.6)
+	_scatter("Seedlings", "seedling", 16200, _seedling_chance, Vector2(0.6, 1.6), 30.0, "seedling", 0.5)
 
 	DirAccess.make_dir_recursive_absolute(OUT.get_base_dir())
 	var packed := PackedScene.new()
@@ -135,8 +135,10 @@ func _seedling_chance(p: Vector2) -> float:
 	return clampf(0.55 + _patches.get_noise_2dv(p + Vector2(0, 300)) * 1.2, 0.05, 1.0)
 
 
-## Longe das áreas abertas? extra soma folga; os itens mantêm a deles.
+## Longe das áreas abertas e, para as árvores, do rasgo do avião? extra soma folga; os itens mantêm a deles.
 func _is_open(p: Vector2, extra: float) -> bool:
+	if extra > 0.0 and Terrain._along(PackedVector2Array(Terrain.CRASH), p).x < 4.0 + extra * 0.5:
+		return false
 	for i in OPEN.size():
 		var free := OPEN[i].z + (maxf(extra, 0.0) if i >= ITEMS_FROM else extra)
 		if p.distance_to(Vector2(OPEN[i].x, OPEN[i].y)) < free:

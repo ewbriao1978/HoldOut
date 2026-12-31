@@ -18,6 +18,11 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   ├── Forest                assets/forest/forest.scn, gerado por script
 │   │   ├── TallAWood ...     MultiMesh em blocos: perto, longe e plantas
 │   │   └── Trunks_0_0 ...    colisão dos troncos, em blocos de 25 m
+│   ├── CrashSite             scenes/world/crash_site.tscn, editável à mão
+│   │   ├── Cabin, Tail ...   destroços, troncos partidos e objetos
+│   │   ├── Scorch            Decal: chão queimado e brasas
+│   │   ├── Smoke             GPUParticles3D
+│   │   └── RockShelter       abrigo de pedra
 │   └── Items
 ├── Player                    scenes/player/player.tscn
 ├── Hud                       scenes/ui/hud.tscn
@@ -91,6 +96,17 @@ As distâncias de troca aparecem em dois lugares, que precisam combinar: as cons
 - **Câmera:** o braço dela colide também com a camada `water`, para não mergulhar.
 
 Para mudar a água, ajuste os parâmetros em `resources/materials/water.tres`. Para mudar a profundidade, altere `STREAM_DEPTH` em `build_terrain.gd`, e gere o igarapé e a floresta de novo. Outra água, como um lago, só precisa de um corpo na camada `water`.
+
+### Clareira do acidente
+
+`tools/build_crash_models.py` cria as peças no Blender. `crash_site.tscn` diz onde cada uma fica: abra a cena no editor e mova o que quiser. Não há scripts nem Signals; os objetos são cenário e ainda não podem ser pegos.
+
+- **Materiais:** cada malha tem o nome do material que recebe na cena (`Paint`, `Metal`, `Leather`, `Cloth`, `Broken`, `Burnt`...). A cor vem do vértice; a textura dá o desgaste. Quase todos são `StandardMaterial3D` com projeção triplanar, que dispensa desenhar UVs.
+- **Fogo:** `wreck_paint.gdshader` tem o parâmetro por instância `burn`: centro e alcance, em metros. Só a cabine o usa. No chão, um `Decal` escurece terreno e plantas; a cabine fica na camada visual 3 para não recebê-lo.
+- **Troncos partidos:** `fracture()` rasga a borda da casca, cria o miolo de fibras e solta lascas e tiras de casca. Serve a qualquer tronco.
+- **Trajeto do avião:** `CRASH`, em `build_terrain.gd`, abre o sulco no chão e o corredor sem árvores na floresta.
+
+Se mudar o terreno, confira a clareira: `test_place.gd` acusa destroços no ar, visão bloqueada a partir do mirante e abrigo inacessível.
 
 ### O caminho de um pulo
 

@@ -15,7 +15,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 6A | Lugar: terreno | Concluída |
 | 6B | Lugar: floresta | Concluída |
 | 6C | Lugar: igarapé | Concluída |
-| 6D | Lugar: clareira do acidente | Planejada, não autorizada |
+| 6D | Lugar: clareira do acidente | Concluída |
 
 ## Fase 5: primeiro protótipo
 

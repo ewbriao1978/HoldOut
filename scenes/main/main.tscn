@@ -9,4 +9,4 @@
 
 [node name="Player" parent="."]
 position = Vector3(-42, 2.98, 46)
-rotation_degrees = Vector3(0, -50, 0)
+rotation_degrees = Vector3(0, 164, 0)

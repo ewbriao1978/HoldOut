@@ -75,6 +75,7 @@ python3 tools/build_provisional_sounds.py   # requer numpy
 python3 tools/build_environment_textures.py # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
 blender --background --python tools/build_forest_models.py
+blender --background --python tools/build_crash_models.py
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
 godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno
@@ -117,7 +118,7 @@ godot --path . --resolution 1280x720 --script res://tools/benchmark.gd -- 3   # 
 godot --path . --fullscreen --script res://tools/benchmark.gd                 # 1 rodada, na resolução da tela
 ```
 
-**Método:** cinco pontos fixos por 10 s cada e uma corrida de 8 s, com V-Sync desligado e o notebook na tomada. O "1% mais lento" é o percentil 99 do tempo de quadro, convertido em FPS. A meta é 35 FPS em todos os pontos, em 1280 × 720. O comando devolve código 1 se algum ficar abaixo. Rode sozinho, sem testes nem outros programas pesados.
+**Método:** seis pontos fixos (cinco até a Fase 6C) por 10 s cada e uma corrida de 8 s, com V-Sync desligado e o notebook na tomada. O "1% mais lento" é o percentil 99 do tempo de quadro, convertido em FPS. A meta é 35 FPS em todos os pontos, em 1280 × 720. O comando devolve código 1 se algum ficar abaixo. Rode sozinho, sem testes nem outros programas pesados.
 
 Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, com 1.066 árvores, 20.800 plantas baixas, sombras e colisão.
 
@@ -131,6 +132,20 @@ Fase 6B, em 30/12/2026: Forward+, GTX 1050 Ti, com 1.066 árvores, 20.800 planta
 | Correndo pela mata | 70 / 60 FPS | 58 / 52 FPS |
 
 Na Fase 6C, com a água, uma rodada em 1280 × 720 deu de 54 FPS (açaizal) a 70 FPS (abrigo) no 1% mais lento. Olhando para o igarapé: 65 / 59 FPS.
+
+Na Fase 6D, com a clareira, 1.624 árvores e 32.100 plantas baixas, uma rodada em 1280 × 720:
+
+| Ponto | Média / 1% mais lento |
+|---|---|
+| Igarapé | 54 / 50 FPS |
+| Mata alta | 53 / 48 FPS |
+| Açaizal | 54 / 48 FPS |
+| Abrigo | 71 / 63 FPS |
+| Mirante | 53 / 48 FPS |
+| Clareira | 77 / 69 FPS |
+| Correndo pela mata | 58 / 50 FPS |
+
+A tela cheia não foi medida de novo com esta densidade.
 
 A tela usada estava em 1600 × 900. Full HD ainda não foi medido: uma janela maior que a tela é reduzida pelo sistema, sem aviso.
 

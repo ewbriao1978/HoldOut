@@ -1,0 +1,393 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_cabin.glb" id="1_3dvf5"]
+[ext_resource type="Material" path="res://resources/materials/wreck_paint.tres" id="2_abggl"]
+[ext_resource type="Material" path="res://resources/materials/wreck_glass.tres" id="3_e8uxf"]
+[ext_resource type="Material" path="res://resources/materials/worn_metal.tres" id="4_vd5xx"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="5_6df7i"]
+[ext_resource type="Material" path="res://resources/materials/char.tres" id="6_wfkrp"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/scorch.png" id="7_qynim"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/scorch_embers.png" id="8_rj0b2"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/snapped_low.glb" id="9_0dla1"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/crate.glb" id="10_gfxbq"]
+[ext_resource type="Material" path="res://resources/materials/broken_wood.tres" id="11_16f02"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_tail.glb" id="12_baqk3"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_wing.glb" id="13_dcrhx"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_door.glb" id="14_12kif"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_seat.glb" id="15_k2tan"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/plane_wheel.glb" id="16_amf37"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/suitcase.glb" id="17_q86x1"]
+[ext_resource type="Material" path="res://resources/materials/fabric.tres" id="18_ud1r6"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/radio.glb" id="19_vpfqf"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/pilot_cap.glb" id="20_8ywg6"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/snapped_high.glb" id="21_d81tg"]
+[ext_resource type="Material" path="res://resources/materials/bark.tres" id="22_nshsa"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/snapped_mid.glb" id="23_0e208"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/fallen_tree.glb" id="24_te6ck"]
+[ext_resource type="Material" path="res://resources/materials/leaves.tres" id="25_gq2o0"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/fallen_tree_b.glb" id="26_q35pd"]
+[ext_resource type="Material" path="res://resources/materials/leaves_burnt.tres" id="27_oehid"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/rock_shelter.glb" id="28_621ex"]
+[ext_resource type="Material" path="res://resources/materials/stone.tres" id="29_wklmw"]
+[ext_resource type="Material" path="res://resources/materials/smoke.tres" id="30_s010r"]
+
+[sub_resource type="Gradient" id="Gradient_86frp"]
+offsets = PackedFloat32Array(0, 0.12, 0.5, 1)
+colors = PackedColorArray(0.03, 0.032, 0.03, 0, 0.035, 0.038, 0.036, 0.6, 0.09, 0.1, 0.095, 0.42, 0.3, 0.36, 0.33, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_vwfl5"]
+gradient = SubResource("Gradient_86frp")
+
+[sub_resource type="Curve" id="Curve_oob52"]
+_limits = [0.0, 6.0, 0.0, 1.0]
+_data = [Vector2(0, 0.9), 0.0, 5.1, 0, 1, Vector2(1, 6), 5.1, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_k026g"]
+curve = SubResource("Curve_oob52")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ev4o8"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0.12, 1, 0.05)
+spread = 7.0
+initial_velocity_min = 1.4
+initial_velocity_max = 1.9
+angular_velocity_min = -8.0
+angular_velocity_max = 8.0
+gravity = Vector3(0.05, 0, 0.02)
+scale_min = 1.1
+scale_max = 1.7
+scale_curve = SubResource("CurveTexture_k026g")
+color_ramp = SubResource("GradientTexture1D_vwfl5")
+
+[sub_resource type="QuadMesh" id="QuadMesh_byht7"]
+material = ExtResource("30_s010r")
+
+[node name="CrashSite" type="Node3D" unique_id=1114722190]
+
+[node name="Cabin" parent="." unique_id=1988634975 instance=ExtResource("1_3dvf5")]
+transform = Transform3D(-0.42516354, -0.01781145, 0.90494126, 0.06966087, 0.9961969, 0.05233596, -0.9024319, 0.08529034, -0.42230582, -46, 2.790206, 53)
+
+[node name="Paint" parent="Cabin" index="0" unique_id=932755292]
+layers = 4
+material_override = ExtResource("2_abggl")
+instance_shader_parameters/burn = Vector4(0, 0.75, -2.7, 1.75)
+
+[node name="Glass" parent="Cabin" index="1" unique_id=648976959]
+layers = 4
+material_override = ExtResource("3_e8uxf")
+
+[node name="Metal" parent="Cabin" index="2" unique_id=935552460]
+layers = 4
+material_override = ExtResource("4_vd5xx")
+
+[node name="Leather" parent="Cabin" index="3" unique_id=300303956]
+layers = 4
+material_override = ExtResource("5_6df7i")
+
+[node name="Burnt" parent="Cabin" index="4" unique_id=5400570]
+layers = 4
+material_override = ExtResource("6_wfkrp")
+
+[node name="Scorch" type="Decal" parent="." unique_id=55103012]
+transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, -48.53731, 3.0165176, 54.18408)
+size = Vector3(7.5, 4, 7.5)
+texture_albedo = ExtResource("7_qynim")
+texture_emission = ExtResource("8_rj0b2")
+emission_energy = 2.5
+upper_fade = 0.6
+cull_mask = 1
+
+[node name="BurntStump" parent="." unique_id=303539772 instance=ExtResource("9_0dla1")]
+transform = Transform3D(-0.27854297, 0, -0.6963575, 0, 0.75, 0, 0.6963575, 0, -0.27854297, -51, 2.9415734, 53)
+
+[node name="Wood" parent="BurntStump" index="0" unique_id=155815451]
+material_override = ExtResource("6_wfkrp")
+
+[node name="Broken" parent="BurntStump" index="1" unique_id=536807963]
+material_override = ExtResource("6_wfkrp")
+
+[node name="Crate" parent="." unique_id=819692704 instance=ExtResource("10_gfxbq")]
+transform = Transform3D(-0.78124726, 0.021856278, -0.6238389, 0.06966087, 0.9961969, -0.05233596, 0.6203226, -0.08434449, -0.7797986, -41.6, 2.9910202, 52.4)
+
+[node name="Broken" parent="Crate" index="0" unique_id=333718261]
+material_override = ExtResource("11_16f02")
+
+[node name="Metal" parent="Crate" index="1" unique_id=696783506]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Tail" parent="." unique_id=389028430 instance=ExtResource("12_baqk3")]
+transform = Transform3D(-0.6314994, -0.1979426, -0.7496847, -0.24159035, 0.96896595, -0.05233596, 0.7367785, 0.14806646, -0.65972245, -47.022644, 2.61608, 42.680073)
+
+[node name="Paint" parent="Tail" index="3" unique_id=581485043]
+material_override = ExtResource("2_abggl")
+
+[node name="Metal" parent="Tail" index="4" unique_id=182933478]
+material_override = ExtResource("4_vd5xx")
+
+[node name="LeftWing" parent="." unique_id=869279797 instance=ExtResource("13_dcrhx")]
+transform = Transform3D(-0.56101805, -0.364148, -0.7434076, -0.4027783, 0.90465486, -0.1391731, 0.72320694, 0.22134985, -0.65419865, -49.6, 3.8537247, 25)
+
+[node name="Paint" parent="LeftWing" index="0" unique_id=1283541915]
+material_override = ExtResource("2_abggl")
+
+[node name="Metal" parent="LeftWing" index="1" unique_id=352346732]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Door" parent="." unique_id=355386788 instance=ExtResource("14_12kif")]
+transform = Transform3D(-0.9575626, 0.030111846, -0.28664798, 0.052208472, 0.9961969, -0.06975647, 0.28345734, -0.08176164, -0.9554931, -43.4, 3.0394893, 49.6)
+
+[node name="Paint" parent="Door" index="0" unique_id=308858964]
+material_override = ExtResource("2_abggl")
+
+[node name="Glass" parent="Door" index="1" unique_id=1575713781]
+material_override = ExtResource("3_e8uxf")
+
+[node name="Metal" parent="Door" index="2" unique_id=1297603004]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Seat" parent="." unique_id=1261122767 instance=ExtResource("15_k2tan")]
+transform = Transform3D(0.11000103, -0.89102775, -0.4404194, 0.96328735, 0.20475301, -0.17364818, 0.24490255, -0.40514898, 0.8808388, -40.2, 3.2759492, 50.4)
+
+[node name="Leather" parent="Seat" index="0" unique_id=1590960036]
+material_override = ExtResource("5_6df7i")
+
+[node name="Metal" parent="Seat" index="1" unique_id=2105959193]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Wheel" parent="." unique_id=1716100760 instance=ExtResource("16_amf37")]
+transform = Transform3D(-0.28734782, 0, -0.9578263, 0, 1, 0, 0.9578263, 0, -0.28734782, -46.6, 2.9173927, 44.6)
+
+[node name="Leather" parent="Wheel" index="0" unique_id=218068134]
+material_override = ExtResource("5_6df7i")
+
+[node name="Metal" parent="Wheel" index="1" unique_id=692675391]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Suitcase" parent="." unique_id=105747081 instance=ExtResource("17_q86x1")]
+transform = Transform3D(-0.9284767, 0, -0.37139073, 0, 1, 0, 0.37139073, 0, -0.9284767, -41, 3.0813997, 48.6)
+
+[node name="Leather" parent="Suitcase" index="0" unique_id=2047345330]
+material_override = ExtResource("5_6df7i")
+
+[node name="Metal" parent="Suitcase" index="1" unique_id=105810218]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Cloth" parent="Suitcase" index="2" unique_id=885488498]
+material_override = ExtResource("18_ud1r6")
+
+[node name="Radio" parent="." unique_id=2017663536 instance=ExtResource("19_vpfqf")]
+transform = Transform3D(-0.40132996, 0.84119326, 0.36239216, 0.058817092, 0.41850534, -0.9063078, -0.91404307, -0.34241363, -0.21743529, -44.9, 3.02338, 50.5)
+
+[node name="Metal" parent="Radio" index="0" unique_id=1524557298]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Glass" parent="Radio" index="1" unique_id=1275692059]
+material_override = ExtResource("3_e8uxf")
+
+[node name="PilotCap" parent="." unique_id=1435435512 instance=ExtResource("20_8ywg6")]
+transform = Transform3D(-0.9805807, 0, -0.19611606, 0, 1, 0, 0.19611606, 0, -0.9805807, -47.9, 2.9225595, 50.6)
+
+[node name="Cloth" parent="PilotCap" index="0" unique_id=42055583]
+material_override = ExtResource("18_ud1r6")
+
+[node name="Metal" parent="PilotCap" index="1" unique_id=806936139]
+material_override = ExtResource("4_vd5xx")
+
+[node name="Snapped1" parent="." unique_id=647273896 instance=ExtResource("21_d81tg")]
+transform = Transform3D(-0.8632094, 0, 0.50484604, 0, 1, 0, -0.50484604, 0, -0.8632094, -55.5, 6.167701, 11)
+
+[node name="Wood" parent="Snapped1" index="0" unique_id=1930283121]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped1" index="1" unique_id=499968849]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped2" parent="." unique_id=169022594 instance=ExtResource("21_d81tg")]
+transform = Transform3D(0.7408393, 0, 0.41672185, 0, 0.85, 0, -0.41672185, 0, 0.7408393, -49.2, 5.0972586, 14.5)
+
+[node name="Wood" parent="Snapped2" index="0" unique_id=1930283121]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped2" index="1" unique_id=499968849]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped3" parent="." unique_id=939043085 instance=ExtResource("21_d81tg")]
+transform = Transform3D(-0.012610559, 0, -0.74989396, 0, 0.75, 0, 0.74989396, 0, -0.012610559, -55, 3.7099717, 20.5)
+
+[node name="Wood" parent="Snapped3" index="0" unique_id=1930283121]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped3" index="1" unique_id=499968849]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped4" parent="." unique_id=165636476 instance=ExtResource("23_0e208")]
+transform = Transform3D(-0.9827889, 0, 0.5971816, 0, 1.15, 0, -0.5971816, 0, -0.9827889, -47.3, 4.170211, 20.5)
+
+[node name="Wood" parent="Snapped4" index="0" unique_id=1736326463]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped4" index="1" unique_id=1272741260]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped5" parent="." unique_id=1736858356 instance=ExtResource("23_0e208")]
+transform = Transform3D(0.8796958, 0, 0.4755369, 0, 1, 0, -0.4755369, 0, 0.8796958, -52.8, 2.3675606, 27.2)
+
+[node name="Wood" parent="Snapped5" index="0" unique_id=1736326463]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped5" index="1" unique_id=1272741260]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped6" parent="." unique_id=1537027653 instance=ExtResource("23_0e208")]
+transform = Transform3D(-0.030261131, 0, -0.89949113, 0, 0.9, 0, 0.89949113, 0, -0.030261131, -45.9, 2.2242692, 28.5)
+
+[node name="Wood" parent="Snapped6" index="0" unique_id=1736326463]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped6" index="1" unique_id=1272741260]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped7" parent="." unique_id=2108527146 instance=ExtResource("9_0dla1")]
+transform = Transform3D(-0.97260886, 0, 0.61362195, 0, 1.15, 0, -0.61362195, 0, -0.97260886, -51.6, 2.0843232, 33)
+
+[node name="Wood" parent="Snapped7" index="0" unique_id=155815451]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped7" index="1" unique_id=536807963]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped8" parent="." unique_id=1685953436 instance=ExtResource("9_0dla1")]
+transform = Transform3D(0.79881, 0, 0.41461134, 0, 0.9, 0, -0.41461134, 0, 0.79881, -46.2, 2.774974, 36)
+
+[node name="Wood" parent="Snapped8" index="0" unique_id=155815451]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped8" index="1" unique_id=536807963]
+material_override = ExtResource("11_16f02")
+
+[node name="Snapped9" parent="." unique_id=510107776 instance=ExtResource("9_0dla1")]
+transform = Transform3D(-0.035295613, 0, -0.69910955, 0, 0.7, 0, 0.69910955, 0, -0.035295613, -50.6, 2.8671296, 46.5)
+
+[node name="Wood" parent="Snapped9" index="0" unique_id=155815451]
+material_override = ExtResource("22_nshsa")
+
+[node name="Broken" parent="Snapped9" index="1" unique_id=536807963]
+material_override = ExtResource("11_16f02")
+
+[node name="Fallen1" parent="." unique_id=986552123 instance=ExtResource("24_te6ck")]
+transform = Transform3D(-0.8319977, -0.0393803, -0.28395253, -0.104752734, 0.8531425, 0.18861257, 0.2668459, 0.21212503, -0.8112929, -53.5, 5.262393, 14)
+
+[node name="Wood" parent="Fallen1" index="0" unique_id=30993023]
+material_override = ExtResource("22_nshsa")
+
+[node name="Leaves" parent="Fallen1" index="1" unique_id=769236600]
+material_override = ExtResource("25_gq2o0")
+
+[node name="Broken" parent="Fallen1" index="2" unique_id=2124662812]
+material_override = ExtResource("11_16f02")
+
+[node name="Fallen2" parent="." unique_id=1736886312 instance=ExtResource("26_q35pd")]
+transform = Transform3D(-0.84342545, 0.049983915, -0.45577967, -0.03300656, 0.94518423, 0.16473436, 0.45732275, 0.1604009, -0.8286902, -46, 3.6536667, 22.5)
+
+[node name="Wood" parent="Fallen2" index="0" unique_id=1076382398]
+material_override = ExtResource("22_nshsa")
+
+[node name="Leaves" parent="Fallen2" index="1" unique_id=1394970758]
+material_override = ExtResource("25_gq2o0")
+
+[node name="Broken" parent="Fallen2" index="2" unique_id=409769334]
+material_override = ExtResource("11_16f02")
+
+[node name="Fallen3" parent="." unique_id=418541077 instance=ExtResource("24_te6ck")]
+transform = Transform3D(-0.9795735, 0.064612895, -0.34330857, 0.054388855, 1.0378011, 0.040131412, 0.34507602, 0.01984568, -0.9808815, -56, 2.1710541, 29)
+
+[node name="Wood" parent="Fallen3" index="0" unique_id=30993023]
+material_override = ExtResource("22_nshsa")
+
+[node name="Leaves" parent="Fallen3" index="1" unique_id=769236600]
+material_override = ExtResource("25_gq2o0")
+
+[node name="Broken" parent="Fallen3" index="2" unique_id=2124662812]
+material_override = ExtResource("11_16f02")
+
+[node name="Fallen4" parent="." unique_id=1816206060 instance=ExtResource("26_q35pd")]
+transform = Transform3D(-0.5372563, 0.08545046, 0.9790066, 0.15586598, 1.1090441, -0.011264842, -0.97028935, 0.13084082, -0.5438926, -51.5, 2.880214, 56.5)
+
+[node name="Wood" parent="Fallen4" index="0" unique_id=1076382398]
+material_override = ExtResource("6_wfkrp")
+
+[node name="Leaves" parent="Fallen4" index="1" unique_id=1394970758]
+material_override = ExtResource("27_oehid")
+
+[node name="Broken" parent="Fallen4" index="2" unique_id=409769334]
+material_override = ExtResource("6_wfkrp")
+
+[node name="Fallen5" parent="." unique_id=1055634810 instance=ExtResource("24_te6ck")]
+transform = Transform3D(-0.6992078, 0.17209534, -0.9599437, 0.26992545, 1.1691755, 0.012996294, 0.93714935, -0.20835508, -0.71995795, -39, 2.9844582, 55.5)
+
+[node name="Wood" parent="Fallen5" index="0" unique_id=30993023]
+material_override = ExtResource("22_nshsa")
+
+[node name="Leaves" parent="Fallen5" index="1" unique_id=769236600]
+material_override = ExtResource("25_gq2o0")
+
+[node name="Broken" parent="Fallen5" index="2" unique_id=2124662812]
+material_override = ExtResource("11_16f02")
+
+[node name="Hinged" parent="." unique_id=2008845406 instance=ExtResource("26_q35pd")]
+transform = Transform3D(-0.37751555, -0.076979525, 0.8683641, 0.31651318, 0.86961293, 0.21469225, -0.8122816, 0.37462983, -0.31992355, -51.8, 3.8881226, 33.2)
+
+[node name="Wood" parent="Hinged" index="0" unique_id=1076382398]
+material_override = ExtResource("22_nshsa")
+
+[node name="Leaves" parent="Hinged" index="1" unique_id=1394970758]
+material_override = ExtResource("25_gq2o0")
+
+[node name="Broken" parent="Hinged" index="2" unique_id=409769334]
+material_override = ExtResource("11_16f02")
+
+[node name="RockShelter" parent="." unique_id=1014417058 instance=ExtResource("28_621ex")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 6.589669, -66.6)
+
+[node name="Rock" parent="RockShelter" index="4" unique_id=1615727155]
+material_override = ExtResource("29_wklmw")
+
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1185463174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.356075, 4.0102057, 54.099503)
+cast_shadow = 0
+amount = 56
+lifetime = 18.0
+preprocess = 18.0
+visibility_aabb = AABB(-6, -1, -6, 24, 38, 20)
+process_material = SubResource("ParticleProcessMaterial_ev4o8")
+draw_pass_1 = SubResource("QuadMesh_byht7")
+
+[editable path="Cabin"]
+[editable path="BurntStump"]
+[editable path="Crate"]
+[editable path="Tail"]
+[editable path="LeftWing"]
+[editable path="Door"]
+[editable path="Seat"]
+[editable path="Wheel"]
+[editable path="Suitcase"]
+[editable path="Radio"]
+[editable path="PilotCap"]
+[editable path="Snapped1"]
+[editable path="Snapped2"]
+[editable path="Snapped3"]
+[editable path="Snapped4"]
+[editable path="Snapped5"]
+[editable path="Snapped6"]
+[editable path="Snapped7"]
+[editable path="Snapped8"]
+[editable path="Snapped9"]
+[editable path="Fallen1"]
+[editable path="Fallen2"]
+[editable path="Fallen3"]
+[editable path="Fallen4"]
+[editable path="Fallen5"]
+[editable path="Hinged"]
+[editable path="RockShelter"]

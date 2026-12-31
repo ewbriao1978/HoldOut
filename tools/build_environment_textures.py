@@ -1,4 +1,4 @@
-"""Gera as texturas provisórias de casca, pedra, folhas e chão.
+"""Gera as texturas provisórias da floresta e do acidente.
 
 Uso, na pasta do projeto (requer numpy e Pillow):
     python3 tools/build_environment_textures.py
@@ -231,4 +231,131 @@ def contact_shadow(size=128):
     Image.fromarray(image).save("assets/textures/player/contact_shadow.png")
 
 
+def smoke(size=128):
+    """Tufo de fumaça, para as partículas do motor."""
+    y, x = (np.mgrid[0:size, 0:size] + 0.5) / size * 2 - 1
+    rng, cloud = np.random.default_rng(9), np.zeros((size, size))
+    for _ in range(38):
+        a, r, w = rng.uniform(0, 6.28), rng.uniform(0, 0.5), rng.uniform(0.12, 0.34)
+        cloud += rng.uniform(0.3, 1) * np.exp(-((x - r * np.cos(a)) ** 2 + (y - r * np.sin(a)) ** 2) / w**2)
+    cloud = cloud / cloud.max() * np.clip((1 - np.hypot(x, y)) * 2.5, 0, 1)
+    image = np.full((size, size, 4), 255, np.uint8)
+    image[..., 3] = 255 * cloud
+    Image.fromarray(image).save("assets/textures/environment/smoke.png")
+
+
 contact_shadow()
+smoke()
+
+
+def cells(size, count):
+    """Distância à borda entre células irregulares, sem emenda (0 na borda)."""
+    points = random.random((count, 2)) * size
+    y, x = np.mgrid[0:size, 0:size]
+    near = np.full((size, size), 1e9)
+    second = near.copy()
+    for px, py in points:
+        dx, dy = np.abs(x - px), np.abs(y - py)
+        d = np.hypot(np.minimum(dx, size - dx), np.minimum(dy, size - dy))
+        second = np.where(d < near, near, np.minimum(second, d))
+        near = np.minimum(near, d)
+    return (second - near) / (size / math.sqrt(count))
+
+
+def broken_wood():
+    """Madeira rasgada: fibras ao longo de V, claras, com veios escuros."""
+    size = 512
+    fibers = noise(size, 60, 1.6, 1.5) * 0.6 + noise(size, 150, 5, 1.2) * 0.4
+    height = fibers**1.3
+    color = blend((0.38, 0.29, 0.20), (0.88, 0.79, 0.64), height)
+    color = blend(color, (0.55, 0.41, 0.28), np.clip((noise(size, 7, 1.0, 2.0) - 0.55) * 3, 0, 1) * 0.6)
+    gaps = np.clip((0.26 - noise(size, 45, 1.2, 1.6)) * 6, 0, 1)
+    save_surface("broken_wood", np.clip(height - gaps * 0.5, 0, 1), blend(color, (0.10, 0.055, 0.03), gaps * 0.8), 9)
+
+
+def char():
+    """Carvão: blocos rachados, com cinza nas quinas."""
+    size = 512
+    edge = np.clip(cells(size, 150) * 3.2, 0, 1)
+    grain = noise(size, 60, 60, 1.2)
+    height = edge**0.6 * 0.75 + grain * 0.25
+    color = blend((0.008, 0.007, 0.006), (0.075, 0.070, 0.066), height * grain)
+    ash = np.clip((noise(size, 5, 5, 1.8) - 0.66) * 4, 0, 1) * grain
+    save_surface("char", height, blend(color, (0.42, 0.40, 0.38), ash * 0.7), 10)
+
+
+def metal():
+    """Metal usado: riscos em várias direções, amassados e ferrugem leve."""
+    size = 512
+    scratch = np.maximum(np.clip((noise(size, 170, 4, 1.0) - 0.80) * 6, 0, 1), np.clip((noise(size, 5, 190, 1.0) - 0.84) * 6, 0, 1))
+    dents = noise(size, 5, 5, 2.4)
+    grime = noise(size, 12, 7, 1.6)
+    color = blend((0.62, 0.60, 0.57), (1.0, 1.0, 1.0), grime)
+    color = blend(color, (1.0, 1.0, 1.0), scratch * 0.8)
+    rust = np.clip((noise(size, 9, 9, 1.5) - 0.74) * 6, 0, 1)
+    save_surface("worn_metal", dents * 0.8 - scratch * 0.06 - rust * 0.05, blend(color, (0.42, 0.20, 0.09), rust * 0.75), 7)
+
+
+def leather():
+    """Couro ressecado: grão fino e vincos claros."""
+    size = 512
+    grain = np.clip(cells(size, 1500) * 2.2, 0, 1)
+    crease = np.clip(1 - np.abs(noise(size, 6, 6, 2.2) - 0.5) * 30, 0, 1)
+    height = grain * 0.35 + noise(size, 6, 6, 2.0) * 0.5 - crease * 0.25
+    color = blend((0.55, 0.52, 0.50), (1.0, 0.98, 0.95), noise(size, 8, 8, 1.6) * 0.6 + grain * 0.4)
+    save_surface("leather", height, blend(color, (1.0, 0.93, 0.82), crease * 0.6), 6)
+
+
+def fabric():
+    """Tecido de trama aberta, com manchas de barro."""
+    size = 512
+    y, x = np.mgrid[0:size, 0:size] * (math.tau * 64 / size)
+    weave = np.where((np.sin(x / 2) * np.sin(y / 2)) > 0, np.abs(np.sin(x)), np.abs(np.sin(y)))
+    height = weave * 0.25 + noise(size, 7, 7, 2.0) * 0.75
+    color = blend((0.68, 0.68, 0.68), (1.0, 1.0, 1.0), weave * 0.5 + noise(size, 20, 20) * 0.5)
+    mud = np.clip((noise(size, 4, 4, 1.7) - 0.60) * 4, 0, 1)
+    save_surface("fabric", height, blend(color, (0.42, 0.30, 0.19), mud * 0.75), 6)
+
+
+def cracked_glass():
+    """Vidro escuro com duas batidas: raios e anéis partidos."""
+    size = 512
+    y, x = np.mgrid[0:size, 0:size] / size
+    lines = np.zeros((size, size))
+    for cx, cy in ((0.31, 0.36), (0.74, 0.69)):
+        r, a = np.hypot(x - cx, y - cy), np.arctan2(y - cy, x - cx)
+        bend = (noise(size, 6, 6) - 0.5) * 0.35
+        for turn in np.linspace(-math.pi, math.pi, 15)[:-1] + random.uniform(-0.15, 0.15, 14):
+            off = np.abs((a - turn + bend + math.pi) % math.tau - math.pi) * r
+            lines = np.maximum(lines, np.clip(1 - off / 0.0028, 0, 1) * np.clip(1.4 - r * 3.4, 0, 1))
+        for ring in (0.05, 0.11, 0.19):
+            off = np.abs(r + (np.abs(np.sin(a * 7)) - 0.5) * 0.02 - ring)
+            lines = np.maximum(lines, np.clip(1 - off / 0.003, 0, 1) * (noise(size, 9, 9) > 0.45))
+    dust = noise(size, 4, 6, 1.6)
+    image = np.dstack([blend((0.05, 0.06, 0.06), (0.30, 0.27, 0.21), dust**3), 0.50 + 0.35 * dust**2])
+    image = image * (1 - lines[..., None]) + np.array([0.80, 0.88, 0.86, 0.95]) * lines[..., None]
+    Image.fromarray((np.clip(image, 0, 1) * 255).astype("uint8")).save(f"{OUT}cracked_glass.png")
+
+
+def scorch():
+    """Chão queimado, para o Decal: carvão no centro, cinza e brasas."""
+    size = 512
+    y, x = (np.mgrid[0:size, 0:size] + 0.5) / size * 2 - 1
+    reach = np.hypot(x, y) + (noise(size, 5, 5, 1.8) - 0.5) * 0.55
+    fine = noise(size, 70, 70, 1.2)
+    alpha = np.clip((0.86 - reach) * 2.4 + (fine - 0.5) * 0.5, 0, 1) * np.clip((1 - np.hypot(x, y)) * 6, 0, 1)
+    ash = np.clip((noise(size, 9, 9, 1.6) - 0.55) * 4, 0, 1) * np.clip((0.55 - reach) * 4, 0, 1) * fine
+    color = blend(blend((0.012, 0.010, 0.009), (0.06, 0.05, 0.042), fine), (0.46, 0.44, 0.42), ash * 0.8)
+    Image.fromarray((np.dstack([color, alpha * 0.96]) * 255).astype("uint8")).save(f"{OUT}scorch.png")
+    glow = np.clip((noise(size, 90, 90, 1.0) - 0.80) * 7, 0, 1) * np.clip((0.42 - reach) * 5, 0, 1) * (noise(size, 14, 14) > 0.55)
+    ember = np.dstack([glow, glow**2 * 0.30, glow**4 * 0.04, np.ones_like(glow)])
+    Image.fromarray((ember * 255).astype("uint8")).save(f"{OUT}scorch_embers.png")
+
+
+broken_wood()
+char()
+metal()
+leather()
+fabric()
+cracked_glass()
+scorch()

@@ -27,6 +27,8 @@ const TRAIL: Array[Vector2] = [
 const CLEARING := Vector2(-42, 46)
 const SHELTER := Vector2(12, -62)
 const LOOKOUT := Vector2(-54, 0)
+## Caminho do avião entre as árvores: passa pelo mirante e acaba na clareira.
+const CRASH: Array[Vector2] = [Vector2(-52, 8), Vector2(-45, 48)]
 
 var _rolling := FastNoiseLite.new()
 var _detail := FastNoiseLite.new()
@@ -155,6 +157,9 @@ func _land(p: Vector2, stream: Vector2) -> float:
 	height = lerpf(_hills(CLEARING), height, smoothstep(9.0, 20.0, p.distance_to(CLEARING)))
 	height = lerpf(_hills(SHELTER), height, smoothstep(6.0, 14.0, p.distance_to(SHELTER)))
 	height += 5.0 * exp(-p.distance_squared_to(LOOKOUT) / (2.0 * 81.0))
+	# Sulco aberto pela barriga do avião, no fim do caminho.
+	var slide := _along(PackedVector2Array(CRASH), p)
+	height -= 0.24 * exp(-slide.x * slide.x) * smoothstep(0.55, 0.75, slide.y)
 	# Leito do igarapé: desce sempre, da nascente ao rio.
 	var bed := _bed(stream.y)
 	height = lerpf(bed + 1.3, height, smoothstep(6.0, 24.0, stream.x))
@@ -212,6 +217,8 @@ func _build_colors() -> void:
 			var patches := _tint.get_noise_2dv(p)
 			var soil := maxf(1.0 - smoothstep(2.0, 6.0, stream), (1.0 - smoothstep(0.1, 1.3, _along(_trail, p + Vector2(patches, -patches) * 2.5).x)) * 0.55)
 			soil = maxf(soil, (1.0 - smoothstep(4.0, 13.0, p.distance_to(CLEARING))) * 0.55)
+			var slide := _along(PackedVector2Array(CRASH), p + Vector2(patches, -patches))
+			soil = maxf(soil, (1.0 - smoothstep(0.7, 2.4, slide.x)) * smoothstep(0.40, 0.65, slide.y))
 			soil = clampf(maxf(soil, smoothstep(22.0, 36.0, steep) * 0.9) + patches * 0.5, 0.0, 1.0)
 			var rock := smoothstep(38.0, 52.0, steep)
 			var damp := maxf(1.0 - smoothstep(1.0, 4.5, stream), smoothstep(PLAY_HALF + 3.0, PLAY_HALF + 6.0, p.y) * 0.8)
@@ -310,7 +317,7 @@ func _add_boulders() -> void:
 	# Pedras caídas do paredão e em volta do futuro abrigo.
 	for i in 16:
 		var at := Vector2(_random.randf_range(-42.0, 68.0), _random.randf_range(-67.0, -61.0))
-		if at.distance_to(SHELTER) > 6.0:
+		if at.distance_to(SHELTER) > 6.0 and at.distance_to(SHELTER + Vector2(0, -5)) > 7.0:
 			spots.append(Vector3(at.x, at.y, _random.randf_range(0.4, 1.8)))
 	# Margens do igarapé, fora da travessia da trilha.
 	for i in range(6, _stream.size() - 6, 3):

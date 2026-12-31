@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/materials/wreck_paint.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/worn_metal_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/worn_metal_normal.png" id="3"]
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+seed = 6
+frequency = 0.02
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="Scratches"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+noise = SubResource("Noise")
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/scratches = SubResource("Scratches")
+shader_parameter/surface = ExtResource("2")
+shader_parameter/surface_normal = ExtResource("3")

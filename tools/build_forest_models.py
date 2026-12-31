@@ -230,14 +230,16 @@ def shrub(name, seed, height, cards, card):
     export(name, wood.build("Wood"), leaves.build("Leaves"))
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-tree("angelim", 4, height=38, radius=0.85, fork=23, limbs=9, spread=9.5, cards=620, card=2.5, sides=40, buttress=(3.4, 1.3, 6), vines=4)
-tree("tall_tree_a", 8, height=21, radius=0.30, fork=12.5, limbs=7, spread=4.8, cards=330, card=1.9, vines=1)
-tree("tall_tree_b", 15, height=17, radius=0.21, fork=9, limbs=6, spread=4.2, cards=280, card=1.8)
-tree("slender_tree", 23, height=8.5, radius=0.07, fork=5.2, limbs=4, spread=1.9, cards=80, card=1.15, sides=8)
-acai("acai_tall", 5, stems=5)
-paxiuba("paxiuba", 9)
-fern("fern", 2)
-broad_plant("broad_plant", 6)
-shrub("shrub", 12, height=1.7, cards=26, card=0.75)
-shrub("seedling", 31, height=0.45, cards=7, card=0.36)
+# Só ao executar este arquivo: build_crash_models.py importa as funções acima.
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    tree("angelim", 4, height=38, radius=0.85, fork=23, limbs=9, spread=9.5, cards=620, card=2.5, sides=40, buttress=(3.4, 1.3, 6), vines=4)
+    tree("tall_tree_a", 8, height=21, radius=0.30, fork=12.5, limbs=7, spread=4.8, cards=330, card=1.9, vines=1)
+    tree("tall_tree_b", 15, height=17, radius=0.21, fork=9, limbs=6, spread=4.2, cards=280, card=1.8)
+    tree("slender_tree", 23, height=8.5, radius=0.07, fork=5.2, limbs=4, spread=1.9, cards=80, card=1.15, sides=8)
+    acai("acai_tall", 5, stems=5)
+    paxiuba("paxiuba", 9)
+    fern("fern", 2)
+    broad_plant("broad_plant", 6)
+    shrub("shrub", 12, height=1.7, cards=26, card=0.75)
+    shrub("seedling", 31, height=0.45, cards=7, card=0.36)

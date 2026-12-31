@@ -5,12 +5,12 @@ extends SceneTree
 ##
 ## O número no fim é a quantidade de rodadas (1, se omitido). Rode com o
 ## notebook na tomada e sem outros programas pesados. Uma rodada leva cerca
-## de 70 segundos. Sai com código 1 se algum ponto ficar abaixo da meta.
+## de 80 segundos. Sai com código 1 se algum ponto ficar abaixo da meta.
 
 ## Meta do 1% de quadros mais lento, em FPS, com reserva para clima e fauna.
 const TARGET := 35.0
 const SECONDS := 10.0
-## Fôlego cheio dura 8,3 s de corrida.
+## Fôlego cheio dura cerca de 17 s de corrida.
 const RUN_SECONDS := 8.0
 const WARM_UP := 1.0
 ## Nome, posição (x, z), giro e inclinação da câmera, em graus.
@@ -20,6 +20,7 @@ const SPOTS: Array[Array] = [
 	["Açaizal", Vector2(22, 0), 120.0, -4.0],
 	["Abrigo", Vector2(10, -50), 0.0, 4.0],
 	["Mirante", Vector2(-54, 0), -30.0, -6.0],
+	["Clareira", Vector2(-42, 46), 164.0, -10.0],
 ]
 const RUN_START := Vector2(-9, 21)
 const RUN_YAW := -60.0

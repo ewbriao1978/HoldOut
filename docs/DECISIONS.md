@@ -140,6 +140,17 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** o igarapé é inclinado e curvo, e o raio encontra a superfície exata em qualquer ponto. Serve para outras águas.
 **Alternativa:** `Area3D` com caixas, simples para um lago plano, mas imprecisa aqui.
 
+### T20. Destroços em uma cena editável, com peças geradas
+
+**Motivo:** a composição da queda é trabalho de olhar, e mover peças no editor é mais fácil que mudar números. As formas vêm de script, como as demais.
+**Alternativa:** gerar também a posição por script, como a floresta. Impediria ajustes à mão.
+**Limite:** se o terreno mudar, as peças não acompanham; o teste avisa.
+
+### T21. Texturas do acidente geradas por script
+
+**Motivo:** mantém tudo com autoria própria, sem licença de terceiros a controlar, e com o mesmo estilo.
+**Alternativa:** fotografias de licença livre (CC0), mais ricas em detalhes. Podem substituir estas sem mudar as cenas.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -158,7 +169,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ## Em aberto
 
-- **Git LFS:** decidir se os arquivos versionados passarem de 100 MB; hoje são cerca de 29 MB. Exige instalar um pacote.
+- **Git LFS:** decidir se os arquivos versionados passarem de 100 MB; hoje são cerca de 40 MB. Exige instalar um pacote.
 - **Modelo e animações definitivos do personagem:** criar, comprar ou usar material livre, sempre com a licença registrada.
 - **Licença do projeto.**
 

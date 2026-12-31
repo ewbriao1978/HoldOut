@@ -11,6 +11,8 @@ const CLEARING := Vector2(-42, 46)
 const STREAM := Vector2(-14, 24)
 const SHELTER := Vector2(12, -60)
 const LOOKOUT := Vector2(-54, 0)
+## Dentro do abrigo, sob a laje.
+const UNDER_ROCK := Vector2(12, -66)
 const ROUTE: Array[Vector2] = [Vector2(-31, 36), Vector2(-20, 27), Vector2(-9, 21), Vector2(2, 12), Vector2(8, -6), Vector2(4, -26), Vector2(10, -46), SHELTER]
 
 var _failures := 0
@@ -40,10 +42,12 @@ func _run() -> void:
 	_test_surface()
 	_test_objects()
 	_test_forest()
+	_test_crash_site()
 	_probe.radius = 0.25
 	_probe.height = 1.2
 	_test_reach("com a floresta")
 	await _test_walk()
+	await _test_shelter()
 	await _test_woods()
 	_test_water()
 	await _test_wading()
@@ -140,6 +144,64 @@ func _test_forest() -> void:
 	_check(worst < 0.02, "toda planta nasce no chão (erro máximo de %.1f cm)" % (worst * 100.0))
 	_check(hollow == 0, "todo tronco tem colisão")
 	_check(blocking == 0, "nenhum tronco fecha a trilha")
+
+
+## O jogo começa na clareira, com os destroços à vista e nada enterrado ou no ar.
+func _test_crash_site() -> void:
+	var site := _main.get_node("FirstArea/CrashSite")
+	var start := _player.global_position
+	_check(_flat(start).distance_to(CLEARING) < 2.0, "o jogo começa na clareira do acidente")
+	var cabin: Node3D = site.get_node("Cabin")
+	var looking := Vector2(0, -1).rotated(-_rig().yaw)
+	var side := rad_to_deg(absf(looking.angle_to(_flat(cabin.global_position - start))))
+	_check(side < 30.0, "o avião aparece na primeira imagem (a %.0f° do centro)" % side)
+	var lowest := INF
+	var highest := -INF
+	var wrong := ""
+	for piece: Node in site.get_children():
+		if piece is Decal or piece is GPUParticles3D:
+			continue
+		var gap := INF
+		for mesh: MeshInstance3D in piece.find_children("*", "MeshInstance3D"):
+			for surface in mesh.mesh.get_surface_count():
+				var points: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				for i in range(0, points.size(), 5):
+					var at := mesh.global_transform * points[i]
+					gap = minf(gap, at.y - _ground_hit(_flat(at), "Ground").position.y)
+		lowest = minf(lowest, gap)
+		highest = maxf(highest, gap)
+		if gap > 0.05:
+			wrong += " %s (%.0f cm)" % [piece.name, gap * 100.0]
+	_check(wrong.is_empty(), "todo destroço toca o chão%s" % wrong)
+
+	# Do mirante, a linha de visão até a cauda e a cabine precisa estar livre.
+	var eye: Vector3 = _ground_hit(LOOKOUT).position + Vector3.UP * 1.9
+	for target: Array in [["a cabine", "Cabin", Vector3(0, 1.3, 0)], ["a deriva", "Tail", Vector3(0, 1.9, 4.7)]]:
+		var node: Node3D = site.get_node(target[1])
+		var query := PhysicsRayQueryParameters3D.create(eye, node.global_transform * (target[2] as Vector3), 1)
+		var hit := _space.intersect_ray(query)
+		_check(hit.is_empty() or site.is_ancestor_of(hit.collider), "do mirante, nada esconde %s%s" % [target[0], "" if hit.is_empty() else " (%s)" % hit.collider.get_path()])
+
+
+## Entra sob a laje a pé, fica em pé e sai.
+func _test_shelter() -> void:
+	await _place(SHELTER)
+	for goal: Vector2 in [UNDER_ROCK, SHELTER]:
+		Input.action_press("move_forward")
+		for i in 420:
+			var to := goal - _flat(_player.global_position)
+			if to.length() < 0.4:
+				break
+			_rig().yaw = atan2(-to.x, -to.y)
+			await physics_frame
+		_release()
+		await _wait(0.4)
+		var short := _flat(_player.global_position).distance_to(goal)
+		_check(short < 1.0, "a pé, %s abrigo de pedra (a %.1f m do ponto)" % ["entra no" if goal == UNDER_ROCK else "sai do", short])
+		if goal == UNDER_ROCK:
+			var feet := _player.global_position
+			var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.5, feet + Vector3.UP * 6.0, 1))
+			_check(not hit.is_empty() and hit.position.y - feet.y > 1.9, "há teto, e cabe uma pessoa em pé (%s)" % ("sem teto" if hit.is_empty() else "%.1f m" % (hit.position.y - feet.y)))
 
 
 ## Sem janela, get_instance_transform não funciona; a posição sai do buffer.
