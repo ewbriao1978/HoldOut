@@ -6,8 +6,8 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
 ### Adicionado
 
-- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. Ainda não aparecem nem mudam nada no jogo.
-- `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Ainda sem ligação com o jogo.
+- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. Ainda não aparecem na tela.
+- `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Já acompanha a mala, o rádio, a água, a fogueira, o sono e os lugares achados; ainda não entra no ponto salvo.
 
 ### Alterado
 

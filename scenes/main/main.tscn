@@ -23,6 +23,12 @@
 [ext_resource type="Resource" path="res://resources/camp/leaf_bed.tres" id="leaf_bed"]
 [ext_resource type="Resource" path="res://resources/camp/camp.tres" id="camp_config"]
 [ext_resource type="PackedScene" path="res://scenes/ui/sleep.tscn" id="sleep"]
+[ext_resource type="Script" path="res://scripts/objectives/objective_manager.gd" id="objective_manager"]
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="objective"]
+[ext_resource type="Resource" path="res://resources/objectives/search_wreckage.tres" id="search_wreckage"]
+[ext_resource type="Resource" path="res://resources/objectives/find_water_source.tres" id="find_water_source"]
+[ext_resource type="Resource" path="res://resources/objectives/find_shelter.tres" id="find_shelter"]
+[ext_resource type="Resource" path="res://resources/objectives/inspect_radio.tres" id="inspect_radio"]
 
 [node name="Main" instance=ExtResource("level")]
 
@@ -81,6 +87,14 @@ player = NodePath("../Player")
 weather = NodePath("../Weather")
 rain = NodePath("../Rain")
 kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("leaf_bed")])
+
+[node name="ObjectiveManager" type="Node" parent="." node_paths=PackedStringArray("clock", "player", "sleep", "region")]
+script = ExtResource("objective_manager")
+objectives = Array[ExtResource("objective")]([ExtResource("search_wreckage"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio")])
+clock = NodePath("../DayCycle")
+player = NodePath("../Player")
+sleep = NodePath("../Sleep")
+region = NodePath("../FirstArea")
 
 [node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp")]
 script = ExtResource("save_game")

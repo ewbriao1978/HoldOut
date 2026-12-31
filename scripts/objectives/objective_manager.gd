@@ -6,6 +6,10 @@ extends Node
 ## morte. O fato físico, como uma fogueira acesa, volta ao último ponto salvo.
 ## Os dois são guardados mesmo sem um objetivo à espera deles: o que o jogador
 ## faz antes da hora também vale. Repetir um fato não muda nada.
+##
+## Escuta os Signals do jogo; nenhum sistema precisa conhecê-lo. Os lugares que
+## se descobrem são nós Area3D no grupo "discovery": chegar a "Shelter" é o
+## fato "found_shelter".
 
 ## Emitido quando algo que aconteceu no jogo muda um objetivo.
 signal state_changed(id: StringName, state: State)
@@ -17,9 +21,16 @@ signal restored
 
 enum State { LOCKED, AVAILABLE, ACTIVE, COMPLETED }
 
+const PLACE_GROUP := &"discovery"
+
 @export var objectives: Array[Objective] = []
 ## Opcional: sem relógio, todo momento é zero.
 @export var clock: DayCycle
+## Opcionais, para as regras funcionarem sem o jogo.
+@export var player: Player
+@export var sleep: Sleep
+## A região em que o jogo começa.
+@export var region: Node
 
 ## Fato: momento em que aconteceu, no relógio do jogo.
 var _knowledge: Dictionary[StringName, float] = {}
@@ -28,10 +39,30 @@ var _facts: Dictionary[StringName, float] = {}
 var _started: Array[StringName] = []
 ## Últimos estados avisados.
 var _states: Dictionary[StringName, State] = {}
+var _places: Array[Area3D] = []
 
 
 func _ready() -> void:
 	_states = _current_states()
+	if player:
+		player.searched.connect(_on_searched)
+		player.consumed.connect(_on_consumed)
+		player.bottle_filled.connect(record.bind(&"filled_bottle"))
+		player.drinking.gulped.connect(record.bind(&"drank_water"))
+		player.building.built.connect(_on_built)
+	if sleep:
+		sleep.woke.connect(_on_woke)
+	if region:
+		watch(region)
+
+
+## Passa a reconhecer os lugares de uma região. A anterior já terá saído.
+func watch(new_region: Node) -> void:
+	_places.clear()
+	for place: Area3D in get_tree().get_nodes_in_group(PLACE_GROUP):
+		if new_region.is_ancestor_of(place):
+			_places.append(place)
+			place.body_entered.connect(_on_arrived.bind(place))
 
 
 ## Registra algo que Arthur descobriu, leu ou examinou.
@@ -119,6 +150,40 @@ static func is_state(state: Variant) -> bool:
 static func _are_facts(saved: Variant) -> bool:
 	return (saved is Dictionary and saved.keys().all(func(fact: Variant) -> bool: return fact is String)
 		and saved.values().all(func(moment: Variant) -> bool: return moment is float and is_finite(moment) and moment >= 0.0))
+
+
+func _on_arrived(_body: Node3D, place: Area3D) -> void:
+	learn(StringName("found_" + _name_of(place)))
+
+
+## O rádio só se examina: saber que ele não funciona não se desfaz. Os outros
+## lugares voltam a ficar cheios depois da morte.
+func _on_searched(stash: Stash, _taken: Array[ItemData]) -> void:
+	if stash.id == &"radio":
+		learn(&"inspected_radio")
+	else:
+		record(StringName("searched_%s" % stash.id))
+
+
+## A fruta também mata a sede, mas só a garrafa tem usos.
+func _on_consumed(data: ItemData, _left: int) -> void:
+	if data.charges > 0:
+		record(&"drank_water")
+
+
+func _on_built(kind: Buildable, _place: Transform3D) -> void:
+	record(StringName("built_%s" % kind.id))
+
+
+## Só chega aqui quem dormiu de verdade: uma cama recusada não conta.
+func _on_woke(_reason: String) -> void:
+	for place in _places:
+		if place.overlaps_body(player):
+			record(StringName("slept_in_" + _name_of(place)))
+
+
+func _name_of(place: Area3D) -> String:
+	return String(place.name).to_snake_case()
 
 
 ## Avisa só o que mudou desde a última vez.

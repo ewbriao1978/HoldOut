@@ -288,11 +288,12 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T49. Objetivos em duas classes
 
-**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem; a ligação com o jogo vem nas próximas etapas.
-**Decisão:** `Objective` é um `Resource` que só descreve. `ObjectiveManager`, um futuro nó da cena principal, calcula o estado: `LOCKED`, `AVAILABLE`, `ACTIVE` ou `COMPLETED`. Não há `FAILED`: o jogo nunca trava.
+**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem e escutam o jogo; faltam o ponto salvo e a tela.
+**Decisão:** `Objective` é um `Resource` que só descreve. `ObjectiveManager`, um nó da cena principal, calcula o estado: `LOCKED`, `AVAILABLE`, `ACTIVE` ou `COMPLETED`. Não há `FAILED`: o jogo nunca trava.
 **Regra:** um objetivo se conclui quando todos os seus fatos existem, mesmo sem ter sido iniciado. Assim, explorar fora de ordem não prende ninguém.
 **Identificadores:** descritivos e iguais ao nome do arquivo. Capítulo e tipo são campos, para o roteiro mudar sem trocar o id.
 **Alternativas:** uma classe para o estado e um catálogo de eventos, que repetiria os Signals; ids numerados, que mudam com a ordem.
+**Ligação:** o gerenciador escuta os outros sistemas, como o HUD; nenhum deles o conhece.
 **Limite:** com o jogo lançado, trocar os fatos de um objetivo pode reabri-lo em pontos antigos.
 
 ### T50. Conhecimento fica, estado físico volta

@@ -63,7 +63,7 @@ shape = SubResource("SavePointShape")
 
 [node name="SavePoints" type="Node3D" parent="."]
 
-[node name="Stream" type="Area3D" parent="SavePoints" groups=["save_point"]]
+[node name="Stream" type="Area3D" parent="SavePoints" groups=["save_point", "discovery"]]
 position = Vector3(-9, 2.5, 21)
 collision_layer = 0
 collision_mask = 2
@@ -72,7 +72,7 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="SavePoints/Stream"]
 shape = SubResource("SavePointShape")
 
-[node name="Lookout" type="Area3D" parent="SavePoints" groups=["save_point"]]
+[node name="Lookout" type="Area3D" parent="SavePoints" groups=["save_point", "discovery"]]
 position = Vector3(-54, 11, 0)
 collision_layer = 0
 collision_mask = 2
@@ -81,7 +81,7 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="SavePoints/Lookout"]
 shape = SubResource("SavePointShape")
 
-[node name="Shelter" type="Area3D" parent="SavePoints" groups=["save_point"]]
+[node name="Shelter" type="Area3D" parent="SavePoints" groups=["save_point", "discovery"]]
 position = Vector3(12, 6.6, -62)
 collision_layer = 0
 collision_mask = 2

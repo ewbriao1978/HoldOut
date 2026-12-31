@@ -28,7 +28,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   ├── Lancehead1 ...    bichos, cada um com sua cena em scenes/fauna/
 │   │   └── Snag1 ...         árvores mortas, com poleiros (Perch1 ...)
 │   ├── OpenGround            Area3D no grupo open_ground: lugares com sol forte
-│   ├── SavePoints            Area3D no grupo save_point: lugares que salvam
+│   ├── SavePoints            Area3D no grupo save_point: lugares que salvam; no grupo discovery, que se descobrem
 │   └── Items                 item_area.gd: lembra o que foi pego e o que foi largado
 ├── Player                    scenes/player/player.tscn
 ├── Respawn                   respawn.gd: espera após a morte e pede a volta
@@ -41,6 +41,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 ├── Opening                   opening.gd: prólogo e despertar de um jogo novo
 ├── Camp                      camp.gd: fogueiras e camas construídas
 ├── Sleep                     sleep.gd: a noite passa, simulada de segundo em segundo
+├── ObjectiveManager          objective_manager.gd: fatos e estado dos objetivos
 ├── SaveGame                  save_game.gd: junta, grava e devolve o estado
 ├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
@@ -239,15 +240,29 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 
 ### O caminho de um objetivo
 
-**Ainda não ligado ao jogo:** nenhuma cena usa o `ObjectiveManager`. As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
+**Ainda não aparece na tela nem entra no ponto salvo:** depois da morte, os objetivos ficam como estavam. As próximas etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 1. `Objective` (`resources/objectives/*.tres`) descreve: textos, o que vem antes e os fatos que o concluem.
-2. `ObjectiveManager` recebe fatos: `learn()` para o que Arthur soube, `record()` para o que ele fez. Repetir um fato não muda nada.
+2. `ObjectiveManager` escuta os Signals do jogo e os transforma em fatos: `learn()` para o que Arthur soube, `record()` para o que ele fez. Repetir um fato não muda nada.
 3. `state_of()` calcula o estado, nesta ordem: todos os fatos existem, `COMPLETED`; falta algo antes, `LOCKED`; começa sozinho ou já foi começado, `ACTIVE`; senão, `AVAILABLE`.
 4. Se um estado mudou, emite `state_changed`.
 5. `load_state()` troca os fatos físicos e soma o conhecimento. Emite só `restored`, para a volta da morte não repetir conquistas.
 
-**Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_` e fatos que alguém registre.
+| Acontecimento | Signal | Fato | Depois da morte |
+|---|---|---|---|
+| Chegar a um lugar do grupo `discovery` | `body_entered` | `found_stream`, `found_lookout`, `found_shelter` | Fica |
+| Examinar o rádio | `Player.searched` | `inspected_radio` | Fica |
+| Revistar a mala ou o casaco | `Player.searched` | `searched_suitcase`, `searched_pilot_coat` | Volta |
+| Beber com a mão ou da garrafa | `Drinking.gulped`, `Player.consumed` | `drank_water` | Volta |
+| Encher a garrafa | `Player.bottle_filled` | `filled_bottle` | Volta |
+| Construir | `Building.built` | `built_campfire`, `built_leaf_bed` | Volta |
+| Dormir em um lugar do grupo `discovery` | `Sleep.woke` | `slept_in_shelter` | Volta |
+
+A última coluna é a regra; ela passa a valer com a Etapa A5.
+
+**Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_`, fatos da tabela e o arquivo na lista do `ObjectiveManager`, em `main.tscn`.
+**Para um lugar novo:** um `Area3D` com máscara 2 e o grupo `discovery`. O nome do nó vira o fato.
+**Para uma região nova:** quem a carregar chama `watch(região)`.
 
 | Signal | Emissor | Ouvintes |
 |---|---|---|
@@ -260,10 +275,11 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `died(cause_key)` | Health | Player, Respawn, Hud |
 | `revived` | Health | Wounds, Hud |
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
-| `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud |
-| `consumed(data, left)`, `searched(stash, taken)` | Player | Hud |
+| `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud; ObjectiveManager ouve `bottle_filled` |
+| `consumed(data, left)`, `searched(stash, taken)` | Player | Hud, ObjectiveManager |
 | `new_game_started` | StartPanel | Opening |
-| `built` | Building | Camp |
+| `built` | Building | Camp, ObjectiveManager |
+| `woke(reason)` | Sleep | ObjectiveManager |
 | `bed_used` | Player | Sleep |
 | `notice` | Player | Hud |
 | `felt_changed(kind, is_felt)` | Condition | Hud, Signs |
@@ -278,7 +294,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `rain_started`, `rain_stopped` | Weather | Nenhum ainda |
 | `available_changed`, `fill_changed` | Drinking | Hud |
 | `filled` | Drinking | Player |
-| `started`, `gulped`, `ended` | Drinking | Body |
+| `started`, `gulped`, `ended` | Drinking | Body; ObjectiveManager ouve `gulped` |
 | `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
 | `landed` | Player | Body |
 | `changed(kind, previous)` | Posture | Body |
@@ -372,6 +388,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
+| `test_objective_events.gd` | Cada ação do jogo vira um fato, uma vez só, e todo objetivo se conclui |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
 | `test_inventory.gd` | Espaços, guardar ou comer, garrafa, mala, rádio, largar, tela da bolsa e ponto salvo |

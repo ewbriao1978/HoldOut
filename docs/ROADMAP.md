@@ -197,8 +197,8 @@ Diz ao jogador o que fazer, nos cinco capítulos. Cada etapa precisa de autoriza
 |---|---|---|
 | A1 | Auditoria | Concluída |
 | A2 | Definições dos objetivos do capítulo 1 | Concluída |
-| A3 | `ObjectiveManager`: estados e fatos, sem o jogo | Implementada; aguarda aprovação |
-| A4 | Ligação com os Signals do jogo | Não autorizada |
+| A3 | `ObjectiveManager`: estados e fatos, sem o jogo | Concluída |
+| A4 | Ligação com os Signals do jogo | Implementada; aguarda aprovação |
 | A5 | Ponto salvo e morte | Não autorizada |
 | A6 | Validação do conjunto | Não autorizada |
 | B a E | Interface, diário, dicas e mapa | Não autorizadas |

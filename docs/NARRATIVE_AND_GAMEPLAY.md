@@ -98,7 +98,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 ## Objetivos do capítulo 1
 
-**Definidos, ainda sem efeito no jogo** (Etapa A2). Cada um é um arquivo em `resources/objectives/`.
+**O jogo já os acompanha, mas ainda não os mostra na tela.** Cada um é um arquivo em `resources/objectives/`.
 
 | Objetivo | Tipo | Depois de | Conclui quando Arthur |
 |---|---|---|---|
