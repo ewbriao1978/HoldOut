@@ -4,7 +4,7 @@ Jogo 3D de sobrevivência, exploração e aventura, para um jogador e sem intern
 
 Um avião pequeno cai em uma região tropical isolada. O passageiro, uma pessoa comum, precisa sobreviver, entender o ambiente e encontrar uma saída. A região, Tumucumaque, é fictícia e inspirada nas Montanhas do Tumucumaque, no norte do Brasil.
 
-**Situação:** versão 0.8.0. Há um protótipo com personagem, movimento, agachar, rastejar, coleta de itens, stamina e câmera, na floresta da primeira área. O jogo começa na clareira do acidente, com os destroços do avião; há um igarapé que se atravessa a pé e um abrigo de pedra, ainda sem função. Ainda não há sobrevivência.
+**Situação:** versão 0.9.0. Há um protótipo com personagem, movimento, agachar, rastejar, coleta de itens, stamina e câmera, na floresta da primeira área. O jogo começa na clareira do acidente, com os destroços do avião; há um igarapé que se atravessa a pé e um abrigo de pedra, ainda sem função. Quatro bichos vivem na área: jararaca, aranha-golias, macaco-prego e araracanga. Os dois primeiros podem ferir ou matar. Ainda não há fome, sede nem salvamento.
 
 ## Executar
 
@@ -35,7 +35,7 @@ Os testes estão descritos em [Ambiente](docs/ENVIRONMENT_SETUP.md#testes).
 | Documento | Conteúdo |
 |---|---|
 | [GDD](docs/GDD.md) | Visão do jogo |
-| [Sistemas de gameplay](docs/GAMEPLAY_SYSTEMS.md) | Movimento, stamina, câmera e sobrevivência |
+| [Sistemas de gameplay](docs/GAMEPLAY_SYSTEMS.md) | Movimento, stamina, câmera, vida, fauna e sobrevivência |
 | [Direção de arte](docs/ART_DIRECTION.md) | Estilo, geografia, fauna, flora e fontes |
 | [Arquitetura](docs/ARCHITECTURE.md) | Organização das cenas e do código |
 | [Localização](docs/LOCALIZATION.md) | Textos e idiomas |

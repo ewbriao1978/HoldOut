@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="Script" path="res://scripts/world/respawn.gd" id="respawn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.36, 0.52, 0.62, 1)
@@ -34,6 +35,10 @@ directional_shadow_max_distance = 75.0
 [node name="Player" parent="." instance=ExtResource("player")]
 
 [node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("hud")]
+player = NodePath("../Player")
+
+[node name="Respawn" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("respawn")
 player = NodePath("../Player")
 
 [node name="Interface" type="CanvasLayer" parent="."]

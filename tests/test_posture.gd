@@ -363,6 +363,8 @@ func _camera_height() -> float:
 ## Altura do topo do crânio, estimada pela ponta do osso da cabeça.
 func _top_bone() -> float:
 	var skeleton := _skeleton()
+	if skeleton.find_bone("Head") < 0:
+		return INF
 	var head := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head"))
 	return (head * Vector3(0, 0.22, 0)).y - _player.global_position.y
 

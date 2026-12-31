@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/lancehead.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/fauna/lancehead.tres" id="config"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/lancehead.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/lancehead.tres" id="skin"]
+[ext_resource type="Material" path="res://resources/materials/animal_detail.tres" id="detail"]
+[ext_resource type="AudioStream" path="res://assets/audio/fauna/tail_rattle.wav" id="rattle"]
+
+[node name="Lancehead" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("script")
+config = ExtResource("config")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Skin" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("skin")
+custom_aabb = AABB(-2, -2, -2, 4, 4, 4)
+
+[node name="Detail" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("detail")
+custom_aabb = AABB(-2, -2, -2, 4, 4, 4)
+
+[node name="Rattle" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("rattle")
+unit_size = 3.0
+max_distance = 18.0

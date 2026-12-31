@@ -12,6 +12,7 @@ Saída, em assets/textures/player/:
 """
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import bpy
 import numpy as np
@@ -19,6 +20,7 @@ import numpy as np
 OUT = os.path.abspath("assets/textures/player")
 # Altura do centro do crânio; precisa ser igual a HEAD_Z do modelo.
 HEAD = 1.64
+WORKERS = ThreadPoolExecutor(6)
 
 
 # --- Ferramentas -------------------------------------------------------------
@@ -31,6 +33,13 @@ class Noise:
         self.grid = np.random.default_rng(seed).random((size, size, size), dtype=np.float32)
 
     def __call__(self, p, scale, offset=0.0):
+        """Texturas grandes são divididas entre os núcleos do processador."""
+        if len(p) < 100_000:
+            return self.sample(p, scale, offset)
+        parts = np.array_split(p, 24)
+        return np.concatenate(list(WORKERS.map(lambda part: self.sample(part, scale, offset), parts)))
+
+    def sample(self, p, scale, offset):
         q = p / np.asarray(scale, dtype=np.float32) + offset + 1000.0
         cell = np.floor(q).astype(np.int64)
         f = (q - cell).astype(np.float32)
@@ -386,23 +395,10 @@ def boot_dirt(p, n):
     return 0.45 + 0.75 * step(0.12, 0.02, p[:, 2])
 
 
-# --- Cabelo, barba e peças pequenas ------------------------------------------
+# --- Cabelo e peças pequenas ------------------------------------------
 
 def strands(p):
     return noise(p, (0.0036, 0.060, 0.0080), 5.0) * 0.6 + noise(p, (0.0020, 0.040, 0.0045), 2.0) * 0.4
-
-
-def hair_part(base, light):
-    def height(p, n):
-        return strands(p) * 0.0016
-
-    def color(p, n):
-        tone = mix(np.multiply(base, 0.55), light, strands(p))
-        # Alguns fios brancos: é um homem de meia-idade.
-        grey = step(0.62, 0.85, noise(p, (0.0024, 0.05, 0.0050), 31.0)) * step(0.045, 0.072, np.abs(p[:, 0]))
-        return mix(tone, np.array((0.26, 0.24, 0.22)), grey * 0.35), 0.55 + 0.2 * strands(p)
-
-    return height, color, lambda p, n: np.full(len(p), 0.20)
 
 
 def plain(color, rough, dirt=0.15):
@@ -422,11 +418,7 @@ PARTS = {
     "ShirtTrim": (lambda p, n: noise(p, 0.004) * 0.0003, trim_color, lambda p, n: np.full(len(p), 0.35)),
     "Trousers": (denim_height, denim_color, denim_dirt),
     "Boots": (boot_height, boot_color, boot_dirt),
-    "Hair": hair_part((0.045, 0.028, 0.018), (0.105, 0.066, 0.040)),
-    "Beard": hair_part((0.075, 0.052, 0.038), (0.150, 0.108, 0.080)),
-    "Lips": plain((0.30, 0.13, 0.10), 0.5, 0.05),
     "EyeWhite": plain((0.62, 0.58, 0.53), 0.35, 0.0),
-    "EyeDark": plain((0.03, 0.018, 0.012), 0.25, 0.0),
     "Button": plain((0.020, 0.020, 0.022), 0.35),
     "Dark": plain((0.02, 0.018, 0.016), 0.45),
 }
@@ -444,42 +436,8 @@ def unwrap(item, margin, repack):
     if repack:
         bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.average_islands_scale()
-        bpy.ops.object.mode_set(mode="OBJECT")
-        enlarge_head(item.data)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.uv.select_all(action="SELECT")
         bpy.ops.uv.pack_islands(shape_method="CONCAVE", rotate=True, scale=True, margin_method="FRACTION", margin=margin)
     bpy.ops.object.mode_set(mode="OBJECT")
-
-
-def enlarge_head(mesh, factor=2.0):
-    """Dá à cabeça mais pixels por centímetro: é o que a câmera vê de perto."""
-    uv = mesh.uv_layers.active.data
-    group = list(range(len(mesh.polygons)))
-
-    def root(i):
-        while group[i] != i:
-            group[i] = group[group[i]]
-            i = group[i]
-        return i
-
-    # Faces que dividem uma aresta com as mesmas coordenadas são da mesma peça.
-    seen = {}
-    for face in mesh.polygons:
-        loops = list(face.loop_indices)
-        for a, b in zip(loops, loops[1:] + loops[:1]):
-            ends = [(mesh.loops[k].vertex_index, round(uv[k].uv.x, 5), round(uv[k].uv.y, 5)) for k in (a, b)]
-            other = seen.setdefault(tuple(sorted(ends)), face.index)
-            group[root(face.index)] = root(other)
-    pieces = {}
-    for face in mesh.polygons:
-        pieces.setdefault(root(face.index), []).append(face)
-    for faces in pieces.values():
-        area = sum(face.area for face in faces)
-        if sum(face.center.z * face.area for face in faces) / area > 1.555:
-            for face in faces:
-                for k in face.loop_indices:
-                    uv[k].uv *= factor
 
 
 def rasterize(uv, size):
@@ -527,10 +485,15 @@ def save(name, image):
     target.save()
 
 
-def bake(item, name, size, margin=0.002, repack=True):
-    """Abre a malha e pinta. repack encaixa melhor peças de contorno irregular. O material de cada face diz de que ela é feita."""
+def bake(item, name, size, margin=0.002, repack=True, keep_uv=False, delta=0.0007):
+    """Abre a malha e pinta. O material de cada face diz de que ela é feita.
+
+    repack encaixa melhor peças de contorno irregular; keep_uv mantém as
+    coordenadas que a malha já tem; delta é o passo usado para medir o relevo.
+    """
     os.makedirs(OUT, exist_ok=True)
-    unwrap(item, margin, repack)
+    if not keep_uv:
+        unwrap(item, margin, repack)
     mesh = item.data
     mesh.calc_loop_triangles()
     count = len(mesh.loop_triangles)
@@ -564,7 +527,6 @@ def bake(item, name, size, margin=0.002, repack=True):
 
     color, normal, mask = np.zeros((len(p), 3)), np.zeros((len(p), 3)), np.zeros((len(p), 3))
     used = slots[tri]
-    delta = 0.0007
     for index, slot in enumerate(mesh.materials):
         here = used == index
         if not here.any():

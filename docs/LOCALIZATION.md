@@ -41,7 +41,7 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | `PLANT_` | Plantas | `PLANT_ACAI_DESCRIPTION` |
 | `WARNING_` | Avisos ao jogador | `WARNING_TOO_TIRED_TO_JUMP` |
 
-Hoje existem textos `UI_`, `HUD_` e `WARNING_`. Os demais são exemplos.
+Hoje existem textos `UI_`, `HUD_`, `WARNING_`, `NOTICE_`, `DEATH_` e `CAUSE_`. Os demais são exemplos.
 
 ## Frases com valores
 

@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -113,6 +113,20 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 
 Ainda não há inventário: o item pego desaparece. Os valores ficam em `resources/configuration/player_interaction.tres`.
 
+## Vida e ferimentos
+
+**Definido:** cobra e aranha tiram vida ou deixam machucado. **Proposta:** os valores.
+
+| Regra | Valor |
+|---|---|
+| Vida máxima | 100 |
+| Recuperação | 0,4 por segundo, a partir de 12 s sem ferimento nem veneno |
+| Picada de jararaca | 20 na hora e 35 ao longo de 70 s |
+| Mordida de aranha-golias | 10 na hora e 5 ao longo de 15 s |
+| Logo após o golpe | 0,6 s mais lento e sem correr |
+
+Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se soma. A marca de sangue fica na canela, ou no antebraço de quem rasteja, até ele morrer e voltar. Os valores ficam em `resources/configuration/player_health.tres` e `resources/fauna/`.
+
 ## Sobrevivência
 
 **Definido:** oito indicadores, com efeitos graduais e sinais antes do estado crítico.
@@ -138,6 +152,17 @@ Conceitos que não podem ser confundidos:
 
 **Definido:** comportamento naturalista misto. Alguns animais evitam o jogador, alguns são defensivos ou territoriais, alguns são perigosos e outros só podem ser observados. A fauna não é um conjunto de inimigos.
 
+**Implementado (Fase 7):**
+
+| Bicho | Percebe a | O que faz | Perigo |
+|---|---|---|---|
+| Jararaca | 3,4 m | Arma o bote em S e vibra a cauda. Ataca a menos de 1,05 m, após 1,2 s de aviso. Depois do bote certeiro, ou do segundo que errar, foge e mais tarde volta ao seu canto. | Alto |
+| Aranha-golias | 2,4 m | Ergue as patas e chia. Morde a menos de 0,75 m, após 1 s de aviso, e se esconde na toca. | Baixo |
+| Macaco-prego | 8 m | Grita, corre e sobe no tronco. Desce quando o perigo passa. | Nenhum |
+| Araracanga | 9,5 m | Grita e voa para outro poleiro. | Nenhum |
+
+Nenhum bicho persegue o personagem. No canto de cada um, a trilha fica fora do alcance: quem a segue pode ouvir um aviso, mas não é ferido. Uma jararaca espantada pode cruzar a trilha ao fugir ou voltar; ela também avisa antes.
+
 As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora).
 
 ## Diário de campo e enciclopédia
@@ -145,5 +170,7 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 **Definido:** cada elemento passa por desconhecido, observado e estudado. Os dados ficam em arquivos configuráveis, e os textos, em chaves de tradução.
 
 ## Morte e salvamento
+
+**Provisório:** ainda não há salvamento. A morte mostra a causa e, após 5 s, o personagem volta à clareira com a vida cheia.
 
 **Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.

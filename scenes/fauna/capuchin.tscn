@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/capuchin.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/fauna/capuchin.tres" id="config"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/capuchin.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/fur.tres" id="skin"]
+[ext_resource type="AudioStream" path="res://assets/audio/fauna/capuchin_alarm.wav" id="alarm"]
+
+[node name="Capuchin" type="Node3D"]
+script = ExtResource("script")
+config = ExtResource("config")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Skin" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("skin")
+custom_aabb = AABB(-13, -5, -13, 26, 18, 26)
+visibility_range_end = 45.0
+
+[node name="Alarm" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("alarm")
+unit_size = 6.0
+max_distance = 45.0

@@ -16,8 +16,53 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="Gradient" id="PainColors"]
+offsets = PackedFloat32Array(0.55, 1)
+colors = PackedColorArray(0.45, 0.02, 0.01, 0, 0.35, 0.01, 0.01, 0.85)
+
+[sub_resource type="GradientTexture2D" id="PainTexture"]
+gradient = SubResource("PainColors")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.1, 0.5)
+
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("hud")
+
+[node name="Pain" type="TextureRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("PainTexture")
+expand_mode = 1
+
+[node name="HealthLabel" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -128.0
+offset_right = 292.0
+offset_bottom = -102.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+text = "HUD_HEALTH"
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -96.0
+offset_right = 292.0
+offset_bottom = -84.0
+theme_override_styles/background = SubResource("Background")
+theme_override_styles/fill = SubResource("Fill")
+value = 100.0
+show_percentage = false
 
 [node name="StaminaLabel" type="Label" parent="."]
 anchors_preset = 2
@@ -69,4 +114,36 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
 auto_translate_mode = 2
+horizontal_alignment = 1
+
+[node name="Death" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.018, 0.94)
+
+[node name="Message" type="Label" parent="Death"]
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -60.0
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 36
+text = "DEATH_TITLE"
+horizontal_alignment = 1
+
+[node name="Cause" type="Label" parent="Death"]
+unique_name_in_owner = true
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 4.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 22
+text = "CAUSE_SNAKE"
 horizontal_alignment = 1

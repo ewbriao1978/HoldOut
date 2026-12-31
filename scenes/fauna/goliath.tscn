@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/goliath.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/fauna/goliath.tres" id="config"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/goliath.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/burrow.glb" id="burrow"]
+[ext_resource type="Material" path="res://resources/materials/spider_hair.tres" id="skin"]
+[ext_resource type="Material" path="res://resources/materials/burrow.tres" id="soil"]
+[ext_resource type="AudioStream" path="res://assets/audio/fauna/spider_hiss.wav" id="hiss"]
+
+[node name="Goliath" type="Node3D"]
+script = ExtResource("script")
+config = ExtResource("config")
+active_distance = 20.0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Skin" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("skin")
+custom_aabb = AABB(-4, -3, -4, 8, 6, 8)
+visibility_range_end = 26.0
+
+[node name="Burrow" parent="." instance=ExtResource("burrow")]
+
+[node name="Soil" parent="Burrow"]
+material_override = ExtResource("soil")
+
+[node name="Hiss" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("hiss")
+unit_size = 2.5
+max_distance = 14.0

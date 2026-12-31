@@ -65,7 +65,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** não depende de download nem de licença de terceiros e pode ser refeito a qualquer momento. Os ossos usam os nomes do perfil humanoide do Godot, para facilitar a troca do modelo.
 **Alternativas:** bibliotecas de personagens e animações, ou modelagem manual.
 **Aparência:** homem de meia-idade, robusto e cansado, de barba curta. O arquétipo de sobrevivente de *The Last of Us* é só uma referência de tom; o rosto, as roupas e o nome são próprios, para não copiar um personagem protegido.
-**Limite:** o rosto e as mãos são simples. As texturas chegaram na Fase 6B (T17). O modelo definitivo continua em aberto.
+**Limite:** as mãos são simples. As texturas chegaram na Fase 6B (T17) e o rosto detalhado, na Fase 7 (T25). O modelo definitivo continua em aberto.
 
 ### T8. Subida de degraus feita por código
 
@@ -151,6 +151,30 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** mantém tudo com autoria própria, sem licença de terceiros a controlar, e com o mesmo estilo.
 **Alternativa:** fotografias de licença livre (CC0), mais ricas em detalhes. Podem substituir estas sem mudar as cenas.
 
+### T22. Vida como componente, com ataques em Resource
+
+**Motivo:** `Health` recebe um `Attack` e não sabe de onde ele veio. Quedas, fome e outros bichos usarão o mesmo caminho.
+**Alternativa:** cada bicho mexer direto na vida. Espalharia regras de veneno e de morte.
+**Limite:** a morte volta à clareira com tudo no lugar, até existir salvamento.
+
+### T23. Bichos animados por código
+
+**Motivo:** o corpo se adapta ao chão, aos troncos e ao alvo, e as patas não deslizam. Dispensa gravar animações para cada caso.
+**Alternativa:** animações no Blender, melhores para gestos expressivos. Podem ser somadas depois.
+**Limite:** cada espécie exige o seu próprio script de movimento.
+
+### T24. Bichos sem colisão, com sentidos por distância
+
+**Motivo:** não travam o personagem nem a câmera, e quem está longe quase não custa processamento. Dispensa malha de navegação.
+**Alternativas:** `Area3D` para perceber o personagem, que funcionou, mas precisava ser levada junto com o bicho; `CharacterBody3D` e `NavigationAgent3D`, necessários quando houver bichos grandes que perseguem.
+**Limite:** o personagem atravessa o corpo do bicho se o alcançar.
+
+### T25. Cabeça do personagem em malha própria
+
+**Motivo:** pálpebras e lábios precisam de bordas exatas, e a textura separada dá ao rosto cerca de 0,2 mm por pixel.
+**Alternativas:** um modelo pronto, com licença a registrar; ou escultura manual.
+**Limite:** o rosto não tem expressões: não pisca nem abre a boca.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -159,17 +183,20 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - Igarapé raso, atravessado a pé; não há nado nesta fase.
 - O corpo do piloto é apenas sugerido, não mostrado.
 - Angelim-vermelho e paxiúba entram na floresta.
+- Fauna adiantada, com quatro bichos reais e mais a acrescentar aos poucos. Cobra e aranha tiram vida ou deixam machucado.
 
 ## Propostas aguardando aprovação
 
 | Proposta | Onde está |
 |---|---|
 | Valores de movimento e stamina, a ajustar jogando | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#movimento) |
+| Valores de vida, veneno e distâncias dos bichos | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#vida-e-ferimentos) |
+| Plano da sobrevivência | [ROADMAP.md](ROADMAP.md#plano-da-sobrevivência-proposta) |
 | Ajustes na lista de espécies | [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora) |
 
 ## Em aberto
 
-- **Git LFS:** decidir se os arquivos versionados passarem de 100 MB; hoje são cerca de 40 MB. Exige instalar um pacote.
+- **Git LFS:** decidir se os arquivos versionados passarem de 100 MB; hoje são cerca de 60 MB. Exige instalar um pacote.
 - **Modelo e animações definitivos do personagem:** criar, comprar ou usar material livre, sempre com a licença registrada.
 - **Licença do projeto.**
 

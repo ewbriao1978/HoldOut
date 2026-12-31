@@ -1,10 +1,13 @@
 class_name Hud
 extends CanvasLayer
-## Barra de stamina, avisos e comando para pegar itens.
+## Barras de vida e de stamina, avisos e comando para pegar itens.
 ## Só escuta os Signals do jogador; nenhuma regra do jogo fica aqui.
 
 const NORMAL_COLOR := Color(0.86, 0.84, 0.72)
 const TIRED_COLOR := Color(0.90, 0.48, 0.22)
+const HEALTHY_COLOR := Color(0.72, 0.80, 0.62)
+const CRITICAL_COLOR := Color(0.84, 0.24, 0.17)
+const POISONED_COLOR := Color(0.66, 0.68, 0.22)
 const WARNING_SECONDS := 2.0
 ## Altura do comando acima do item, em metros.
 const PROMPT_LIFT := 0.22
@@ -13,10 +16,16 @@ const PROMPT_LIFT := 0.22
 
 var _pulse: Tween
 var _warning_fade: Tween
+var _pain_fade: Tween
+var _death_fade: Tween
 var _target: PickupItem
 var _using_gamepad := false
 
 @onready var _bar: ProgressBar = %StaminaBar
+@onready var _health_bar: ProgressBar = %HealthBar
+@onready var _pain: TextureRect = %Pain
+@onready var _death: ColorRect = %Death
+@onready var _cause: Label = %Cause
 @onready var _warning: Label = %Warning
 @onready var _prompt: Label = %Prompt
 
@@ -32,6 +41,14 @@ func _ready() -> void:
 	player.interactor.target_changed.connect(_on_target_changed)
 	player.interactor.picked.connect(_on_picked)
 	player.interactor.gave_up.connect(_show_warning.bind("WARNING_OUT_OF_REACH"))
+	player.health.changed.connect(_on_health_changed)
+	player.health.venom_changed.connect(_on_venom_changed)
+	player.health.hurt.connect(_on_hurt)
+	player.health.died.connect(_on_died)
+	player.health.revived.connect(_on_revived)
+	_pain.modulate.a = 0.0
+	_death.visible = false
+	_on_health_changed(player.health.value, player.health.config.maximum)
 	_on_target_changed(null)
 	_on_stamina_changed(player.stamina.value, player.stamina.config.maximum)
 	_on_tired_changed(player.stamina.is_tired)
@@ -76,6 +93,53 @@ func _on_stamina_changed(value: float, maximum: float) -> void:
 
 func _on_tired_changed(is_tired: bool) -> void:
 	_bar.self_modulate = TIRED_COLOR if is_tired else NORMAL_COLOR
+
+
+func _on_health_changed(value: float, maximum: float) -> void:
+	_health_bar.max_value = maximum
+	_health_bar.value = value
+	var is_critical := value < maximum * player.health.config.critical_ratio
+	var color := CRITICAL_COLOR if is_critical else HEALTHY_COLOR
+	_health_bar.self_modulate = POISONED_COLOR if player.health.is_poisoned() and not is_critical else color
+	if _pain_fade == null or not _pain_fade.is_running():
+		_pain.modulate.a = _resting_pain()
+
+
+func _on_venom_changed(_is_poisoned: bool) -> void:
+	_on_health_changed(player.health.value, player.health.config.maximum)
+
+
+## A borda da tela fica avermelhada enquanto a vida está baixa.
+func _resting_pain() -> float:
+	var health := player.health
+	return 0.55 * clampf(1.0 - health.value / (health.config.maximum * health.config.critical_ratio), 0.0, 1.0)
+
+
+func _on_hurt(attack: Attack, _from: Vector3) -> void:
+	_show_warning(attack.notice_key)
+	if _pain_fade:
+		_pain_fade.kill()
+	_pain.modulate.a = 0.7
+	_pain_fade = create_tween()
+	_pain_fade.tween_interval(0.15)
+	_pain_fade.tween_property(_pain, "modulate:a", 0.0, 1.2)
+
+
+func _on_died(cause_key: String) -> void:
+	_cause.text = cause_key
+	_death.modulate.a = 0.0
+	_death.visible = true
+	_death_fade = create_tween()
+	_death_fade.tween_interval(1.2)
+	_death_fade.tween_property(_death, "modulate:a", 1.0, 1.5)
+
+
+func _on_revived() -> void:
+	if _death_fade:
+		_death_fade.kill()
+	_death_fade = create_tween()
+	_death_fade.tween_property(_death, "modulate:a", 0.0, 1.0)
+	_death_fade.tween_callback(_death.hide)
 
 
 func _on_jump_denied() -> void:

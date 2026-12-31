@@ -99,6 +99,13 @@ func leg_room(facing: Basis) -> float:
 	return reached[0]
 
 
+## Fica de pé na hora, sem verificar espaço. Só para recomeçar em outro lugar.
+func reset() -> void:
+	if is_low():
+		_set_kind(Kind.STANDING)
+	transition_left = 0.0
+
+
 func _set_kind(wanted: Kind) -> void:
 	var previous := kind
 	kind = wanted

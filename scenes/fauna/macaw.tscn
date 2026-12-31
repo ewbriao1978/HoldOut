@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/macaw.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/fauna/macaw.tres" id="config"]
+[ext_resource type="PackedScene" path="res://assets/models/fauna/macaw.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/feather.tres" id="skin"]
+[ext_resource type="Material" path="res://resources/materials/animal_detail.tres" id="detail"]
+[ext_resource type="AudioStream" path="res://assets/audio/fauna/macaw_call.wav" id="call"]
+
+[node name="Macaw" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("script")
+config = ExtResource("config")
+active_distance = 60.0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Skin" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("skin")
+custom_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
+
+[node name="Detail" parent="Model/Rig/Skeleton3D"]
+material_override = ExtResource("detail")
+custom_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
+
+[node name="Call" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("call")
+unit_size = 12.0
+max_distance = 90.0

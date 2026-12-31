@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fauna/snag.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/bark.tres" id="bark"]
+
+[node name="Snag" instance=ExtResource("model")]
+
+[node name="Wood" parent="." index="0"]
+material_override = ExtResource("bark")
+
+[node name="Perch1" parent="." groups=["macaw_perch"]]
+
+[node name="Perch2" parent="." groups=["macaw_perch"]]
+
+[node name="Perch3" parent="." groups=["macaw_perch"]]
+
+[node name="Perch4" parent="." groups=["macaw_perch"]]
+
+[node name="Perch5" parent="." groups=["macaw_perch"]]

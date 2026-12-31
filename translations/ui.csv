@@ -2,6 +2,7 @@ keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
 UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar   Mouse: câmera   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up   Mouse: camera   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
+HUD_HEALTH,Vida,Health
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
 WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position
 WARNING_NO_CRAWL_IN_WATER,Não dá para rastejar na água,Cannot crawl in water
@@ -13,3 +14,8 @@ NOTICE_PICKED_UP,Pegou: {item},Picked up: {item}
 ITEM_STONE,Pedra,Stone
 ITEM_DRY_BRANCH,Galho seco,Dry branch
 ITEM_WATER_BOTTLE,Garrafa d'água,Water bottle
+NOTICE_SNAKE_BITE,Picada de jararaca! O veneno está agindo,Lancehead bite! The venom is spreading
+NOTICE_SPIDER_BITE,Mordida de aranha-golias!,Goliath birdeater bite!
+DEATH_TITLE,Você morreu,You died
+CAUSE_SNAKE,Causa: picada de jararaca,Cause: lancehead bite
+CAUSE_SPIDER,Causa: mordida de aranha-golias,Cause: goliath birdeater bite

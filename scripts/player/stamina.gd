@@ -50,6 +50,11 @@ func try_spend_jump() -> bool:
 	return true
 
 
+## Fôlego cheio de uma vez.
+func refill() -> void:
+	_set_value(config.maximum)
+
+
 func _set_value(new_value: float) -> void:
 	value = clampf(new_value, 0.0, config.maximum)
 	if value <= 0.0:

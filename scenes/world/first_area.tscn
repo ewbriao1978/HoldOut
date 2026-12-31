@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/forest/forest.scn" id="forest"]
 [ext_resource type="PackedScene" path="res://assets/water/stream.scn" id="stream"]
 [ext_resource type="PackedScene" path="res://scenes/world/crash_site.tscn" id="crash_site"]
+[ext_resource type="PackedScene" path="res://scenes/world/fauna.tscn" id="fauna"]
 [ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
 [ext_resource type="PackedScene" path="res://scenes/items/stone.tscn" id="stone"]
 [ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
@@ -26,6 +27,8 @@ mesh = SubResource("RiverMesh")
 [node name="Forest" parent="." instance=ExtResource("forest")]
 
 [node name="CrashSite" parent="." instance=ExtResource("crash_site")]
+
+[node name="Fauna" parent="." instance=ExtResource("fauna")]
 
 [node name="Items" type="Node3D" parent="."]
 

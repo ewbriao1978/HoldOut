@@ -16,6 +16,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 6B | Lugar: floresta | Concluída |
 | 6C | Lugar: igarapé | Concluída |
 | 6D | Lugar: clareira do acidente | Concluída |
+| 7 | Vida: primeiros bichos | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -124,16 +125,51 @@ Pronta quando:
 | Item encostado no chão inclinado | O raio de alcance pode bater no terreno; testar em ladeira |
 | Repositório maior | Gerar por script e reaproveitar texturas; decidir o Git LFS se os arquivos versionados passarem de 100 MB |
 
+## Fase 7: primeiros bichos
+
+Pedida pelo Eduardo antes da ordem sugerida abaixo. Quatro espécies reais, com mais a acrescentar aos poucos: jararaca, aranha-golias, macaco-prego e araracanga. Inclui a vida do personagem, porque duas delas ferem.
+
+Pronta quando:
+
+- cada bicho se move e reage como a sua espécie;
+- os perigosos avisam antes de atacar, e quem segue a trilha não é ferido;
+- a tela mostra o ferimento e, na morte, a causa;
+- o `benchmark.gd` continua acima da meta.
+
+**Fora desta fase:** curar ferimentos, caçar, salvar, enciclopédia e outras espécies.
+
+## Plano da sobrevivência (proposta)
+
+Nada disto está implementado nem autorizado. Os números são ponto de partida para ajustar jogando.
+
+| Etapa | Conteúdo | Pronta quando |
+|---|---|---|
+| 8A | **Sede e fome.** A sede aperta primeiro. Beber no igarapé e comer algo da mata. | O personagem dá sinais antes de a falta reduzir a vida |
+| 8B | **Fraqueza.** Fome e sede baixam aos poucos o fôlego máximo e a velocidade com que ele volta. | Dá para sentir a diferença sem ler números |
+| 8C | **Inventário simples.** Guardar, usar e largar o que já se pega. | Os três itens atuais têm uso |
+| 8D | **Cuidar de ferimentos.** Limpar e cobrir a ferida; repouso contra o veneno. | Uma picada vira problema a resolver, não só espera |
+
+Como encaixa no que existe:
+
+- cada indicador é um nó do personagem, como `Stamina` e `Health`, com valores em `.tres`;
+- a falta prolongada tira vida por `Health`, com a sua própria causa na tela;
+- `Stamina` recebe um limite máximo variável; hoje ele é fixo;
+- a fome só machuca depois de muito tempo, com avisos do corpo antes: respiração, postura e tom de pele.
+
+A decidir com o Eduardo: a duração de um dia no jogo, que define o ritmo de fome e sede, e se a água do igarapé pode fazer mal.
+
+**Recomendação:** fazer o salvamento logo após a 8A. Com risco de morte, perder o progresso passa a pesar.
+
 ## Depois do protótipo
 
 Ordem sugerida, sujeita a revisão:
 
 1. **Lugar:** detalhado na Fase 6, acima.
 2. **Ambiente:** dia e noite, clima e áudio.
-3. **Sobrevivência:** interações, inventário e indicadores. A fome e a fraqueza passam a reduzir o fôlego aos poucos. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
+3. **Sobrevivência:** detalhada no plano acima. A fome e a fraqueza passam a reduzir o fôlego aos poucos. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
 4. **Salvamento.** Vale antecipá-lo: quanto mais sistemas existirem, mais difícil será incluí-lo.
 5. **Recursos:** coleta, fabricação, abrigo e fogueira.
-6. **Vida:** fauna, pesca, diário e enciclopédia.
+6. **Vida:** mais espécies, pesca, diário e enciclopédia. Os primeiros bichos vieram na Fase 7.
 7. **História:** exploração e progressão narrativa.
 
 Nenhuma dessas etapas está autorizada.

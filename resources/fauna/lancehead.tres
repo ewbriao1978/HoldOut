@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AnimalConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/animal_config.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/fauna/lancehead_bite.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+notice_distance = 3.4
+calm_distance = 4.6
+walk_speed = 0.35
+flee_speed = 0.8
+attack = ExtResource("2")
+attack_distance = 1.05
+warning_seconds = 1.2
+attack_pause = 1.8

@@ -23,6 +23,8 @@ var is_running := false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time_off_floor := 0.0
 var _denied_time_left := 0.0
+## Verdadeiro depois de o corpo sem vida já ter se deitado.
+var _has_fallen := false
 ## Tempo até o impulso; negativo quando não há pulo em preparo.
 var _windup_left := -1.0
 
@@ -30,6 +32,7 @@ var _windup_left := -1.0
 @onready var posture: Posture = $Posture
 @onready var interactor: Interactor = $Interactor
 @onready var wading: Wading = $Wading
+@onready var health: Health = $Health
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -40,12 +43,17 @@ var _windup_left := -1.0
 func _ready() -> void:
 	_body.rotation.y += rotation.y
 	rotation = Vector3.ZERO
+	health.hurt.connect(_on_hurt)
+	health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
 	_denied_time_left = maxf(_denied_time_left - delta, 0.0)
 	var was_on_floor := is_on_floor()
 	_time_off_floor = 0.0 if was_on_floor else _time_off_floor + delta
+	if health.is_dead:
+		_lie_dead(delta)
+		return
 	if not was_on_floor:
 		velocity.y -= _gravity * delta
 
@@ -77,6 +85,41 @@ func _physics_process(delta: float) -> void:
 		landed.emit()
 
 
+## Leva o personagem a um lugar, de pé e recuperado. Usado depois da morte.
+func return_to(place: Transform3D) -> void:
+	posture.reset()
+	global_position = place.origin
+	velocity = Vector3.ZERO
+	_time_off_floor = 0.0
+	stamina.refill()
+	health.revive()
+	reset_physics_interpolation()
+
+
+## O golpe interrompe o que ele fazia.
+func _on_hurt(_attack: Attack, _from: Vector3) -> void:
+	_windup_left = -1.0
+	if interactor.is_busy():
+		interactor.cancel()
+
+
+func _on_died(_cause_key: String) -> void:
+	is_running = false
+	_has_fallen = false
+
+
+## Sem comando: para, cai se estiver no ar e se deita quando puder.
+func _lie_dead(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	elif not _has_fallen and posture.transition_left <= 0.0:
+		# Tenta uma vez só: em lugar apertado, fica como está.
+		_has_fallen = true
+		posture.change_to(Posture.Kind.CRAWLING, _body.basis_on(get_floor_normal()))
+	_accelerate(Vector3.ZERO, delta)
+	move_and_slide()
+
+
 ## Direção pedida pelo jogador, relativa à câmera e sem inclinação vertical.
 func _wanted_direction() -> Vector3:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -85,7 +128,7 @@ func _wanted_direction() -> Vector3:
 
 ## Verdadeiro quando o corpo está livre para pegar algo.
 func can_interact() -> bool:
-	return is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
+	return not health.is_dead and is_on_floor() and _windup_left < 0.0 and _denied_time_left <= 0.0 and posture.transition_left <= 0.0
 
 
 func _update_interaction(delta: float) -> void:
@@ -155,6 +198,7 @@ func _update_running(direction: Vector3, delta: float) -> void:
 		and not posture.is_low()
 		and not interactor.is_busy()
 		and _denied_time_left <= 0.0
+		and not health.is_staggered()
 	)
 	if is_running and is_on_floor():
 		stamina.spend_running(delta)
@@ -196,6 +240,8 @@ func _accelerate(direction: Vector3, delta: float) -> void:
 	var speed := _posture_speed()
 	if _denied_time_left > 0.0:
 		speed *= 0.15
+	if health.is_staggered():
+		speed *= 0.35
 	speed *= _slope_factor(direction) * wading.speed_factor()
 
 	var target := direction * speed

@@ -17,6 +17,7 @@ from mathutils import Euler, Matrix, Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.abspath("tools"))
+import human_head  # noqa: E402
 import human_textures  # noqa: E402
 
 OUTPUT = os.path.abspath("assets/models/player/provisional_human.glb")
@@ -108,13 +109,7 @@ def build_body():
     add_limb(bm, (0, 0.012, 1.42), (0.085, 0.07, 0.06), (0, 0.004, 1.54), (0.061, 0.064, 0.04))
     for s in (1, -1):
         add_limb(bm, (0.025 * s, 0.022, 1.495), (0.045, 0.045, 0.03), (0.15 * s, 0.012, 1.437), (0.05, 0.055, 0.045))
-    # Crânio, mandíbula, testa e nariz
-    add_limb(bm, (0, 0.005, HEAD_Z), (0.076, 0.094, 0.088), (0, -0.030, HEAD_Z - 0.090), (0.052, 0.058, 0.036))
-    add_limb(bm, (-0.034, -0.074, HEAD_Z + 0.014), 0.012, (0.034, -0.074, HEAD_Z + 0.014), 0.012)
-    add_limb(bm, (0, -0.090, HEAD_Z - 0.006), (0.009, 0.011, 0.012), (0, -0.107, HEAD_Z - 0.043), (0.016, 0.015, 0.012))
     for s in (1, -1):
-        add_limb(bm, (0.050 * s, -0.052, HEAD_Z - 0.026), 0.018, (0.058 * s, -0.020, HEAD_Z - 0.020), 0.016)
-        add_limb(bm, (0.077 * s, 0.005, HEAD_Z - 0.010), (0.010, 0.019, 0.026), (0.077 * s, 0.003, HEAD_Z - 0.040), (0.008, 0.012, 0.015))
         # Braço, com a manga curta da polo e o punho de malha
         add_limb(bm, (0.17 * s, 0, 1.435), 0.069, (0.30 * s, 0, 1.44), 0.060)
         add_limb(bm, (0.300 * s, 0, 1.44), (0.014, 0.0605, 0.0605), (0.328 * s, 0, 1.44), (0.012, 0.0600, 0.0600))
@@ -181,11 +176,7 @@ def cut_clothes(body):
 # Cores aproximadas, vistas só no Blender. A pintura fica em human_textures.py.
 PALETTE = {
     "Skin": (0.44, 0.25, 0.165),
-    "Hair": (0.045, 0.028, 0.018),
-    "Beard": (0.085, 0.060, 0.045),
-    "Lips": (0.30, 0.13, 0.10),
     "EyeWhite": (0.62, 0.58, 0.53),
-    "EyeDark": (0.03, 0.018, 0.012),
     "Shirt": (0.26, 0.26, 0.26),
     "ShirtTrim": (0.24, 0.24, 0.24),
     "Trousers": (0.05, 0.08, 0.16),
@@ -224,34 +215,13 @@ def single_material(item):
 
 def detail_parts():
     """Peças rígidas: (osso, cor, centro, raio, centro, raio...)."""
-    h = HEAD_Z
     parts = [
-        # Cabelo penteado para trás
-        ("Head", "Hair", (0, 0.016, h + 0.022), (0.081, 0.098, 0.080), (0, 0.030, h + 0.014), (0.080, 0.090, 0.076)),
-        ("Head", "Hair", (0, 0.055, h - 0.022), (0.066, 0.046, 0.045), (0, 0.045, h - 0.050), (0.056, 0.036, 0.022)),
-        # Barba curta
-        ("Head", "Beard", (0, -0.074, h - 0.100), (0.030, 0.019, 0.020), (0, -0.045, h - 0.116), (0.036, 0.034, 0.014)),
-        ("Head", "Lips", (-0.014, -0.0885, h - 0.0725), (0.006, 0.006, 0.0040), (0.014, -0.0885, h - 0.0725), (0.006, 0.006, 0.0040)),
         # Relógio, no pulso esquerdo
         ("LeftLowerArm", "Dark", (0.655, 0, 1.44), (0.009, 0.0335, 0.0335), (0.668, 0, 1.44), (0.009, 0.033, 0.033)),
         ("LeftLowerArm", "EyeWhite", (0.6615, 0, 1.472), (0.012, 0.014, 0.004), (0.6615, 0, 1.473), (0.012, 0.014, 0.004)),
     ]
-    for i, x in enumerate((-0.040, -0.021, 0.0, 0.021, 0.040)):
-        lift = 0.010 - abs(x) * 0.28
-        parts.append(("Head", "Hair", (x * 0.9 + 0.006, -0.052, h + 0.062 + lift), (0.019, 0.020, 0.012),
-                      (x * 1.15, 0.050, h + 0.078 + lift), (0.021, 0.034, 0.012)))
     for s in (1, -1):
         parts += [
-            ("Head", "Hair", (0.071 * s, -0.008, h + 0.012), (0.009, 0.018, 0.022), (0.071 * s, -0.010, h - 0.018), (0.008, 0.012, 0.014)),
-            ("Head", "Beard", (0.070 * s, -0.010, h - 0.030), (0.008, 0.013, 0.018), (0.056 * s, -0.030, h - 0.078), (0.013, 0.022, 0.022)),
-            ("Head", "Beard", (0.056 * s, -0.030, h - 0.078), (0.013, 0.022, 0.022), (0.018 * s, -0.074, h - 0.098), (0.022, 0.019, 0.021)),
-            ("Head", "Beard", (0.006 * s, -0.095, h - 0.060), (0.009, 0.008, 0.006), (0.030 * s, -0.080, h - 0.070), (0.007, 0.010, 0.007)),
-            ("Head", "Beard", (0.032 * s, -0.076, h - 0.070), (0.007, 0.011, 0.008), (0.030 * s, -0.074, h - 0.092), (0.010, 0.013, 0.010)),
-            # Olhos fundos, com pálpebra e sobrancelha
-            ("Head", "EyeWhite", (0.030 * s, -0.0775, h - 0.007), (0.0118, 0.007, 0.0060), (0.030 * s, -0.0775, h - 0.007), (0.0118, 0.007, 0.0060)),
-            ("Head", "EyeDark", (0.030 * s, -0.0818, h - 0.007), (0.0050, 0.004, 0.0054), (0.030 * s, -0.0818, h - 0.007), (0.0050, 0.004, 0.0054)),
-            ("Head", "Skin", (0.021 * s, -0.0785, h - 0.0005), (0.006, 0.0085, 0.0042), (0.039 * s, -0.0745, h - 0.0015), (0.006, 0.0085, 0.0042)),
-            ("Head", "Hair", (0.017 * s, -0.086, h + 0.014), (0.006, 0.005, 0.0045), (0.046 * s, -0.076, h + 0.017), (0.006, 0.005, 0.0035)),
             # Gola
             # Aba da gola: do pescoço até a ponta, caída sobre a pala.
             ("UpperChest", "ShirtTrim", (0.018 * s, -0.080, 1.466), (0.006, 0.005, 0.006), (0.052 * s, -0.096, 1.408), (0.005, 0.004, 0.005),
@@ -267,7 +237,7 @@ def detail_parts():
 
 
 def build_details():
-    """Cabelo, barba, olhos, gola, botões e relógio, presos a um só osso cada."""
+    """Gola, botões e relógio, presos a um só osso cada."""
     verts, faces, colors, names, bones = [], [], [], [], []
     for bone, color, *blobs in detail_parts():
         if color not in names:
@@ -318,7 +288,7 @@ def build_armature():
     return armature
 
 
-def bind(body, details, armature):
+def bind(body, parts, armature):
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
     armature.select_set(True)
@@ -327,8 +297,9 @@ def bind(body, details, armature):
     loose = sum(1 for v in body.data.vertices if sum(g.weight for g in v.groups) < 0.01)
     if loose:
         raise RuntimeError(f"{loose} vértices sem peso no esqueleto")
-    details.parent = armature
-    details.modifiers.new("Armature", "ARMATURE").object = armature
+    for part in parts:
+        part.parent = armature
+        part.modifiers.new("Armature", "ARMATURE").object = armature
 
 
 # --- Animação --------------------------------------------------------------
@@ -907,18 +878,22 @@ def main():
     # As texturas usam as medidas originais; por isso, vêm antes de proportion().
     human_textures.bake(body, "body", 2048)
     human_textures.bake(details, "details", 1024, margin=0.004, repack=False)
-    for part in (body, details):
+    head = human_head.build_head()
+    human_head.bake_head(head)
+    human_head.hair_texture()
+    hair = human_head.build_hair()
+    for part in (body, details, head, hair):
         single_material(part)
         for vertex in part.data.vertices:
             vertex.co = proportion(vertex.co)
     armature = build_armature()
-    bind(body, details, armature)
+    bind(body, (details, head, hair), armature)
     check_crawl()
     build_animations(armature)
     bpy.ops.export_scene.gltf(filepath=OUTPUT, export_format="GLB", export_animation_mode="NLA_TRACKS",
                               export_yup=True, export_force_sampling=True, export_optimize_animation_size=False)
-    triangles = sum(len(p.vertices) - 2 for p in body.data.polygons)
-    height = max(v.co.z for v in body.data.vertices)
+    triangles = sum(len(p.vertices) - 2 for part in (body, details, head, hair) for p in part.data.polygons)
+    height = max(v.co.z for v in head.data.vertices)
     print(f"PERSONAGEM altura={height:.2f} m triangulos={triangles} arquivo={os.path.getsize(OUTPUT) // 1024} KB")
 
 

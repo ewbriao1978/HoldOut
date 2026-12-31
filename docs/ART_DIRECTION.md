@@ -31,13 +31,17 @@ O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna f
 
 `tools/human_textures.py` calcula cor e relevo pela posição de cada ponto no corpo. Por isso, a mescla e as costuras não têm emenda. Para mudar a roupa, altere as cores `GREY_LIGHT`, `GREY_DARK`, `YOKE`, `PIPING`, `DENIM` e `FADED`, ou o desenho do escudo, em `crest()`; rode `build_provisional_human.py` e importe de novo.
 
-A cabeça ocupa mais pixels do que o resto do corpo. Os poros, pequenos demais para a textura, vêm de um ruído repetido, `skin_detail.tres`, que o shader aplica só na pele. A força fica em `detail_depth`.
+### Rosto
+
+`tools/human_head.py` modela e pinta a cabeça. A forma é um perfil liso com relevos somados, em `surface()`; cada linha `add()` é uma parte do rosto. A textura é só dela, com 2048 pixels. Cabelo, barba, sobrancelhas e cílios são tiras finas com fios pintados, em `build_hair()`. O rosto é original: a referência enviada pelo Eduardo serviu de meta de qualidade, não de molde.
+
+Os poros, pequenos demais para a textura, vêm de um ruído repetido, `skin_detail.tres`, que o shader aplica só na pele. A força fica em `detail_depth`.
 
 A sujeira fica em uma camada própria: `dirt_amount`, em `character_body.tres` e `character_details.tres`, vai de 0 (limpo) a 1. No editor, a mudança aparece na hora, sem gerar nada.
 
 **Planejado para o modelo definitivo:**
 
-- ferimentos do acidente: cortes, hematomas e sangue seco;
+- mais ferimentos do acidente: hematomas e sangue seco (os arranhões do rosto já existem);
 - roupa rasgada e molhada.
 
 Ferimentos e desgaste devem poder mudar durante o jogo, para refletir a saúde e o tempo. Isso pede camadas separadas da textura de base, como já é a da sujeira.
@@ -88,9 +92,15 @@ Os números medem o esforço de coleta, **não a abundância**. Poucos registros
 | Arara-vermelha | *Ara chloropterus* | 105 | 259 | Coerente |
 | Araracanga | *Ara macao* | 103 | 582 | Coerente |
 | Arara-canindé | *Ara ararauna* | 53 | 26 | Coerente |
+| Jararaca | *Bothrops atrox* | 29 | 56 | Coerente; no jogo |
+| Aranha-golias | *Theraphosa blondi* | 5 | 67 | Coerente; no jogo |
 | Sucuri-verde | *Eunectes murinus* | 3 | 14 | Coerente; poucos registros |
 | Capivara | *Hydrochoerus hydrochaeris* | 0 | 65 | Presente na região; confirmar no Amapá |
 | Jacaré-açu | *Melanosuchus niger* | 18 | 0 | No Amapá, mas sem registro no retângulo |
+
+O macaco-prego e a araracanga também já estão no jogo.
+
+**Comportamento usado como base:** a jararaca vibra a cauda e arma o corpo em S antes do bote [8], [9]. A aranha-golias chia esfregando as cerdas e ergue as patas da frente; vive em tocas, e a mordida dói, mas não costuma ser grave [10], [11]. Morrer por mordidas dela é exagero do jogo. As distâncias de alerta e de ataque foram ajustadas para jogar e não vêm das fontes.
 
 Sugestões ainda não aprovadas:
 
@@ -136,5 +146,9 @@ Os cipós são um grupo de muitas espécies. O guia [7] traz exemplos, como *Bau
 5. Jardim Botânico do Rio de Janeiro. *Lista de plantas do parque*. Lido apenas em resumo de busca. [Página](https://www.gov.br/jbrj/en/subjects/news/pn-montanhas-do-tumucumaque-and-flona-jamari-have-their-lists-published-in-the-catalog-of-plants-of-brazils-conservation-units)
 6. GBIF. *Global Biodiversity Information Facility*. Consulta pela API de ocorrências. [Site](https://www.gbif.org/)
 7. WWF-Brasil e parceiros. *Guia de campo BNC-Tumucumaque*. 1ª edição, 2014. [PDF](https://wwfbr.awsassets.panda.org/downloads/guia_de_campo_isbn_fev2016.pdf)
+8. Estudo sobre o bote defensivo de *Bothrops*. Brazilian Journal of Biology. [Página](https://www.scielo.br/j/bjb/a/GcKrbKPwTntB5HRksQSBDyn/?lang=en)
+9. University of the West Indies. *Bothrops atrox*, guia de espécies. [PDF](https://sta.uwi.edu/fst/lifesciences/sites/default/files/lifesciences/images/Bothrops_atrox%20-%20Mapepire%20Balsain%20or%20Fer-de-Lance.pdf)
+10. Live Science. *Goliath birdeater*. [Página](https://www.livescience.com/56525-goliath-birdeater-spider-photos.html)
+11. National Geographic. *Goliath birdeater tarantula*. [Página](https://www.nationalgeographic.com/animals/article/goliath-birdeater-tarantula-worlds-biggest-spider-science)
 
 **Para aprofundar:** o inventário biológico do parque (Bernard, E., ed., *RAP Bulletin of Biological Assessment* 48, Conservação Internacional) é a melhor fonte de espécies, mas o endereço oficial respondia 404 na data da consulta. O plano de manejo do ICMBio também não foi lido.

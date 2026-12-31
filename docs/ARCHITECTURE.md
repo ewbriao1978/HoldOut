@@ -23,8 +23,12 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   ├── Scorch            Decal: chão queimado e brasas
 │   │   ├── Smoke             GPUParticles3D
 │   │   └── RockShelter       abrigo de pedra
+│   ├── Fauna                 scenes/world/fauna.tscn, editável à mão
+│   │   ├── Lancehead1 ...    bichos, cada um com sua cena em scenes/fauna/
+│   │   └── Snag1 ...         árvores mortas, com poleiros (Perch1 ...)
 │   └── Items
 ├── Player                    scenes/player/player.tscn
+├── Respawn                   respawn.gd: volta à clareira após a morte, provisório
 ├── Hud                       scenes/ui/hud.tscn
 └── Interface                 título e controles, provisórios
 
@@ -35,9 +39,11 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Posture (Node)            posture.gd: postura, colisor e espaço livre
 ├── Interactor (Node)         interactor.gd: escolha do item e coleta
 ├── Wading (Node)             wading.gd: profundidade da água nos pés
+├── Health (Node)             health.gd: vida, veneno e morte
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
+│   ├── Wounds                wounds.gd: marcas de sangue na textura
 │   ├── Breath                respiração ofegante
 │   └── DeniedSound           esforço do pulo negado
 └── CameraRig (Node3D)        camera_rig.gd: segue o jogador
@@ -108,6 +114,27 @@ Para mudar a água, ajuste os parâmetros em `resources/materials/water.tres`. P
 
 Se mudar o terreno, confira a clareira: `test_place.gd` acusa destroços no ar, visão bloqueada a partir do mirante e abrigo inacessível.
 
+### Bichos
+
+`scenes/world/fauna.tscn` diz onde cada um vive: abra no editor e mova o que quiser. Os modelos saem de `tools/build_fauna_models.py`; as texturas e os sons, de `build_fauna_textures.py` e `build_fauna_sounds.py`.
+
+- **`animal.gd`** é a base. Quatro vezes por segundo, ela mede a distância até o personagem, achado pelo grupo `player`; longe dele, o bicho não processa nada. A base também acha o chão e desvia de troncos e água.
+- **Cada espécie** herda dela e tem seus estados em um `enum`: `lancehead.gd`, `goliath.gd`, `capuchin.gd` e `macaw.gd`. As distâncias e velocidades ficam em `resources/fauna/*.tres`.
+- **O movimento é calculado**, sem animações gravadas. O corpo da cobra segue o caminho da cabeça; as patas da aranha e do macaco ficam plantadas e dão passos; a arara voa por uma curva que evita troncos. `bone_pose.gd` põe os ossos no lugar.
+- **Bichos não colidem.** Nada empurra o personagem nem prende a câmera.
+
+Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalConfig` e uma cena em `scenes/fauna/`. `test_fauna.gd` confere o lugar de todos.
+
+### O caminho de uma picada
+
+1. O personagem entra na distância de alerta. A jararaca passa a `WARNING`, vibra a cauda e emite `warned`.
+2. Se ele continua perto depois do tempo mínimo de aviso, ela dá o bote e emite `attacked`.
+3. Se o bote alcança, ela chama `health.take(ataque, lugar)`. O `Attack` é um `Resource` com dano, veneno e chaves de texto.
+4. `Health` emite `hurt`. `Wounds` desenha a marca, `hud.gd` mostra o aviso e `player.gd` interrompe a coleta.
+5. Sem vida, `Health` emite `died` com a causa. `hud.gd` a mostra, e `Respawn` devolve o personagem à clareira.
+
+`Health` não conhece os bichos: uma queda ou a fome poderão usar o mesmo caminho.
+
 ### O caminho de um pulo
 
 1. O jogador aperta Espaço. `player.gd` confere se há chão e pede força a `Stamina`.
@@ -138,6 +165,12 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `changed(value, maximum)` | Stamina | Hud |
 | `tired_changed(is_tired)` | Stamina | Hud, Body |
 | `jump_denied` | Player | Hud, Body |
+| `changed(value, maximum)` | Health | Hud |
+| `hurt(attack, from)` | Health | Player, Wounds, Hud |
+| `venom_changed(is_poisoned)` | Health | Hud |
+| `died(cause_key)` | Health | Player, Respawn, Hud |
+| `revived` | Health | Wounds, Hud |
+| `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
 | `landed` | Player | Body |
 | `changed(kind, previous)` | Posture | Body |
 | `blocked` | Posture | Hud |
@@ -178,7 +211,7 @@ A stamina não sabe que existe uma interface. Por isso, é possível testá-la s
 
 ## Dados
 
-Valores de ajuste, como velocidades e custos de stamina, ficam em arquivos `Resource` (`.tres`), não no meio do código. Assim, dá para ajustá-los no Inspector. Itens, plantas e animais seguirão o mesmo caminho.
+Valores de ajuste, como velocidades e custos de stamina, ficam em arquivos `Resource` (`.tres`), não no meio do código. Assim, dá para ajustá-los no Inspector. Itens e bichos já fazem assim; as plantas seguirão o mesmo caminho.
 
 ## Autoloads
 
@@ -225,6 +258,8 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_foundation.gd` | Cena principal, traduções e CSV importado |
 | `test_stamina.gd` | Regras da stamina, isoladas |
 | `test_place.gd` | Primeira área: caminhos, floresta, igarapé, câmera entre troncos, limites e ladeiras |
+| `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
+| `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

@@ -61,6 +61,8 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   #
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
 godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd   # coleta de itens
 godot --headless --fixed-fps 60 --path . --script res://tests/test_place.gd    # primeira área
+godot --headless --fixed-fps 60 --path . --script res://tests/test_health.gd   # vida, veneno e morte
+godot --headless --fixed-fps 60 --path . --script res://tests/test_fauna.gd    # bichos
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.
@@ -70,7 +72,10 @@ O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em pouc
 O personagem e os sons provisórios são gerados, sem material de terceiros:
 
 ```bash
-blender --background --python tools/build_provisional_human.py
+blender --background --python tools/build_provisional_human.py  # cerca de 2 minutos
+blender --background --python tools/build_fauna_models.py
+python3 tools/build_fauna_textures.py       # requer numpy e Pillow
+python3 tools/build_fauna_sounds.py         # requer numpy
 python3 tools/build_provisional_sounds.py   # requer numpy
 python3 tools/build_environment_textures.py # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
@@ -144,6 +149,8 @@ Na Fase 6D, com a clareira, 1.624 árvores e 32.100 plantas baixas, uma rodada e
 | Mirante | 53 / 48 FPS |
 | Clareira | 77 / 69 FPS |
 | Correndo pela mata | 58 / 50 FPS |
+
+Na Fase 7, com os bichos e o rosto novo (72 mil triângulos no personagem), uma rodada em 1280 × 720, na mesma ordem: 52 / 44, 52 / 47, 52 / 44, 70 / 61, 52 / 46, 77 / 66 e 57 / 49 FPS.
 
 A tela cheia não foi medida de novo com esta densidade.
 

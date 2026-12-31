@@ -1,0 +1,94 @@
+class_name Health
+extends Node
+## Vida do personagem: ferimentos, veneno, recuperação e morte.
+## Não conhece os bichos nem a interface; recebe um Attack e avisa por Signals.
+
+signal changed(value: float, maximum: float)
+## Emitido a cada ferimento, com o lugar de onde veio.
+signal hurt(attack: Attack, from: Vector3)
+signal venom_changed(is_poisoned: bool)
+signal died(cause_key: String)
+signal revived
+
+@export var config: HealthConfig
+
+var value := 0.0
+var is_dead := false
+
+## Doses em ação: [vida por segundo, segundos restantes, chave da causa].
+var _venom: Array[Array] = []
+var _time_since_hurt := INF
+
+
+func _ready() -> void:
+	value = config.maximum
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	_time_since_hurt += delta
+	if is_poisoned():
+		_suffer_venom(delta)
+	elif _time_since_hurt > config.recovery_delay and value < config.maximum:
+		_set_value(value + config.recovery * delta, "")
+
+
+func is_poisoned() -> bool:
+	return not _venom.is_empty()
+
+
+## Verdadeiro logo depois de um golpe, enquanto o corpo reage.
+func is_staggered() -> bool:
+	return _time_since_hurt < config.stagger_seconds
+
+
+func take(attack: Attack, from: Vector3) -> void:
+	if is_dead:
+		return
+	_time_since_hurt = 0.0
+	if attack.venom_damage > 0.0:
+		var was_poisoned := is_poisoned()
+		_venom.append([attack.venom_damage / attack.venom_seconds, attack.venom_seconds, attack.cause_key])
+		if not was_poisoned:
+			venom_changed.emit(true)
+	hurt.emit(attack, from)
+	_set_value(value - attack.damage, attack.cause_key)
+
+
+## Volta à vida, sem veneno e com a vida cheia.
+func revive() -> void:
+	is_dead = false
+	_time_since_hurt = INF
+	_clear_venom()
+	_set_value(config.maximum, "")
+	revived.emit()
+
+
+func _suffer_venom(delta: float) -> void:
+	var loss := 0.0
+	var cause := ""
+	for dose in _venom:
+		loss += dose[0] * minf(delta, dose[1])
+		dose[1] -= delta
+		cause = dose[2]
+	_venom = _venom.filter(func(dose: Array) -> bool: return dose[1] > 0.0)
+	if _venom.is_empty():
+		venom_changed.emit(false)
+	_time_since_hurt = maxf(_time_since_hurt, config.stagger_seconds)
+	_set_value(value - loss, cause)
+
+
+func _clear_venom() -> void:
+	if is_poisoned():
+		_venom.clear()
+		venom_changed.emit(false)
+
+
+func _set_value(new_value: float, cause_key: String) -> void:
+	value = clampf(new_value, 0.0, config.maximum)
+	changed.emit(value, config.maximum)
+	if value <= 0.0 and not is_dead:
+		is_dead = true
+		_clear_venom()
+		died.emit(cause_key)

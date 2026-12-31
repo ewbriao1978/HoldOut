@@ -1,0 +1,228 @@
+extends SceneTree
+## Testa os bichos: aviso antes do ataque, fuga e lugar no mapa.
+## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_fauna.gd
+
+const CLEARING := Vector2(-42, 46)
+const ROUTE: Array[Vector2] = [Vector2(-31, 36), Vector2(-20, 27), Vector2(-9, 21), Vector2(2, 12), Vector2(8, -6), Vector2(4, -26), Vector2(10, -46), Vector2(12, -60)]
+
+var _failures := 0
+var _main: Node
+var _player: Player
+var _fauna: Node
+var _hurts := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await _wait(0.5)
+	_player = _main.get_node("Player")
+	_player.health.hurt.connect(func(_attack: Attack, _from: Vector3) -> void: _hurts += 1)
+	_fauna = _main.get_node("FirstArea/Fauna")
+	_test_places()
+	await _test_walk()
+	await _test_dangerous("Lancehead1", "a jararaca", Lancehead.State.FLEEING)
+	await _test_dangerous("Goliath2", "a aranha", Goliath.State.FLEEING)
+	await _test_far_snake()
+	await _test_capuchin()
+	await _test_macaw()
+	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
+	OS.delay_msec(100)
+	_main.free()
+	await process_frame
+	quit(0 if _failures == 0 else 1)
+
+
+func _test_places() -> void:
+	var kinds := {}
+	var floating := 0.0
+	for animal in _animals():
+		kinds[animal.get_script().get_global_name()] = true
+		if not animal is Macaw:
+			floating = maxf(floating, absf(animal.global_position.y - animal._ground(animal.global_position).y))
+			var at := _flat(animal.global_position)
+			_check(at.distance_to(CLEARING) > 12.0, "%s fica longe do ponto de partida (%.0f m)" % [animal.name, at.distance_to(CLEARING)])
+			if animal.config.attack:
+				# Nem quem anda no meio da trilha nem quem pega um item leva bote.
+				var reach: float = animal.config.attack_distance + (Goliath.ROAM if animal is Goliath else 0.3)
+				_check(_to_route(at) > reach, "%s não alcança a trilha (%.1f m)" % [animal.name, _to_route(at)])
+				for item: Node3D in _main.get_node("FirstArea/Items").get_children():
+					_check(at.distance_to(_flat(item.global_position)) > reach + 1.0, "%s fica longe de %s" % [animal.name, item.name])
+		else:
+			_check(animal.perch != null and animal._place.distance_to(animal.perch.global_position) < 0.01, "%s começa num poleiro" % animal.name)
+		if animal is Capuchin:
+			_check(animal._has_tree, "%s tem uma árvore para fugir" % animal.name)
+	_check(kinds.size() == 4, "há quatro espécies na área")
+	_check(floating < 0.1, "os bichos do chão foram postos no chão (%.2f m)" % floating)
+
+
+## A trilha inteira a pé: avisos podem acontecer, ferimentos não.
+func _test_walk() -> void:
+	var warnings := [0]
+	for animal in _animals():
+		animal.warned.connect(func() -> void: warnings[0] += 1)
+	var arrived := 0
+	Input.action_press("move_forward")
+	for goal in ROUTE:
+		for i in 1500:
+			var to := goal - _flat(_player.global_position)
+			if to.length() < 1.0:
+				arrived += 1
+				break
+			(_player.get_node("CameraRig") as CameraRig).yaw = atan2(-to.x, -to.y)
+			await physics_frame
+	Input.action_release("move_forward")
+	_check(arrived == ROUTE.size(), "a trilha continua livre (%d de %d trechos)" % [arrived, ROUTE.size()])
+	_check(_hurts == 0, "quem segue a trilha não é ferido")
+	_check(warnings[0] > 0, "no caminho, bichos reagem à passagem (%d vezes)" % warnings[0])
+
+
+func _test_dangerous(node: String, label: String, fleeing: int) -> void:
+	var animal: Animal = _fauna.get_node(node)
+	var log := {}
+	animal.warned.connect(func() -> void: log.get_or_add("warned", _now()))
+	animal.attacked.connect(func() -> void: log.get_or_add("attacked", _now()))
+	_player.health.revive()
+	_hurts = 0
+	# Perto o bastante para incomodar, longe demais para o bote.
+	await _stand_from(animal, (animal.config.attack_distance + animal.config.notice_distance) / 2.0)
+	await _wait(5.0)
+	_check(log.has("warned"), "%s avisa quem chega perto" % label)
+	_check(not log.has("attacked") and _hurts == 0, "%s não ataca quem mantém distância" % label)
+	await _stand_from(animal, 60.0)
+	await _wait(6.0)
+	log.clear()
+	await _stand_from(animal, animal.config.attack_distance * 0.6)
+	await _wait(5.0)
+	_check(log.has("warned") and log.has("attacked"), "%s avisa e depois ataca quem insiste" % label)
+	var warning: float = log.get("attacked", 0.0) - log.get("warned", 0.0)
+	_check(warning >= animal.config.warning_seconds, "o aviso dura pelo menos %.1f s (%.2f s)" % [animal.config.warning_seconds, warning])
+	_check(_hurts == 1, "%s fere uma vez só (%d)" % [label, _hurts])
+	_check(_player.health.value <= 100.0 - animal.config.attack.damage, "o ataque tira vida (%.0f)" % _player.health.value)
+	_check(animal.state >= fleeing, "%s foge depois do ataque" % label)
+	_player.health.revive()
+
+
+## Várias fugas seguidas: o som e a visibilidade precisam acompanhar o corpo.
+func _test_far_snake() -> void:
+	var snake: Lancehead = _fauna.get_node("Lancehead2")
+	var mesh: MeshInstance3D = snake.find_child("Skin", true, false)
+	var apart := 0.0
+	var outside := 0
+	var farthest := 0.0
+	await _stand_from(snake, 6.0)
+	await _wait(0.5)
+	for escape in 3:
+		snake._start_fleeing()
+		for i in 60 * 7:
+			if i % 30 == 0:
+				# Vai atrás dela, sem chegar ao alcance do bote.
+				await _stand_from(snake, 2.5)
+			await physics_frame
+			_player.health.revive()
+			var head := snake._head_position()
+			apart = maxf(apart, snake.get_node("Rattle").global_position.distance_to(head))
+			farthest = maxf(farthest, head.distance_to(snake._home))
+			for point in 6:
+				if not (mesh.global_transform * mesh.custom_aabb).has_point(snake._on_trail(point * 0.29)):
+					outside += 1
+	_check(farthest > 2.0, "a jararaca se afasta ao ser seguida (%.1f m)" % farthest)
+	_check(farthest < Lancehead.TERRITORY + 2.0, "mas não sai do seu território")
+	_check(apart < 1.0, "o aviso sonoro sai de onde ela está (%.2f m)" % apart)
+	_check(outside == 0, "o corpo nunca sai da área em que é desenhado")
+	await _stand_from(snake, 9.0)
+	await _wait(35.0)
+	_check(snake._trail[0].distance_to(snake._home) < 1.2, "em paz, ela volta ao seu canto (%.1f m)" % snake._trail[0].distance_to(snake._home))
+
+
+func _test_capuchin() -> void:
+	var monkey: Capuchin = _fauna.get_node("Capuchin1")
+	_hurts = 0
+	await _stand_from(monkey, 60.0)
+	await _wait(1.0)
+	await _stand_from(monkey, 4.0)
+	await _wait(9.0)
+	_check(monkey.state == Capuchin.State.ALOFT, "o macaco sobe na árvore (estado %d)" % monkey.state)
+	_check(monkey._place.y - monkey._home.y > monkey.safe_height - 1.5, "fica fora de alcance (%.1f m)" % (monkey._place.y - monkey._home.y))
+	_check(_hurts == 0, "o macaco não fere")
+	await _stand_from(monkey, 22.0)
+	await _wait(22.0)
+	_check(monkey.state <= Capuchin.State.WALKING, "sem perigo, ele desce (estado %d)" % monkey.state)
+
+
+func _test_macaw() -> void:
+	var macaw: Macaw = _fauna.get_node("Macaw3")
+	var first := macaw.perch
+	_hurts = 0
+	_player.global_position = macaw._ground(macaw._place + Vector3(2, 0, 0)) + Vector3.UP * 0.2
+	await _wait(1.5)
+	_check(macaw.state == Macaw.State.FLYING, "a arara levanta voo (estado %d)" % macaw.state)
+	for i in 25 * 60:
+		if macaw.state == Macaw.State.PERCHED:
+			break
+		await physics_frame
+	_check(macaw.state == Macaw.State.PERCHED and macaw.perch != first, "pousa em outro poleiro (estado %d, %.0f de %.0f m)" % [macaw.state, macaw._travelled, macaw._path.get_baked_length()])
+	_check(macaw._place.distance_to(macaw.perch.global_position) < 0.05, "os pés ficam no galho")
+	_check(macaw.get_node("Call").global_position.distance_to(macaw._place) < 0.1, "o grito sai de onde ela está")
+	_check(_hurts == 0, "a arara não fere")
+	var taken := {}
+	for bird in _animals():
+		if bird is Macaw:
+			taken[bird.perch] = true
+	_check(taken.size() == 3, "cada arara tem o seu poleiro")
+
+
+func _animals() -> Array:
+	return _fauna.get_children().filter(func(node: Node) -> bool: return node is Animal)
+
+
+## Lugar atual do bicho: a raiz da cena não anda, só o corpo.
+func _place_of(animal: Animal) -> Vector3:
+	return (animal as Lancehead)._trail[0] if animal is Lancehead else animal.get("_place")
+
+
+func _stand_from(animal: Animal, distance: float) -> void:
+	var at := _place_of(animal)
+	for turn in 16:
+		var out := Vector3.RIGHT.rotated(Vector3.UP, turn * TAU / 16.0) * distance
+		var spot := animal._ground(at + out)
+		var query := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.9, at + Vector3.UP * 0.9, 1)
+		var body := PhysicsShapeQueryParameters3D.new()
+		body.shape = CapsuleShape3D.new()
+		(body.shape as CapsuleShape3D).radius = 0.3
+		body.transform.origin = spot + Vector3.UP * 1.25
+		body.collision_mask = 1
+		if distance > 10.0 or (animal._space.intersect_shape(body, 1).is_empty() and absf(spot.y - at.y) < 1.2 and animal._space.intersect_ray(query).is_empty()):
+			_player.global_position = spot + Vector3.UP * 0.1
+			_player.velocity = Vector3.ZERO
+			break
+	await physics_frame
+
+
+func _to_route(at: Vector2) -> float:
+	var nearest := at.distance_to(Geometry2D.get_closest_point_to_segment(at, CLEARING, ROUTE[0]))
+	for i in ROUTE.size() - 1:
+		nearest = minf(nearest, at.distance_to(Geometry2D.get_closest_point_to_segment(at, ROUTE[i], ROUTE[i + 1])))
+	return nearest
+
+
+func _flat(point: Vector3) -> Vector2:
+	return Vector2(point.x, point.z)
+
+
+func _now() -> float:
+	return Engine.get_physics_frames() / 60.0
+
+
+func _wait(seconds: float) -> void:
+	for i in int(seconds * 60.0):
+		await physics_frame
+
+
+func _check(ok: bool, text: String) -> void:
+	print(("ok     " if ok else "FALHA  ") + text)
+	_failures += 0 if ok else 1

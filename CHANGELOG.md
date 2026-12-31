@@ -2,6 +2,23 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.9.0 (31/12/2026)
+
+### Adicionado
+
+- Primeiros bichos (Fase 7): jararaca, aranha-golias, macaco-prego e araracanga, três de cada, com modelos, movimentos e sons próprios.
+- A jararaca e a aranha avisam antes de atacar e ferem quem insiste. O macaco e a arara só fogem.
+- Vida do personagem: ferimentos, veneno, recuperação lenta, marca de sangue no lugar da picada e barra na tela.
+- Morte com a causa na tela e volta à clareira. É provisório, até existir salvamento.
+- Quatro árvores mortas, que servem de poleiro.
+- Testes `test_health.gd` e `test_fauna.gd`.
+
+### Alterado
+
+- Rosto novo: cabeça em malha própria, com pálpebras, lábios, nariz e orelhas esculpidos, olhos com íris e textura só dela, de 2048 pixels.
+- Cabelo, barba, sobrancelhas e cílios em fios, no lugar dos blocos lisos.
+- Arranhões do acidente na face e na testa.
+
 ## 0.8.0 (30/12/2026)
 
 ### Adicionado
