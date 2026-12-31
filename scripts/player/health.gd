@@ -65,12 +65,12 @@ func drain(amount: float, cause_key: String) -> void:
 	_set_value(value - amount, cause_key)
 
 
-## Volta à vida, sem veneno e com a vida cheia.
-func revive() -> void:
+## Volta à vida, sem veneno; com a vida cheia, se nada for dito.
+func revive(amount := config.maximum) -> void:
 	is_dead = false
 	_time_since_hurt = INF
 	_clear_venom()
-	_set_value(config.maximum, "")
+	_set_value(amount, "")
 	revived.emit()
 
 

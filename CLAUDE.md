@@ -53,6 +53,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_place.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_health.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_fauna.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_needs.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/test_save.gd
 ```
 
 Rode a importação e os testes depois de mudar cenas, scripts ou traduções. Meça desempenho com um teste por vez, porque execuções simultâneas disputam a GPU.

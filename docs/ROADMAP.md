@@ -19,6 +19,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 7 | Vida: primeiros bichos | Concluída |
 | 8A | Sobrevivência: sede e fome | Concluída |
 | — | Planejamento da experiência | Concluído |
+| 9 | Salvamento | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -150,13 +151,18 @@ As antigas propostas 8B (fraqueza), 8C (inventário) e 8D (ferimentos) foram sub
 
 Concluído em 31/12/2026, em nove etapas, da 0 à 8. O resultado está em [NARRATIVE_AND_GAMEPLAY.md](NARRATIVE_AND_GAMEPLAY.md).
 
+## Fase 9: salvamento
+
+O jogo salva ao chegar ao igarapé, ao mirante e ao abrigo de pedra, e a morte volta ao último ponto. Ao abrir, pergunta se o jogador quer continuar ou começar de novo. As regras estão em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#morte-e-salvamento).
+
+Ficou para depois: salvar ao dormir (Fase 13), ao trocar de região (Fase 16) e em momentos da história.
+
 ## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
 
 | Fase | Conteúdo | Pronta quando |
 |---|---|---|
-| 9 | **Salvamento** e pontos automáticos | Morrer volta ao último ponto, e um arquivo corrompido não perde o jogo |
 | 10 | **Dia, noite e chuva** | A primeira área funciona em qualquer hora, com ou sem chuva, dentro da meta de FPS |
 | 11 | **Inventário e destroços:** bolsa, mala, garrafa, rádio | O que se pega tem uso |
 | 12 | **O corpo:** valores planejados, dor, temperatura, cansaço, reserva e curativos | A simulação dá os resultados esperados, e o jogador percebe os sinais sem ler números |
@@ -170,7 +176,7 @@ A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser divi
 | 20 | **Três saídas e epílogo** | Todas chegam ao mesmo encontro |
 | 21 | **Acabamento:** abertura, menus, som, inglês e modelo definitivo | O jogo inteiro foi jogado por outra pessoa |
 
-**Por que o salvamento vem primeiro:** itens, clima, abrigos e história precisam ser guardados por ele. Quanto mais sistemas houver, mais difícil será incluí-lo.
+**A cada fase:** o que ela criar e que deva durar entra também no ponto salvo e em `test_save.gd`.
 
 ### Riscos do plano
 

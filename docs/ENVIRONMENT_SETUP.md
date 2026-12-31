@@ -64,6 +64,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/test_place.gd    #
 godot --headless --fixed-fps 60 --path . --script res://tests/test_health.gd   # vida, veneno e morte
 godot --headless --fixed-fps 60 --path . --script res://tests/test_fauna.gd    # bichos
 godot --headless --fixed-fps 60 --path . --script res://tests/test_needs.gd    # sede e fome
+godot --headless --fixed-fps 60 --path . --script res://tests/test_save.gd     # salvamento
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.

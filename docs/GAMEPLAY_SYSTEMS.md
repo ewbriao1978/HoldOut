@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -329,13 +329,17 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 
 ## Morte e salvamento
 
-**Provisório:** ainda não há salvamento. A morte mostra a causa e, após 5 s, o personagem volta à clareira com a vida cheia.
+**Implementado (Fase 9):**
 
-**Planejado:**
+- Salva sozinho ao chegar ao igarapé, ao mirante e ao abrigo de pedra. "Jogo salvo" aparece no canto da tela.
+- Nunca salva em perigo: envenenado, logo após um golpe ou a menos de 6 m de uma cobra ou aranha. Também espera ele ficar de pé e livre. Se o perigo passar enquanto ele estiver no lugar, salva.
+- No mesmo lugar, só salva de novo depois de 60 s e de ele sair e voltar. Quem acabou de voltar a um ponto não precisa sair.
+- A morte mostra a causa e, após 5 s, volta ao último ponto: lugar, vida, água, comida e itens daquele momento. O fôlego volta cheio. O que foi pego depois reaparece no mapa.
+- Cada valor volta com pelo menos 30. **Proposta:** a vida entrou nessa regra, que foi aprovada só para água e comida.
+- Ao abrir o jogo, uma pergunta: **Continuar** ou **Novo jogo**. É provisória, até existir um menu. O jogo antigo só é substituído quando o novo salvar pela primeira vez.
+- Guarda os três últimos pontos. Um arquivo estragado é ignorado, com aviso, e o anterior assume.
+- Fechar o jogo não salva: ele recomeça do último ponto.
 
-- Salva sozinho ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história.
-- Nunca salva em perigo, como envenenado ou perto de um inimigo. Guarda os três últimos pontos.
-- Ao morrer, Arthur volta com o inventário daquele ponto e perde o que juntou depois. O diário fica.
-- Se salvou com pouca água ou comida, volta com pelo menos 30 de cada.
+**Planejado:** salvar ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história; guardar o inventário e o diário. O diário não se perde na morte.
 
 **Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.

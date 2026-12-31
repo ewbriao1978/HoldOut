@@ -38,7 +38,7 @@ Arthur voa de Manaus para Vitória do Jari em um monomotor. A tempestade desvia 
 
 Isso cria um engano que dura até o capítulo 4: Arthur acredita estar perto da filha. As buscas também erram, porque procuram ao sul.
 
-**O rio liga os dois.** O rio que fecha o sul da primeira área faz parte do caminho do Jari, que nasce na serra do Tumucumaque e corre até Vitória do Jari. No começo ele é um obstáculo; no fim, pode levar à cidade de Emanuelle.
+**O rio liga os dois.** O rio que fecha o sul da primeira área faz parte do caminho do Jari, que nasce na serra do Tumucumaque e corre até Vitória do Jari. No começo ele é um obstáculo; no fim, pode levar até quem o ajude a chegar à cidade de Emanuelle.
 
 ## Capítulos
 
@@ -101,6 +101,17 @@ De cada ponto importante, o jogador percebe pelo menos uma pista. Não há setas
 | Gente, antiga | Corte de facão, tronco derrubado, cuieira no meio da mata |
 | Gente, recente | Galho quebrado ainda verde, pegada, fumaça, motor ao longe |
 
+## Passagens entre regiões
+
+O pedido é que sejam suaves. O jogador anda de uma região a outra sem tela de carregamento e percebe a mudança antes de chegar. O desenho abaixo é uma **proposta**:
+
+| Passagem | O que muda pelo caminho | O que esconde o carregamento |
+|---|---|---|
+| Da 2 para a 3 | O terreno desce, as árvores rareiam, o chão fica úmido e as araras se fazem ouvir | Um tronco caído, atravessado devagar entre palmeiras fechadas |
+| Da 3 para a 4 | O chão seca e sobe, surgem pedras, a luz aumenta e vem o vento | Um corredor entre rochas, nos dois caminhos, com e sem facão |
+
+A região seguinte começa a carregar em segundo plano assim que ele entra no corredor. A anterior só some quando não pode mais ser vista.
+
 ## A comunidade
 
 É fictícia. Vários povos reais vivem na região do Tumucumaque, e o jogo não copia costumes, pinturas ou objetos deles.
@@ -154,7 +165,7 @@ Há três saídas de igual valor e um só encontro. Nenhuma é o final verdadeir
 
 | | O céu | O rio | O encontro |
 |---|---|---|---|
-| Como | Volta à clareira e sinaliza com espelho e fogueira | Desce o rio em uma canoa emprestada | Segue a fumaça e pede ajuda |
+| Como | Volta à clareira e sinaliza com espelho e fogueira | Desce o rio em uma canoa emprestada até uma base de apoio aos indígenas; um helicóptero dos bombeiros o leva a Vitória do Jari | Segue a fumaça e pede ajuda |
 | Pede | Dia limpo, espelho e lenha | Comida, água e a canoa | Ter observado e respeitado o que viu |
 | Arthur entende | O tamanho do que atravessou | Que chegou sem comprar nada | A filha, pelos olhos de quem convive com ela |
 
@@ -186,9 +197,9 @@ Os detalhes mudam conforme o que o jogador descobriu, leu e devolveu.
 
 - Nome, fala e aparência do mateiro e da comunidade.
 - **O céu:** quem vê o sinal, se as buscas procuram ao sul. Resolver antes da Fase 15.
-- **O rio:** como vencer a distância real, de cerca de 350 km a partir do centro do parque, com corredeiras. Pode pedir um corte na história, um companheiro ou um destino mais próximo.
+- **A base de apoio:** quem trabalha ali e que cena mostra a chegada. O helicóptero dela poderia também ver o sinal do final "O céu" (proposta).
 - Diálogos com voz ou só com texto.
 - Textos finais da carta e do diário.
 - Lugar de cada objeto nos destroços.
-- Passagens da região 2 para a 3 e da 4 para a 5.
+- Passagem da região 4 para a 5.
 - Como a quinta parte da carta foi parar longe da mala.

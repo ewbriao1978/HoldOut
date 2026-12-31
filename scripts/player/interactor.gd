@@ -78,6 +78,11 @@ func cancel() -> void:
 		gave_up.emit()
 
 
+## Solta o destaque. Usado ao mudar de lugar de repente.
+func forget() -> void:
+	_set_target(null)
+
+
 ## Direção até o item, na horizontal. Nula depois de pego: o item já está
 ## na mão, e o corpo giraria atrás dela.
 func facing() -> Vector3:

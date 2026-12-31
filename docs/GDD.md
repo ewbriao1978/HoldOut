@@ -7,7 +7,7 @@ Visão geral do jogo. A história e os capítulos estão em [NARRATIVE_AND_GAMEP
 | Item | Definição |
 |---|---|
 | Nome | Hold Out (não é traduzido) |
-| Tela de apresentação | Hold Out! Tumucumaque Survivor; o subtítulo pode mudar em continuações |
+| Tela de apresentação | Hold Out: Tumucumaque Survivor, sem exclamação; o subtítulo pode mudar em continuações |
 | Duração | De 3 a 5 horas |
 | Gênero | Sobrevivência, exploração e aventura |
 | Plataforma inicial | Linux (Ubuntu) |
@@ -141,5 +141,5 @@ Plantas, animais e outros elementos passam por três estados: **desconhecido**, 
 
 ## Em aberto
 
-- Exclamação e subtítulo da tela de apresentação: já existem jogos chamados *Hold Out* e *Holdout!*. Consultar a marca no INPI antes de publicar.
+- Subtítulo da tela de apresentação: já existem jogos chamados *Hold Out* e *Holdout!*. Consultar a marca no INPI antes de publicar.
 - As questões da história estão em [NARRATIVE_AND_GAMEPLAY.md](NARRATIVE_AND_GAMEPLAY.md#em-aberto).

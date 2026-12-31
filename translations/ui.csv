@@ -34,3 +34,9 @@ NOTICE_HUNGER_CRITICAL,Preciso comer alguma coisa,I need to eat something
 NOTICE_HUNGER_EMPTY,O corpo não aguenta mais sem comida,My body cannot go on without food
 CAUSE_THIRST,Causa: desidratação,Cause: dehydration
 CAUSE_HUNGER,Causa: fome,Cause: starvation
+MENU_CONTINUE,Continuar,Continue
+MENU_NEW_GAME,Novo jogo,New game
+MENU_NEW_GAME_NOTE,O jogo salvo só será substituído quando o novo salvar pela primeira vez.,Your saved game is replaced only when the new one saves for the first time.
+NOTICE_SAVED,Jogo salvo,Game saved
+NOTICE_SAVE_FAILED,Não foi possível salvar o jogo,The game could not be saved
+NOTICE_SAVE_DAMAGED,Um jogo salvo estava danificado e foi ignorado,A damaged saved game was ignored

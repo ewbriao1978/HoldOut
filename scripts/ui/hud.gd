@@ -14,11 +14,14 @@ const WARNING_SECONDS := 2.0
 const PROMPT_LIFT := 0.22
 
 @export var player: Player
+## Opcional: a área de testes não tem salvamento.
+@export var save_game: SaveGame
 
 var _pulse: Tween
 var _warning_fade: Tween
 var _pain_fade: Tween
 var _death_fade: Tween
+var _save_fade: Tween
 var _target: PickupItem
 var _using_gamepad := false
 
@@ -31,6 +34,7 @@ var _using_gamepad := false
 @onready var _cause: Label = %Cause
 @onready var _warning: Label = %Warning
 @onready var _prompt: Label = %Prompt
+@onready var _save_notice: Label = %SaveNotice
 
 
 func _ready() -> void:
@@ -53,6 +57,11 @@ func _ready() -> void:
 	player.not_hungry.connect(_show_warning.bind("NOTICE_NOT_HUNGRY"))
 	_watch_need(player.thirst, _thirst_bar)
 	_watch_need(player.hunger, _hunger_bar)
+	_save_notice.modulate.a = 0.0
+	if save_game:
+		save_game.saved.connect(_show_save_notice.bind("NOTICE_SAVED"))
+		save_game.failed.connect(_show_save_notice.bind("NOTICE_SAVE_FAILED"))
+		save_game.damage_found.connect(_show_save_notice.bind("NOTICE_SAVE_DAMAGED"))
 	_pain.modulate.a = 0.0
 	_death.visible = false
 	_on_health_changed(player.health.value, player.health.config.maximum)
@@ -197,3 +206,14 @@ func _show_warning(text: String) -> void:
 	_warning_fade = create_tween()
 	_warning_fade.tween_interval(WARNING_SECONDS)
 	_warning_fade.tween_property(_warning, "modulate:a", 0.0, 0.4)
+
+
+## Fica no canto, longe dos avisos do corpo: salvar não pede reação.
+func _show_save_notice(key: String) -> void:
+	_save_notice.text = key
+	if _save_fade:
+		_save_fade.kill()
+	_save_notice.modulate.a = 1.0
+	_save_fade = create_tween()
+	_save_fade.tween_interval(WARNING_SECONDS if key == "NOTICE_SAVED" else 6.0)
+	_save_fade.tween_property(_save_notice, "modulate:a", 0.0, 0.8)

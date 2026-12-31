@@ -2,6 +2,27 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.11.0 (31/12/2026)
+
+### Adicionado
+
+- Salvamento automático (Fase 9) ao chegar ao igarapé, ao mirante e ao abrigo de pedra, só quando não há perigo.
+- Três últimos pontos em disco, com proteção contra arquivos estragados.
+- Pergunta ao abrir o jogo: continuar ou começar de novo.
+- Teste `test_save.gd`.
+
+### Alterado
+
+- A morte volta ao último ponto salvo, com o estado e os itens daquele momento, e não mais à clareira com tudo cheio.
+
+### Corrigido
+
+- O destaque de um item continuava aceso se o personagem morresse perto dele.
+
+### Documentação
+
+- Planejamento da experiência: história, sistemas, regiões e finais.
+
 ## 0.10.0 (31/12/2026)
 
 ### Adicionado

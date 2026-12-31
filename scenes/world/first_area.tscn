@@ -11,6 +11,11 @@
 [ext_resource type="PackedScene" path="res://scenes/items/water_bottle.tscn" id="water_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/items/tapereba.tscn" id="tapereba"]
 
+[ext_resource type="Script" path="res://scripts/items/item_area.gd" id="item_area"]
+
+[sub_resource type="SphereShape3D" id="SavePointShape"]
+radius = 6.0
+
 [sub_resource type="PlaneMesh" id="RiverMesh"]
 material = ExtResource("river")
 size = Vector2(200, 26)
@@ -31,7 +36,37 @@ mesh = SubResource("RiverMesh")
 
 [node name="Fauna" parent="." instance=ExtResource("fauna")]
 
+[node name="SavePoints" type="Node3D" parent="."]
+
+[node name="Stream" type="Area3D" parent="SavePoints" groups=["save_point"]]
+position = Vector3(-9, 2.5, 21)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SavePoints/Stream"]
+shape = SubResource("SavePointShape")
+
+[node name="Lookout" type="Area3D" parent="SavePoints" groups=["save_point"]]
+position = Vector3(-54, 11, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SavePoints/Lookout"]
+shape = SubResource("SavePointShape")
+
+[node name="Shelter" type="Area3D" parent="SavePoints" groups=["save_point"]]
+position = Vector3(12, 6.6, -62)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SavePoints/Shelter"]
+shape = SubResource("SavePointShape")
+
 [node name="Items" type="Node3D" parent="."]
+script = ExtResource("item_area")
 
 [node name="DryBranch" parent="Items" instance=ExtResource("dry_branch")]
 position = Vector3(-39.5, 2.926, 44.0)

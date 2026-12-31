@@ -26,9 +26,12 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   ├── Fauna                 scenes/world/fauna.tscn, editável à mão
 │   │   ├── Lancehead1 ...    bichos, cada um com sua cena em scenes/fauna/
 │   │   └── Snag1 ...         árvores mortas, com poleiros (Perch1 ...)
-│   └── Items
+│   ├── SavePoints            Area3D no grupo save_point: lugares que salvam
+│   └── Items                 item_area.gd: lembra quais itens foram pegos
 ├── Player                    scenes/player/player.tscn
-├── Respawn                   respawn.gd: volta à clareira após a morte, provisório
+├── Respawn                   respawn.gd: espera após a morte e pede a volta
+├── SaveGame                  save_game.gd: junta, grava e devolve o estado
+├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
 └── Interface                 título e controles, provisórios
 
@@ -133,7 +136,7 @@ Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalCo
 2. Se ele continua perto depois do tempo mínimo de aviso, ela dá o bote e emite `attacked`.
 3. Se o bote alcança, ela chama `health.take(ataque, lugar)`. O `Attack` é um `Resource` com dano, veneno e chaves de texto.
 4. `Health` emite `hurt`. `Wounds` desenha a marca, `hud.gd` mostra o aviso e `player.gd` interrompe a coleta.
-5. Sem vida, `Health` emite `died` com a causa. `hud.gd` a mostra, e `Respawn` devolve o personagem à clareira.
+5. Sem vida, `Health` emite `died` com a causa. `hud.gd` a mostra, e `Respawn` pede a volta ao último ponto.
 
 `Health` não conhece os bichos: uma queda poderá usar o mesmo caminho. Perdas lentas, como a sede e a fome, usam `health.drain()`.
 
@@ -146,6 +149,19 @@ Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalCo
 5. Vazia, `player.gd` chama `health.drain()` com a causa.
 
 `Need` não conhece a vida nem a comida. Um novo indicador simples, como o cansaço, pode usar o mesmo script com outro `.tres`. Uma comida nova é um `ItemData` com `nutrition` ou `hydration`.
+
+### O caminho de um ponto salvo
+
+1. O personagem entra em um `Area3D` do grupo `save_point`. `SaveGame` ouve `body_entered` e espera ser seguro.
+2. `SaveGame` pede o estado: `player.save_state()` e `items.save_state()`. Cada um devolve só o que é seu.
+3. `SaveStore` grava em um arquivo à parte, relê para conferir e troca pelo mais antigo dos três.
+4. `SaveGame` emite `saved` ou `failed`, e `hud.gd` avisa no canto.
+5. Na morte, `Respawn` espera e chama `restore()`. O estado desce pelo caminho inverso, com `load_state()`.
+
+Os arquivos ficam em `user://saves`; no Linux, `~/.local/share/godot/app_userdata/Hold Out/saves`.
+
+**Para salvar em um lugar novo:** ponha um `Area3D` com forma, máscara 2 e o grupo `save_point`. Não precisa de script.
+**Para guardar um sistema novo:** dê a ele `save_state()`, `load_state()` e uma conferência como `is_state()`, e inclua-o em `_capture()`, `restore()` e `_is_valid()` de `SaveGame`.
 
 ### O caminho de um pulo
 
@@ -184,6 +200,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, a ch
 | `revived` | Health | Wounds, Hud |
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
 | `not_hungry` | Player | Hud |
+| `saved`, `failed`, `damage_found` | SaveGame | Hud |
 | `available_changed` | Drinking | Hud |
 | `started`, `gulped`, `ended` | Drinking | Body |
 | `warned`, `attacked`, `fled` | Animal | Nenhum ainda; os testes os usam |
@@ -235,7 +252,7 @@ Autoload é um nó que o Godot mantém vivo em todas as cenas. **Hoje não há n
 
 | Previsto | Avaliação atual |
 |---|---|
-| SaveManager | Provável, na fase de salvamento |
+| SaveManager | Não foi preciso: `SaveGame` é um nó da cena. Reavaliar na troca de regiões |
 | TimeManager | Provável, no ciclo de dia e noite |
 | AudioManager | Avaliar com o áudio ambiental; os nós de áudio podem bastar |
 | InventoryManager | Avaliar; o inventário pode ser um componente do personagem |
@@ -277,6 +294,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
+| `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

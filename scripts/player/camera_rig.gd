@@ -80,6 +80,14 @@ func _look(degrees: Vector2) -> void:
 	)
 
 
+## Vai direto para trás do personagem, sem atravessar o mapa aos poucos.
+func snap() -> void:
+	_step_offset = 0.0
+	_height = config.height
+	rotation = Vector3(0.0, yaw, 0.0)
+	global_position = _player.global_position + Vector3.UP * _height
+
+
 func absorb_step(rise: float) -> void:
 	_step_offset -= rise
 

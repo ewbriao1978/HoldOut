@@ -12,6 +12,8 @@ signal fled
 
 const WORLD_MASK := 1
 const PLAYER_GROUP := &"player"
+## Grupo dos bichos que ferem.
+const DANGER_GROUP := &"danger"
 ## Intervalo entre uma olhada e outra em volta.
 const LOOK_SECONDS := 0.25
 
@@ -28,6 +30,8 @@ func _ready() -> void:
 	# O lugar dá a semente: cada bicho age diferente, mas sempre igual a si mesmo.
 	_random.seed = hash(global_position.snapped(Vector3.ONE * 0.01))
 	_space = get_world_3d().direct_space_state
+	if config.attack:
+		add_to_group(DANGER_GROUP)
 	set_physics_process(false)
 	_wake_up.call_deferred()
 

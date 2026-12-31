@@ -34,9 +34,9 @@ func restore(amount: float) -> void:
 	_set_value(value + amount)
 
 
-## Volta ao valor inicial. Usado depois da morte.
-func reset() -> void:
-	_set_value(config.starting)
+## Recomeça com este valor; o inicial, se nada for dito. Usado depois da morte.
+func reset(amount := config.starting) -> void:
+	_set_value(amount)
 
 
 ## Chave do aviso do nível atual; vazia quando está tudo bem.

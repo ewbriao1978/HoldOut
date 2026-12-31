@@ -203,7 +203,7 @@ func _test_starving() -> void:
 	await _wait(1.0)
 	_check(is_equal_approx(_player.hunger.value, frozen), "morto, as necessidades param")
 	await _wait(5.0)
-	_check(not health.is_dead and thirst.value > thirst.config.starting - 1.0, "na volta, a água e a comida recomeçam")
+	_check(not health.is_dead and thirst.value > 29.0 and _player.hunger.value > 29.0, "na volta, ele tem água e comida para recomeçar")
 	_check(_player.hunger.is_physics_processing(), "e voltam a cair")
 
 

@@ -100,6 +100,7 @@ func _physics_process(delta: float) -> void:
 ## Leva o personagem a um lugar, de pé e recuperado. Usado depois da morte.
 func return_to(place: Transform3D) -> void:
 	posture.reset()
+	interactor.forget()
 	global_position = place.origin
 	velocity = Vector3.ZERO
 	_time_off_floor = 0.0
@@ -109,6 +110,48 @@ func return_to(place: Transform3D) -> void:
 		need.reset()
 		need.set_physics_process(true)
 	reset_physics_interpolation()
+	_camera_rig.snap()
+
+
+## O que um ponto salvo guarda do personagem. Números em listas: o arquivo é JSON.
+func save_state() -> Dictionary:
+	return {
+		"position": [global_position.x, global_position.y, global_position.z],
+		"facing": _body.rotation.y,
+		"look": [_camera_rig.yaw, _camera_rig.pitch],
+		"health": health.value,
+		"thirst": thirst.value,
+		"hunger": hunger.value,
+	}
+
+
+## Volta ao estado de um ponto salvo, com pelo menos "minimum" de cada valor.
+func load_state(state: Dictionary, minimum: float) -> void:
+	var at: Array = state.position
+	_camera_rig.yaw = state.look[0]
+	_camera_rig.pitch = state.look[1]
+	_body.rotation = Vector3(0.0, state.facing, 0.0)
+	return_to(Transform3D(Basis.IDENTITY, Vector3(at[0], at[1], at[2])))
+	health.revive(maxf(state.health, minimum))
+	thirst.reset(maxf(state.thirst, minimum))
+	hunger.reset(maxf(state.hunger, minimum))
+
+
+## Confere os tipos e os números antes de confiar em um arquivo.
+static func is_state(state: Variant) -> bool:
+	if not state is Dictionary or not state.get("position") is Array or not state.get("look") is Array:
+		return false
+	if state.position.size() != 3 or state.look.size() != 2:
+		return false
+	var numbers: Array = state.position + state.look
+	for key: String in ["facing", "health", "thirst", "hunger"]:
+		numbers.append(state.get(key))
+	return numbers.all(func(number: Variant) -> bool: return number is float and is_finite(number))
+
+
+## Verdadeiro quando ele está bem, de pé e sem fazer nada: hora boa de salvar.
+func is_settled() -> bool:
+	return can_interact() and not is_occupied() and not posture.is_low() and not health.is_poisoned() and not health.is_staggered()
 
 
 ## O golpe interrompe o que ele fazia.
@@ -139,6 +182,7 @@ func _on_died(_cause_key: String) -> void:
 	drinking.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
+	interactor.forget()
 	for need: Need in [thirst, hunger]:
 		need.set_physics_process(false)
 

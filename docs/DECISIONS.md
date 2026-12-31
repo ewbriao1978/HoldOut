@@ -155,7 +155,6 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** `Health` recebe um `Attack` e não sabe de onde ele veio. Quedas, fome e outros bichos usarão o mesmo caminho.
 **Alternativa:** cada bicho mexer direto na vida. Espalharia regras de veneno e de morte.
-**Limite:** a morte volta à clareira com tudo no lugar, até existir salvamento.
 
 ### T23. Bichos animados por código
 
@@ -185,6 +184,24 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** funciona em qualquer água da camada `water`, sem marcar pontos no mapa.
 **Alternativa:** áreas de bebida postas à mão, uma por lugar.
+
+### T28. Salvamento em um nó da cena, sem Autoload
+
+**Motivo:** o jogo ainda tem uma cena só, e nada precisa sobreviver a uma troca. `SaveGame` pede o estado a quem o tem e não conhece os detalhes.
+**Alternativa:** um Autoload, a reavaliar na Fase 16, quando houver troca de região.
+**Limite:** só usa o disco quando `main.tscn` é a cena principal. Assim, testes e ferramentas nunca tocam nos pontos do jogador.
+
+### T29. Pontos em JSON, com soma de verificação
+
+**Motivo:** dá para ler o arquivo e entender o que foi salvo. A soma SHA-256 denuncia qualquer alteração, e a gravação em arquivo à parte protege os pontos antigos.
+**Alternativas:** `Resource`, mais curto, mas um `.tres` adulterado pode executar código ao ser aberto; formato binário, menor e ilegível.
+**Limite:** a soma detecta estragos, não trapaças. Se o mapa mudar muito, aumente `FORMAT` em `save_store.gd`: os pontos antigos serão ignorados.
+
+### T30. Voltar no lugar, sem recarregar a cena
+
+**Motivo:** a volta é imediata, e o mesmo caminho serve à morte e ao "Continuar".
+**Alternativa:** recarregar a cena inteira, que zera tudo sozinha, mas demora.
+**Limite:** cada sistema novo precisa saber guardar e devolver o próprio estado. Os bichos não são salvos: voltam ao seu canto quando o personagem se afasta.
 
 ## Aprovadas em 30/12/2026
 
@@ -216,8 +233,10 @@ Os detalhes ficam no documento indicado. Os números são iniciais.
 | Dez objetos fabricáveis, sem bancada nem níveis | Evita coleta sem fim | [Sistemas](GAMEPLAY_SYSTEMS.md#fabricação) |
 | O facão tem dono | Liga ferramenta e história | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
 | Três saídas de igual valor e um só epílogo | Escolha real, com custo controlado | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
+| "O rio" termina em uma base de apoio aos indígenas, com helicóptero dos bombeiros até Vitória do Jari | Vence a distância real sem uma viagem impossível de canoa | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
+| Passagens suaves entre as regiões, sem tela de carregamento | A jornada parece contínua | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#passagens-entre-regiões) |
 | Garimpo ilegal fora | Traria vilões humanos; serve a uma continuação | — |
-| Apresentação: Hold Out! Tumucumaque Survivor | Escolha do Eduardo; o subtítulo muda em continuações | [GDD](GDD.md#em-aberto) |
+| Apresentação: Hold Out: Tumucumaque Survivor, sem exclamação | Preferência do Eduardo; evita confusão com *Holdout!*; o subtítulo muda em continuações | [GDD](GDD.md#em-aberto) |
 
 ## Propostas aguardando aprovação
 
