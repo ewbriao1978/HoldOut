@@ -27,6 +27,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   ├── Fauna                 scenes/world/fauna.tscn, editável à mão
 │   │   ├── Lancehead1 ...    bichos, cada um com sua cena em scenes/fauna/
 │   │   └── Snag1 ...         árvores mortas, com poleiros (Perch1 ...)
+│   ├── OpenGround            Area3D no grupo open_ground: lugares com sol forte
 │   ├── SavePoints            Area3D no grupo save_point: lugares que salvam
 │   └── Items                 item_area.gd: lembra o que foi pego e o que foi largado
 ├── Player                    scenes/player/player.tscn
@@ -35,10 +36,13 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 ├── Weather                   weather.gd: sorteio da chuva, nuvens e umidade
 ├── Atmosphere                atmosphere.gd: luz, céu, névoa e variáveis dos shaders
 ├── Rain                      scenes/world/rain.tscn: gotas, respingos e sons
+├── Exposure                  exposure.gd: diz ao corpo se há chuva, teto, noite ou sol
+├── Wildlife                  wildlife.gd: conta aos bichos se chove e se é noite
+├── Opening                   opening.gd: prólogo e despertar de um jogo novo
 ├── SaveGame                  save_game.gd: junta, grava e devolve o estado
 ├── StartPanel                start_panel.gd: continuar ou novo jogo, provisório
 ├── Hud                       scenes/ui/hud.tscn
-├── BagPanel                  bag_panel.gd: a bolsa na tela
+├── BagPanel                  bag_panel.gd: a faixa de itens e a ficha
 └── Interface                 título e controles, provisórios
 
 Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
@@ -52,11 +56,13 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Thirst, Hunger (Node)     need.gd: o mesmo script, com valores diferentes
 ├── Drinking (Node)           drinking.gd: acha a água à frente e conduz os goles
 ├── Inventory (Node)          inventory.gd: o que ele carrega
-├── HandUse (Node)            hand_use.gd: comer, beber da garrafa e aparar a chuva
+├── Condition (Node)          condition.gd: dor, umidade, temperatura, cansaço e reserva
+├── HandUse (Node)            hand_use.gd: comer, beber da garrafa, aparar a chuva e curativo
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
 │   ├── Wounds                wounds.gd: marcas de sangue na textura
+│   ├── Signs                 body_signs.gd: mancar, tremer, roupa molhada e sons
 │   ├── Breath                respiração ofegante
 │   └── DeniedSound           esforço do pulo negado
 └── CameraRig (Node3D)        camera_rig.gd: segue o jogador
@@ -209,9 +215,18 @@ O céu muda em passos de 1 s, porque cada cor nova obriga o Godot a refazer a lu
 
 `Interactable` é a base do que se alcança com a mão. `PickupItem` vai para a mão; `Stash`, como a mala, fica onde está e emite `searched`.
 
+### O caminho do frio
+
+1. `Exposure` vê que chove, que é noite e que não há teto, e escreve isso em `Condition`.
+2. `player.gd` chama `condition.advance()` a cada instante. A roupa molha, e o corpo esfria aos poucos.
+3. Ao passar do limite, `Condition` emite `felt_changed`. `hud.gd` mostra o ícone e o aviso; `body_signs.gd` faz tremer e toca o som.
+4. Enquanto houver frio, `Condition` acelera a fome.
+
+A simulação de vários dias chama o mesmo `advance()`, em passos de um segundo.
+
 ### O caminho de um gole
 
-1. O jogador toca 1, ou escolhe **Beber** na bolsa. Os dois chamam `use()` no `Player`.
+1. O jogador toca 1, ou clica na garrafa da faixa. Os dois chamam `use()` no `Player`.
 2. `HandUse` conta o tempo e emite `started`. `player_body.gd` põe a garrafa na mão e leva o braço à boca.
 3. Na boca, `HandUse` emite `done`. Só então `Player` tira um gole da garrafa e mata a sede. Um golpe antes disso não gasta nada.
 4. `Inventory` emite `changed`, e `bag_panel.gd` refaz a lista.
@@ -224,13 +239,16 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `tired_changed(is_tired)` | Stamina | Hud, Body |
 | `jump_denied` | Player | Hud, Body |
 | `changed(value, maximum)` | Health | Hud |
-| `hurt(attack, from)` | Health | Player, Wounds, Hud |
+| `hurt(attack, from)` | Health | Player, Condition, Wounds, Hud |
 | `venom_changed(is_poisoned)` | Health | Hud |
 | `died(cause_key)` | Health | Player, Respawn, Hud |
 | `revived` | Health | Wounds, Hud |
 | `changed`, `level_changed` | Thirst, Hunger | Hud |
 | `browsing_changed`, `not_hungry`, `not_thirsty`, `bag_full`, `bottle_empty`, `bottle_filled` | Player | Hud |
 | `consumed(data, left)`, `searched(stash, taken)` | Player | Hud |
+| `new_game_started` | StartPanel | Opening |
+| `felt_changed(kind, is_felt)` | Condition | Hud, Signs |
+| `not_wounded`, `treated(was_venom)` | Player | Hud |
 | `item_dropped(data, charge, place)` | Player | Items |
 | `changed` | Inventory | BagPanel |
 | `started`, `done`, `ended` | HandUse | Body; Player ouve `done` |
@@ -336,6 +354,8 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
 | `test_inventory.gd` | Espaços, guardar ou comer, garrafa, mala, rádio, largar, tela da bolsa e ponto salvo |
+| `test_opening.gd` | Prólogo, pular, despertar, comandos presos e devolvidos |
+| `test_condition.gd` | Dor, frio, calor, cansaço, reserva, curativos, simulação de dias e ponto salvo |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

@@ -43,6 +43,7 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | `NOTICE_` | Algo que aconteceu ou que o corpo sente | `NOTICE_THIRST_LOW` |
 | `PROMPT_` | Comando disponível | `PROMPT_DRINK` |
 | `BAG_`, `PLACE_` | Tela da bolsa e lugares para revistar | `BAG_DROP` |
+| `PROLOGUE_` | Texto da abertura | `PROLOGUE_ARTHUR` |
 | `BUTTON_` | Nome dos botões | `BUTTON_INTERACT_KEYBOARD` |
 | `DEATH_`, `CAUSE_` | Tela de morte | `CAUSE_THIRST` |
 

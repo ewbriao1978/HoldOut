@@ -12,6 +12,12 @@ extends Resource
 ## Velocidade ao fugir.
 @export var flee_speed := 1.0
 
+@export_group("Hora e tempo")
+## Quando a espécie está ativa. Fora disso, ela se recolhe.
+@export var out_by_day := true
+@export var out_at_night := true
+@export var out_in_rain := true
+
 @export_group("Só para os perigosos")
 @export var attack: Attack
 ## Ataca só se o personagem chegar a esta distância.

@@ -23,6 +23,8 @@ func _run() -> void:
 	_player = _main.get_node("Player")
 	_player.health.hurt.connect(func(_attack: Attack, _from: Vector3) -> void: _hurts += 1)
 	_fauna = _main.get_node("FirstArea/Fauna")
+	_set_time(9.0, 0.0)
+	await _wait(12.0)
 	_test_places()
 	await _test_walk()
 	await _test_dangerous("Lancehead1", "a jararaca", Lancehead.State.FLEEING)
@@ -30,11 +32,85 @@ func _run() -> void:
 	await _test_far_snake()
 	await _test_capuchin()
 	await _test_macaw()
+	await _test_habits()
 	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
 	OS.delay_msec(100)
 	_main.free()
 	await process_frame
 	quit(0 if _failures == 0 else 1)
+
+
+## Na chuva, aves somem, macacos sobem e cobras rastejam. No seco, voltam.
+func _test_habits() -> void:
+	# De longe, ninguém processa; perto, tudo acontece à vista.
+	var bird: Macaw = _fauna.get_node("Macaw1")
+	var monkey: Capuchin = _fauna.get_node("Capuchin4")
+	var snake: Lancehead = _fauna.get_node("Lancehead4")
+	_player.health.revive()
+	_player.global_position = Vector3(-42, 3.1, 47)
+	_player.velocity = Vector3.ZERO
+	await _wait(3.0)
+	_check(_near_start() >= 4, "da clareira, há bichos por perto de dia (%d)" % _near_start())
+	_check(bird.visible and monkey.state <= Capuchin.State.WALKING, "no seco, arara e macaco estão à vista")
+	_check(snake.state == Lancehead.State.RESTING, "e a cobra descansa")
+	await _test_swoop()
+	_set_time(9.0, 1.0)
+	await _wait(1.5)
+	var farthest := 0.0
+	var moved := 0.0
+	var closest := INF
+	for i in 60 * 22:
+		await physics_frame
+		farthest = maxf(farthest, snake._trail[0].distance_to(snake._home))
+		moved = maxf(moved, snake._travelled)
+		for other in _animals():
+			if other is Lancehead:
+				closest = minf(closest, _to_route(_flat(other._trail[0])))
+	var hidden := _animals().filter(func(animal: Animal) -> bool: return animal is Macaw and not animal.visible).size()
+	_check(hidden == 6, "na chuva, as aves se escondem (%d de 6)" % hidden)
+	_check(monkey.state == Capuchin.State.ALOFT, "o macaco espera na árvore")
+	_check(moved > 1.0 and farthest < Lancehead.PROWL + 1.5, "a cobra rasteja (%.1f m), sem ir longe (%.1f m)" % [moved, farthest])
+	_check(closest > 1.05, "e não alcança a trilha (%.1f m)" % closest)
+	_set_time(9.0, 0.0)
+	await _wait(30.0)
+	var back := _animals().filter(func(animal: Animal) -> bool: return animal is Macaw and animal.visible and animal.perch != null).size()
+	_check(back == 6, "quando a chuva para, elas voltam (%d de 6)" % back)
+	_check(bird._place.distance_to(bird.perch.global_position) < 0.1, "e pousam no galho")
+	_check(monkey.state <= Capuchin.State.WALKING or monkey.state == Capuchin.State.DESCENDING, "o macaco desce")
+	_set_time(22.0, 0.0)
+	await _wait(20.0)
+	_check(not bird.visible and snake.state == Lancehead.State.PROWLING, "à noite, as aves dormem e a cobra sai")
+
+
+## Alguma arara consegue dar o rasante em algum lugar da clareira.
+func _test_swoop() -> void:
+	var before := _hurts
+	for at: Vector3 in [Vector3(-42, 3.1, 47), Vector3(-39, 3.1, 44), Vector3(-44, 3.1, 48), Vector3(-37, 3.1, 47)]:
+		_player.global_position = at
+		await _wait(1.0)
+		for other in _animals():
+			var bird := other as Macaw
+			if bird == null or bird.state != Macaw.State.PERCHED or bird.player == null or not bird._swoop():
+				continue
+			var nearest := INF
+			for i in 60 * 15:
+				await physics_frame
+				nearest = minf(nearest, bird._place.distance_to(_player.global_position + Vector3.UP * 1.6))
+				if bird.state == Macaw.State.PERCHED:
+					break
+			_check(nearest > 1.0 and nearest < 3.5, "no rasante, a arara passa perto, sem tocar (%.1f m)" % nearest)
+			_check(bird.state == Macaw.State.PERCHED and _hurts == before, "pousa em seguida, sem ferir")
+			return
+	_check(false, "nenhuma arara achou caminho para o rasante")
+
+
+func _near_start() -> int:
+	return _animals().filter(func(animal: Animal) -> bool: return animal.visible and _flat(animal.global_position).distance_to(CLEARING) < 25.0).size()
+
+
+func _set_time(hour: float, rain: float) -> void:
+	(_main.get_node("DayCycle") as DayCycle).set_hour(hour)
+	(_main.get_node("Weather") as Weather).load_state({"state": 2.0 if rain > 0.0 else 0.0, "time_left": 900.0, "strength": 1.0, "clouds": rain, "rain": rain, "wetness": rain})
 
 
 func _test_places() -> void:
@@ -173,7 +249,7 @@ func _test_macaw() -> void:
 	for bird in _animals():
 		if bird is Macaw:
 			taken[bird.perch] = true
-	_check(taken.size() == 3, "cada arara tem o seu poleiro")
+	_check(taken.size() == 6, "cada arara tem o seu poleiro")
 
 
 func _animals() -> Array:

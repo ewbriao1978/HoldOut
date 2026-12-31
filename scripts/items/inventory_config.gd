@@ -19,6 +19,7 @@ extends Resource
 @export var hold_time := 0.35
 @export var eat_time := 1.8
 @export var sip_time := 2.0
+@export var treat_time := 4.5
 ## Tempo com a garrafa aberta na chuva até enchê-la.
 @export var rain_time := 7.0
 ## Chuva mais fraca do que isto não enche a garrafa.

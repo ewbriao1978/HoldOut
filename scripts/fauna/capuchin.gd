@@ -2,6 +2,7 @@ class_name Capuchin
 extends Animal
 ## Macaco-prego. Procura comida no chão, sentado ou andando. Ao perceber o
 ## personagem, grita, corre para o tronco mais próximo e sobe. Nunca ataca.
+## Na chuva e à noite, fica na árvore.
 ##
 ## O corpo tem um "chão" próprio: no solo é o terreno; na árvore, o tronco.
 
@@ -117,6 +118,8 @@ func _physics_process(delta: float) -> void:
 			_wait -= delta
 			if danger:
 				_raise_alarm()
+			elif not is_out() and _has_tree:
+				state = State.FLEEING
 			elif _wait <= 0.0:
 				_goal = _home + Vector3.FORWARD.rotated(Vector3.UP, _random.randf() * TAU) * _random.randf_range(0.5, roam)
 				state = State.WALKING
@@ -124,6 +127,8 @@ func _physics_process(delta: float) -> void:
 			speed = config.walk_speed
 			if danger:
 				_raise_alarm()
+			elif not is_out() and _has_tree:
+				state = State.FLEEING
 			elif _go_to(_goal, speed, delta) or _is_blocked(_place, _heading, 0.4):
 				_wait = _random.randf_range(4.0, 11.0)
 				state = State.EATING
@@ -148,7 +153,7 @@ func _physics_process(delta: float) -> void:
 			speed = CLIMB_SPEED * 0.45
 			_height -= speed * delta
 			_cling(-1.0, delta)
-			if danger:
+			if danger or not is_out():
 				state = State.CLIMBING
 			elif _height < 0.25:
 				state = State.WALKING
@@ -205,7 +210,7 @@ func _stay_aloft(distance: float, delta: float) -> float:
 			_angle += signf(gap) * delta * 1.1
 			speed = 0.35
 	_cling(1.0, delta)
-	_wait = 6.0 if distance < config.calm_distance else _wait - delta
+	_wait = 6.0 if distance < config.calm_distance or not is_out() else _wait - delta
 	if _wait <= 0.0:
 		state = State.DESCENDING
 	return speed

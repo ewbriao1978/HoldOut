@@ -36,6 +36,12 @@
 [ext_resource type="Script" path="res://scripts/items/inventory.gd" id="inventory"]
 [ext_resource type="Script" path="res://scripts/player/hand_use.gd" id="hand_use"]
 [ext_resource type="Resource" path="res://resources/configuration/player_inventory.tres" id="inventory_config"]
+[ext_resource type="Script" path="res://scripts/player/condition.gd" id="condition"]
+[ext_resource type="Script" path="res://scripts/player/body_signs.gd" id="body_signs"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/groan.wav" id="groan"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/shiver.wav" id="shiver"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/yawn.wav" id="yawn"]
+[ext_resource type="Resource" path="res://resources/configuration/player_condition.tres" id="condition_config"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 resource_local_to_scene = true
@@ -97,6 +103,10 @@ config = ExtResource("hunger_config")
 script = ExtResource("inventory")
 config = ExtResource("inventory_config")
 
+[node name="Condition" type="Node" parent="."]
+script = ExtResource("condition")
+config = ExtResource("condition_config")
+
 [node name="HandUse" type="Node" parent="."]
 script = ExtResource("hand_use")
 config = ExtResource("inventory_config")
@@ -138,6 +148,22 @@ script = ExtResource("contact_shadow")
 
 [node name="Wounds" type="Node" parent="Body"]
 script = ExtResource("wounds")
+
+[node name="Signs" type="Node3D" parent="Body"]
+position = Vector3(0, 1.6, 0)
+script = ExtResource("body_signs")
+
+[node name="Groan" type="AudioStreamPlayer3D" parent="Body/Signs"]
+stream = ExtResource("groan")
+volume_db = -19.0
+
+[node name="Shiver" type="AudioStreamPlayer3D" parent="Body/Signs"]
+stream = ExtResource("shiver")
+volume_db = -12.5
+
+[node name="Yawn" type="AudioStreamPlayer3D" parent="Body/Signs"]
+stream = ExtResource("yawn")
+volume_db = -14.5
 
 [node name="Breath" type="AudioStreamPlayer3D" parent="Body"]
 position = Vector3(0, 1.6, 0)

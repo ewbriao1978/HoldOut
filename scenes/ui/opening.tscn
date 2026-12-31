@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/opening.gd" id="script"]
+[ext_resource type="Shader" path="res://resources/materials/eyelids.gdshader" id="eyelids"]
+[ext_resource type="AudioStream" path="res://assets/audio/player/groan.wav" id="groan"]
+[ext_resource type="AudioStream" path="res://assets/audio/weather/rain.wav" id="rain"]
+
+[sub_resource type="ShaderMaterial" id="Eyelids"]
+shader = ExtResource("eyelids")
+
+[node name="Opening" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+visible = false
+script = ExtResource("script")
+
+[node name="Eyelids" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Eyelids")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.012, 0.016, 0.013, 1)
+
+[node name="Page" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Center" type="CenterContainer" parent="Page"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -70.0
+
+[node name="Text" type="VBoxContainer" parent="Page/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 0)
+theme_override_constants/separation = 26
+
+[node name="Notice" type="Label" parent="Page"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -86.0
+offset_bottom = -62.0
+theme_override_colors/font_color = Color(0.86, 0.87, 0.82, 0.45)
+theme_override_font_sizes/font_size = 14
+text = "PROLOGUE_NOTICE"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Page"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = -26.0
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 0.85)
+theme_override_font_sizes/font_size = 16
+text = "PROLOGUE_HINT"
+horizontal_alignment = 1
+
+[node name="Eyes" type="Camera3D" parent="."]
+unique_name_in_owner = true
+fov = 62.0
+near = 0.03
+
+[node name="Groan" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("groan")
+volume_db = -14.0
+
+[node name="Rain" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("rain")
+volume_db = -16.0

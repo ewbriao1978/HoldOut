@@ -9,6 +9,7 @@ signal changed
 
 const BOTTLE := "water_bottle"
 const CLOTH := "cloth"
+const KIT := "first_aid_kit"
 
 @export var config: InventoryConfig
 
@@ -70,6 +71,18 @@ func find(id: String) -> ItemStack:
 
 func bottle() -> ItemStack:
 	return find(BOTTLE)
+
+
+func kit() -> ItemStack:
+	return find(KIT)
+
+
+## Gasta um uso de um item com usos, ou um dos iguais.
+func spend(stack: ItemStack) -> void:
+	if stack.data.charges > 1 and stack.charge > 1:
+		set_charge(stack, stack.charge - 1)
+	else:
+		remove(stack)
 
 
 func can_make_bundle() -> bool:

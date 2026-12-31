@@ -22,6 +22,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 9 | Salvamento | Concluída |
 | 10 | Dia, noite e chuva | Concluída |
 | 11 | Inventário e destroços | Concluída |
+| 12 | O corpo: dor, frio, cansaço e curativos | Concluída |
 
 ## Fase 5: primeiro protótipo
 
@@ -171,13 +172,18 @@ O que se pega vai para a bolsa. A mala e o rádio podem ser revistados, e a garr
 
 Ficou para depois: kit de primeiros socorros (Fase 12); isqueiro, canivete, fabricação e uso de galhos, pedras, dinheiro e peças do rádio (Fase 13).
 
+## Fase 12: o corpo
+
+Um jogo novo começa com um prólogo e o despertar. Ferimentos doem, a roupa molhada esfria à noite, o cansaço pesa e comer mal cobra aos poucos. Um tecido ou o kit cuidam do ferimento. As regras estão em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#sobrevivência).
+
+Ficou para depois: dormir, que cura o cansaço, e o fogo, que seca e aquece (Fase 13); o diário (Fase 14).
+
 ## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
 
 | Fase | Conteúdo | Pronta quando |
 |---|---|---|
-| 12 | **O corpo:** valores planejados, dor, temperatura, cansaço, reserva e curativos | A simulação dá os resultados esperados, e o jogador percebe os sinais sem ler números |
 | 13 | **Fogo, abrigo e fabricação** | Dá para passar uma noite na região 1 |
 | 14 | **Ameaças, plantas e diário** na região 1 | Cobras e aranhas avançam, com aviso; descobertas ficam registradas |
 | 15 | **Capítulo 1 completo** e a saída "O céu" em versão simples | O jogo pode ser jogado do começo a um fim |

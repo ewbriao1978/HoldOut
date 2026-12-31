@@ -1,25 +1,40 @@
 class_name Macaw
 extends Animal
 ## Araracanga. Fica pousada em galhos nus. Se o personagem chega perto,
-## grita e voa para outro poleiro. Nunca ataca.
+## grita e voa para outro poleiro. Nunca ataca. Na chuva e à noite, se esconde.
+## De vez em quando, dá um rasante sobre o personagem, sem ferir.
 ##
 ## Poleiros são nós do grupo PERCHES; cada um recebe uma ave por vez.
 
-enum State { PERCHED, STARTLED, FLYING }
+enum State { PERCHED, STARTLED, FLYING, HIDDEN }
 
 const PERCHES := &"macaw_perch"
 const FOOT_HEIGHT := 0.115
 const INNER_WING := 0.190
 const FLAPS_PER_SECOND := 3.6
+## Para onde voa ao se esconder, em metros: longe, entre as copas.
+const COVER_DISTANCE := 26.0
+const COVER_HEIGHT := 8.0
+## Pausa entre dois rasantes da mesma ave, em segundos.
+const SWOOP_PAUSE := Vector2(150.0, 400.0)
+## Altura do rasante acima dos pés do personagem, e desvio para o lado.
+const SWOOP_HEIGHT := 2.5
+const SWOOP_ASIDE := 1.8
+## Distância máxima entre o personagem e o poleiro de chegada.
+const SWOOP_REACH := 45.0
+## Maior mudança de rumo a cada 60 cm de voo, em radianos.
+const SHARP_TURN := 0.35
 
 @export var perch: Node3D
 
 var state := State.PERCHED
 
 var _place := Vector3.ZERO
+var _home := Vector3.ZERO
 var _heading := Vector3.FORWARD
 var _time := 0.0
 var _wait := 0.0
+var _swoop_wait := 0.0
 var _path: Curve3D
 var _travelled := 0.0
 var _speed := 0.0
@@ -45,11 +60,13 @@ func _find_bones() -> Dictionary:
 func _settle() -> void:
 	_heading = -global_basis.z
 	_place = perch.global_position if perch else global_position
+	_home = _place
 	if perch:
 		perch.set_meta(PERCHES, self)
 	_gaze = _heading
 	_time = _random.randf() * 20.0
 	_wait = _random.randf_range(12.0, 30.0)
+	_swoop_wait = _random.randf_range(40.0, SWOOP_PAUSE.y)
 	_pose(0.0)
 
 
@@ -64,18 +81,34 @@ func _on_left() -> void:
 	if state == State.STARTLED:
 		state = State.PERCHED
 		_wait = 10.0
+	elif state == State.FLYING and perch == null:
+		_hide()
+	elif state == State.FLYING:
+		# Sem isto, ela dormiria parada no ar.
+		_place = perch.global_position
+		_heading = Vector3(_heading.x, 0.0, _heading.z).normalized()
+		_open = 0.0
+		state = State.PERCHED
+		_wait = 10.0
+		_pose(0.0)
 
 
 func _physics_process(delta: float) -> void:
+	if state == State.HIDDEN:
+		return
 	_time += delta
 	match state:
 		State.PERCHED:
 			_wait -= delta
+			_swoop_wait -= delta
 			if _distance_to_player(_place) < config.notice_distance:
 				state = State.STARTLED
 				_wait = _random.randf_range(0.15, 0.5)
 				_squawk()
 				warned.emit()
+			elif _swoop_wait <= 0.0 and is_out():
+				# Sem caminho livre, tenta de novo logo mais.
+				_swoop_wait = _random.randf_range(SWOOP_PAUSE.x, SWOOP_PAUSE.y) if _swoop() else 15.0
 			elif _wait <= 0.0:
 				_wait = _random.randf_range(18.0, 45.0)
 				_squawk()
@@ -86,6 +119,8 @@ func _physics_process(delta: float) -> void:
 				_wait = 4.0
 		State.FLYING:
 			_fly(delta)
+			if state == State.HIDDEN:
+				return
 	_open = move_toward(_open, 1.0 if state == State.FLYING else 0.0, delta / 0.22)
 	_pose(delta)
 
@@ -95,8 +130,53 @@ func _squawk() -> void:
 	_call.play()
 
 
-## Escolhe um poleiro livre próximo, mas longe do personagem.
+## Voa para um poleiro livre próximo, mas longe do personagem.
 func _take_off() -> bool:
+	var best := _free_perch()
+	if best == null:
+		return false
+	_sit_on(best)
+	_start_flight(best.global_position)
+	fled.emit()
+	return true
+
+
+## Desce, passa rente ao personagem e sobe para um poleiro. Só com o caminho
+## livre de troncos.
+func _swoop() -> bool:
+	if _distance_to_player(_place) == INF:
+		return false
+	for next: Node3D in get_tree().get_nodes_in_group(PERCHES):
+		var to := next.global_position
+		if next.has_meta(PERCHES) or _place.distance_to(to) < 6.0 or _distance_to_player(to) > SWOOP_REACH:
+			continue
+		var coming := _flat_way(_place, player.global_position)
+		var leaving := _flat_way(player.global_position, to)
+		for side: float in [1.0, -1.0]:
+			# Se o destino fica para trás, passa de lado e faz a volta aberta.
+			var along := (coming + leaving).normalized() if coming.dot(leaving) > 0.0 else coming.cross(Vector3.UP) * side
+			var low := player.global_position + Vector3.UP * SWOOP_HEIGHT + along.cross(Vector3.UP) * SWOOP_ASIDE * side
+			var curve := Curve3D.new()
+			curve.bake_interval = 0.3
+			var before := _place.distance_to(low)
+			var after := to.distance_to(low)
+			curve.add_point(_place, Vector3.ZERO, coming * before * 0.45)
+			curve.add_point(low, -along * before * 0.4, along * minf(after * 0.4, 9.0))
+			curve.add_point(to, -leaving * after * 0.3 + Vector3.DOWN * 0.7, Vector3.ZERO)
+			if _is_smooth(curve) and _count_hits(curve) == 0:
+				_sit_on(next)
+				_start_flight(to)
+				_path = curve
+				_squawk()
+				return true
+	return false
+
+
+func _flat_way(from: Vector3, to: Vector3) -> Vector3:
+	return Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+
+
+func _free_perch() -> Node3D:
 	var best: Node3D
 	var best_score := -INF
 	for other: Node3D in get_tree().get_nodes_in_group(PERCHES):
@@ -106,18 +186,79 @@ func _take_off() -> bool:
 		if score > best_score and _distance_to_player(other.global_position) > config.calm_distance:
 			best = other
 			best_score = score
-	if best == null:
-		return false
-	_path = _find_path(best.global_position)
+	return best
+
+
+## Troca de poleiro; nulo só deixa o atual.
+func _sit_on(new_perch: Node3D) -> void:
 	if perch:
 		perch.remove_meta(PERCHES)
-	perch = best
-	perch.set_meta(PERCHES, self)
+	perch = new_perch
+	if perch:
+		perch.set_meta(PERCHES, self)
+
+
+func _start_flight(to: Vector3) -> void:
+	_path = _find_path(to)
 	_travelled = 0.0
 	_speed = 2.0
 	state = State.FLYING
-	fled.emit()
-	return true
+
+
+## Na chuva e à noite, some na mata; depois, volta a um poleiro.
+func feel(new_rain: float, night: bool) -> void:
+	super(new_rain, night)
+	# Sorteio, para não saírem nem voltarem todas no mesmo instante.
+	if _random.randf() > 0.2:
+		return
+	if is_out() and state == State.HIDDEN:
+		_come_back()
+	elif not is_out() and (state == State.PERCHED or state == State.STARTLED):
+		_seek_cover()
+
+
+func _seek_cover() -> void:
+	_sit_on(null)
+	if player == null:
+		_hide()
+		return
+	_squawk()
+	_start_flight(_place + _far_from_player(_place))
+
+
+func _hide() -> void:
+	state = State.HIDDEN
+	visible = false
+	_open = 0.0
+	# Espera, sem ser vista, no lugar onde vive: assim acorda na hora certa.
+	_place = _home
+	global_position = _home
+
+
+func _come_back() -> void:
+	var best := _free_perch()
+	if best == null:
+		return
+	_sit_on(best)
+	visible = true
+	_place = best.global_position
+	if player == null:
+		state = State.PERCHED
+		_wait = _random.randf_range(5.0, 20.0)
+		_pose(0.0)
+		return
+	_place += _far_from_player(_place)
+	_heading = (best.global_position - _place).normalized()
+	_gaze = _heading
+	_open = 1.0
+	_start_flight(best.global_position)
+
+
+## Deslocamento até o alto da mata, para o lado oposto ao do personagem.
+func _far_from_player(from: Vector3) -> Vector3:
+	var away := from - player.global_position
+	away.y = 0.0
+	return away.normalized() * COVER_DISTANCE + Vector3.UP * COVER_HEIGHT
 
 
 ## Tenta arcos diferentes e fica com o que cruza menos troncos.
@@ -136,17 +277,32 @@ func _find_path(to: Vector3) -> Curve3D:
 			curve.add_point(middle, -flat * 0.20, flat * 0.20)
 			# Chega por baixo, freando para cima, como fazem as aves.
 			curve.add_point(to, -flat * 0.14 + side * bend * 0.30 + Vector3.DOWN * 0.7, Vector3.ZERO)
-			var points := curve.get_baked_points()
-			var hits := 0
-			for i in range(3, points.size() - 3, 2):
-				var query := PhysicsRayQueryParameters3D.create(points[i], points[mini(i + 2, points.size() - 1)], WORLD_MASK)
-				hits += 0 if _space.intersect_ray(query).is_empty() else 1
+			var hits := _count_hits(curve)
 			if hits < fewest:
 				fewest = hits
 				best = curve
 			if hits == 0:
 				return best
 	return best
+
+
+## Verdadeiro se nenhuma curva do caminho é fechada demais para uma ave.
+func _is_smooth(curve: Curve3D) -> bool:
+	var points := curve.get_baked_points()
+	for i in range(2, points.size() - 6, 2):
+		if (points[i] - points[i - 2]).angle_to(points[i + 2] - points[i]) > SHARP_TURN:
+			return false
+	return true
+
+
+## Quantos trechos do caminho atravessam um tronco ou o chão.
+func _count_hits(curve: Curve3D) -> int:
+	var points := curve.get_baked_points()
+	var hits := 0
+	for i in range(3, points.size() - 3, 2):
+		var query := PhysicsRayQueryParameters3D.create(points[i], points[mini(i + 2, points.size() - 1)], WORLD_MASK)
+		hits += 0 if _space.intersect_ray(query).is_empty() else 1
+	return hits
 
 
 func _fly(delta: float) -> void:
@@ -156,6 +312,9 @@ func _fly(delta: float) -> void:
 	var wanted := minf(config.flee_speed, 1.6 + left * 1.5)
 	_speed = move_toward(_speed, wanted, 7.0 * delta)
 	_travelled += _speed * delta
+	if _travelled >= length and perch == null:
+		_hide()
+		return
 	if _travelled >= length:
 		_place = perch.global_position
 		_heading.y = 0.0

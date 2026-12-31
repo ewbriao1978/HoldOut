@@ -250,6 +250,34 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** quem é interrompido por um golpe não perde o gole nem a fruta.
 
+### T43. Faixa de itens sempre na tela
+
+**Decisão do Eduardo (31/12/2026):** a rapidez do cinto com o visual da mochila de lona, entre três propostas. Substitui a janela da bolsa.
+**Muda a T38:** só **I** prende os comandos. Com **Tab**, o cursor aparece e ele continua andando.
+**Proteção:** sem cursor, o clique só usa um item logo depois da roda, para um clique solto não gastar nada.
+**Alternativa:** um carrossel, mais bonito no controle e mais lento para achar um item.
+
+### T44. Prólogo em texto e despertar pelos olhos dele
+
+**Pedido do Eduardo (31/12/2026):** começar acordando, em cerca de 5 s, com um prólogo em português. O inglês das chaves é só um rascunho: o jogo continua todo em português, e a opção de idioma fica para o acabamento.
+**Motivo da primeira pessoa:** olhos que piscam só fazem sentido de dentro, e um piscar esconde a troca de câmera. Dispensa animações novas.
+**Alternativa:** um vídeo ou uma cena do voo. Pesaria mais e envelheceria a cada mudança do avião.
+
+### T40. Os estados do corpo em um nó só
+
+**Motivo:** dor, temperatura, cansaço e reserva afetam uns aos outros, a vida e o fôlego. Em `Condition`, tudo passa por `advance(segundos)`, e a simulação testa as regras de verdade, não uma cópia.
+**Alternativa:** um nó por estado, como sede e fome. Espalharia as ligações entre eles.
+
+### T41. O tempo escreve no corpo
+
+**Motivo:** `Exposure` conhece o céu e o lugar, e `Condition` só recebe chuva, teto, noite e sol. A área de testes, sem tempo, funciona com o ambiente ameno.
+**Limite:** cada lugar aberto novo precisa de uma área no grupo `open_ground`; fora delas, há sempre sombra.
+
+### T42. Mancar e tremer por cima da animação
+
+**Motivo:** servem a qualquer animação e crescem com a dor e o frio, sem gerar outras.
+**Alternativa:** animações próprias, a rever com o modelo definitivo.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -280,6 +308,7 @@ Os detalhes ficam no documento indicado. Os números são iniciais.
 | Dez objetos fabricáveis, sem bancada nem níveis | Evita coleta sem fim | [Sistemas](GAMEPLAY_SYSTEMS.md#fabricação) |
 | O facão tem dono | Liga ferramenta e história | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
 | Três saídas de igual valor e um só epílogo | Escolha real, com custo controlado | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
+| A parte de trás do avião explode antes da queda e rasga a carta em cinco pedaços | Explica os pedaços e faz de cada um uma pista | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#o-que-aconteceu-antes) |
 | "O rio" termina em uma base de apoio aos indígenas, com helicóptero dos bombeiros até Vitória do Jari | Vence a distância real sem uma viagem impossível de canoa | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
 | Passagens suaves entre as regiões, sem tela de carregamento | A jornada parece contínua | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#passagens-entre-regiões) |
 | Garimpo ilegal fora | Traria vilões humanos; serve a uma continuação | — |

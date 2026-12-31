@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="hud"]
 
+[ext_resource type="Texture2D" path="res://assets/textures/ui/pain.png" id="pain"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/cold.png" id="cold"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/heat.png" id="heat"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/fatigue.png" id="fatigue"]
+
 [sub_resource type="StyleBoxFlat" id="Background"]
 bg_color = Color(0.05, 0.06, 0.05, 0.55)
 corner_radius_top_left = 4
@@ -63,6 +68,48 @@ theme_override_styles/background = SubResource("Background")
 theme_override_styles/fill = SubResource("Fill")
 value = 100.0
 show_percentage = false
+
+[node name="Conditions" type="HBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -276.0
+offset_right = 292.0
+offset_bottom = -236.0
+theme_override_constants/separation = 10
+
+[node name="PainIcon" type="TextureRect" parent="Conditions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 38)
+texture = ExtResource("pain")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ColdIcon" type="TextureRect" parent="Conditions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 38)
+texture = ExtResource("cold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeatIcon" type="TextureRect" parent="Conditions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 38)
+texture = ExtResource("heat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FatigueIcon" type="TextureRect" parent="Conditions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 38)
+texture = ExtResource("fatigue")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ThirstLabel" type="Label" parent="."]
 anchors_preset = 2

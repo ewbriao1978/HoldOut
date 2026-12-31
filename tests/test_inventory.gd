@@ -33,6 +33,7 @@ func _run() -> void:
 	await _test_drop()
 	await _test_stashes()
 	await _test_panel()
+	await _test_strip()
 	await _test_save()
 	_main.free()
 	_clean()
@@ -127,6 +128,8 @@ func _test_tap_and_hold() -> void:
 
 
 func _test_bottle() -> void:
+	# O jogo começa sob chuva fraca, que encheria a garrafa.
+	(_main.get_node("Weather") as Weather).load_state({"state": 0.0, "time_left": 900.0, "strength": 1.0, "clouds": 0.0, "rain": 0.0, "wetness": 0.0})
 	await _place(CLEARING)
 	_bag.add(_data("water_bottle"), 2)
 	var bottle := _bag.bottle()
@@ -141,7 +144,7 @@ func _test_bottle() -> void:
 	await _tap(&"use_bottle")
 	await _wait(_bag.config.sip_time + 0.2)
 	process_frame.disconnect(measure)
-	_check(bottle.charge == 1 and absf(_player.thirst.value - 45.5) < 0.5, "um toque bebe um gole (%.0f)" % _player.thirst.value)
+	_check(bottle.charge == 1 and absf(_player.thirst.value - 30.0 - bottle.data.hydration) < 0.5, "um toque bebe um gole (%.0f)" % _player.thirst.value)
 	_check(closest[0] < 0.07, "o gargalo chega à boca (%.0f cm)" % (closest[0] * 100.0))
 	_check(_player.get_node("Body")._held == null and not _player.is_occupied(), "depois, a garrafa some da mão")
 	await _tap(&"use_bottle")
@@ -150,7 +153,6 @@ func _test_bottle() -> void:
 	await _tap(&"use_bottle")
 	await _wait(0.2)
 	_check(bottle.charge == 0 and _events == ["vazia"] and not _player.is_occupied(), "vazia, avisa")
-	_player.rain_exposure = 0.0
 	_player.fill_bottle()
 	_check(not _player.is_occupied(), "longe da água e sem chuva, não enche")
 
@@ -182,7 +184,7 @@ func _test_filling() -> void:
 	await _place(SHELTER)
 	await _wait(1.0)
 	_player.fill_bottle()
-	_check(_player.rain_exposure < 0.05 and not _player.is_occupied(), "sob o abrigo, a chuva não enche")
+	_check(_player.condition.rain < 0.05 and not _player.is_occupied(), "sob o abrigo, a chuva não enche")
 	await _place(CLEARING)
 	await _wait(1.0)
 	await _hold(&"use_bottle")
@@ -277,7 +279,7 @@ func _test_panel() -> void:
 	_bag.add(_data("cloth"))
 	_bag.add(_data("cloth"))
 	await _press(&"bag")
-	_check(_panel.visible and not paused, "a bolsa abre sem pausar")
+	_check(_panel.is_open and not paused, "a bolsa abre sem pausar")
 	var clock: DayCycle = _main.get_node("DayCycle")
 	var hour := clock.elapsed
 	var at := _player.global_position
@@ -293,9 +295,9 @@ func _test_panel() -> void:
 	_player.thirst._set_value(30.0)
 	(_panel.get_node("%Use") as Button).pressed.emit()
 	await _wait(_bag.config.sip_time + 0.2)
-	_check(_bag.bottle().charge == 1 and _panel.visible, "bebe pela bolsa")
+	_check(_bag.bottle().charge == 1 and _panel.is_open, "bebe pela bolsa")
 	_panel._choose(_bag.find("cloth"))
-	_check(_shown() == ["Bundle", "Drop"], "o tecido oferece a trouxa (%s)" % ", ".join(_shown()))
+	_check(_shown() == ["Bundle", "Use", "Drop"], "o tecido oferece a trouxa e o curativo (%s)" % ", ".join(_shown()))
 	(_panel.get_node("%Bundle") as Button).pressed.emit()
 	await _wait(0.1)
 	_check(_bag.has_bundle and _panel.get_node("%Tiles").get_child_count() == 7, "a trouxa aparece em novos espaços")
@@ -308,7 +310,7 @@ func _test_panel() -> void:
 	await _wait(0.05)
 	Input.action_release("crouch")
 	await _wait(0.7)
-	_check(not _panel.visible and not _player.posture.is_low(), "fechar não faz agachar")
+	_check(not _panel.is_open and not _player.posture.is_low(), "fechar não faz agachar")
 	await _tap(&"crouch")
 	await _wait(0.7)
 	_check(_player.posture.is_low(), "e logo ele volta a obedecer")
@@ -317,7 +319,7 @@ func _test_panel() -> void:
 	await _press(&"bag")
 	_player.health.take(BITE, _player.global_position)
 	await _wait(0.1)
-	_check(not _panel.visible and not _player.is_browsing, "um golpe fecha a bolsa")
+	_check(not _panel.is_open and not _player.is_browsing, "um golpe fecha a bolsa")
 	_player.health.revive()
 	await _wait(1.0)
 
@@ -414,6 +416,132 @@ func _dropped() -> Array[Node]:
 
 
 ## Nomes dos botões à vista, fora o de fechar.
+## A faixa sempre na tela: números, roda, clique, Tab e rolagem.
+func _test_strip() -> void:
+	_bag.clear()
+	_player.return_to(_player.global_transform)
+	await _place(CLEARING)
+	_check(_panel.visible and (_panel.get_node("%Strip") as Control).visible, "a faixa fica na tela mesmo vazia")
+	_bag.has_bundle = true
+	for id: String in ["stone", "tapereba", "water_bottle", "first_aid_kit", "dry_branch", "letter"]:
+		_bag.add(_data(id))
+	await _wait(0.1)
+	var order := _panel._item_tiles().map(func(tile: Button) -> String: return tile.get_meta("stack").data.id)
+	_check(order.slice(0, 3) == ["water_bottle", "first_aid_kit", "stone"] and order.back() == "letter", "garrafa e kit vêm primeiro, e a carta no fim (%s)" % ", ".join(order))
+	# Números: 3 é a pedra, que não se usa; 4 é a fruta.
+	_player.hunger._set_value(30.0)
+	await _key(KEY_3)
+	_check(not _player.is_occupied(), "3 mostra a pedra, sem gastar nada")
+	await _key(KEY_4)
+	_check(_player.hand_use.is_busy(), "4 come a fruta")
+	await _wait(_bag.config.eat_time + 0.3)
+	_check(_bag.find("tapereba") == null, "e ela sai da faixa")
+	# Roda e clique, sem cursor.
+	_player.thirst._set_value(30.0)
+	_panel._pick_left = 0.0
+	_panel._chosen = _bag.find("stone")
+	await _mouse(MOUSE_BUTTON_LEFT, Vector2(640, 200))
+	_check(not _player.is_occupied(), "sem escolher antes, o clique não gasta nada")
+	await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2(640, 200))
+	_check(_panel._chosen.data.id == &"stone", "o primeiro giro só mostra o escolhido")
+	await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2(640, 200))
+	await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2(640, 200))
+	_check(_panel._chosen == _bag.bottle(), "a roda chega à garrafa")
+	var before := _bag.bottle().charge
+	await _mouse(MOUSE_BUTTON_LEFT, Vector2(640, 200))
+	await _wait(_bag.config.sip_time + 0.3)
+	_check(_bag.bottle().charge == before - 1, "e o clique bebe")
+	# Tab: cursor na tela, sem prender o personagem.
+	_player.thirst._set_value(30.0)
+	Input.action_press("move_forward")
+	_send(&"show_cursor", true)
+	await _wait(0.05)
+	var at := _player.global_position
+	await _wait(0.6)
+	Input.action_release("move_forward")
+	_check(_panel._has_cursor() and _player.global_position.distance_to(at) > 0.5, "com Tab, ele continua andando")
+	before = _bag.bottle().charge
+	await _click_on("water_bottle", MOUSE_BUTTON_LEFT)
+	await _wait(_bag.config.sip_time + 0.3)
+	_check(_bag.bottle().charge == before - 1, "clicar na garrafa bebe")
+	_player.health.take(BITE, _player.global_position)
+	await _wait(1.2)
+	await _click_on("first_aid_kit", MOUSE_BUTTON_LEFT)
+	_check(_player.hand_use.is_busy() and _player.hand_use.kind == HandUse.Kind.TREAT, "clicar no kit cuida do ferimento")
+	await _wait(_bag.config.treat_time + 0.3)
+	_check(_bag.kit().charge == 2, "e gasta um uso")
+	await _click_on("water_bottle", MOUSE_BUTTON_RIGHT)
+	_check((_panel.get_node("%Card") as Control).visible and _shown() == ["Use", "Fill", "Drop"], "o botão direito abre a ficha")
+	await _click_on("letter", MOUSE_BUTTON_LEFT)
+	_check(_panel._chosen.data.id == &"letter" and _shown().is_empty(), "a carta só se lê")
+	await _click_on("stone", MOUSE_BUTTON_RIGHT)
+	await _click_at((_panel.get_node("%Drop") as Control).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	_check(_bag.find("stone") == null, "Largar, na ficha, larga")
+	await _click_at(Vector2(640, 200), MOUSE_BUTTON_LEFT)
+	_check(not (_panel.get_node("%Card") as Control).visible and _panel._has_cursor(), "clicar fora fecha só a ficha")
+	# Rolagem: mais itens do que cabem.
+	for id: String in ["cloth", "money", "radio_wire", "radio_plate", "apartment_key", "stone"]:
+		_bag.add(_data(id))
+	await _wait(0.1)
+	var scroll: ScrollContainer = _panel.get_node("%Scroll")
+	scroll.scroll_horizontal = 0
+	await _wait(0.1)
+	_check(not (_panel.get_node("%Right") as Button).disabled and (_panel.get_node("%Left") as Button).disabled, "com itens demais, a seta da direita acende")
+	for i in 12:
+		await _mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2(640, 660))
+	_check(scroll.scroll_horizontal > 60 and (_panel.get_node("%Right") as Button).disabled, "a roda leva até o fim (%d px)" % scroll.scroll_horizontal)
+	var last: Button = _panel._item_tiles().back()
+	_check(scroll.get_global_rect().grow(1.0).encloses(last.get_global_rect()), "e o último item aparece inteiro")
+	_send(&"show_cursor", false)
+	await _wait(0.1)
+	_check(not _panel._has_cursor(), "soltar Tab devolve a câmera")
+	_bag.clear()
+	_player.return_to(_player.global_transform)
+
+
+func _click_on(id: String, button: MouseButton) -> void:
+	for tile in _panel._item_tiles():
+		if tile.get_meta("stack").data.id == StringName(id):
+			(_panel.get_node("%Scroll") as ScrollContainer).ensure_control_visible(tile)
+			await _wait(0.05)
+			await _click_at(tile.get_global_rect().get_center(), button)
+			return
+
+
+func _click_at(at: Vector2, button: MouseButton) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	root.push_input(move, true)
+	await _mouse(button, at)
+
+
+func _mouse(button: MouseButton, at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.position = at
+		event.global_position = at
+		event.pressed = pressed
+		root.push_input(event, true)
+		await _wait(0.05)
+
+
+func _key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	root.push_input(event)
+	await _wait(0.1)
+
+
+func _send(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
 func _shown() -> Array[String]:
 	var names: Array[String] = []
 	for button: String in ["Bundle", "Use", "Fill", "Drop"]:

@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9); dia, noite e chuva (Fase 10); bolsa, garrafa e destroços (Fase 11). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A); salvamento (Fase 9); dia, noite e chuva (Fase 10); bolsa, garrafa e destroços (Fase 11); estados do corpo e curativos (Fase 12). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -119,7 +119,15 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 - **Bolsos** com 4 espaços; a **trouxa**, feita na bolsa com 2 tecidos, leva a 8.
 - **E, toque curto,** guarda; **E, segurando,** come na hora. Bolsa cheia: o jogo avisa, e o item fica.
-- **I** abre a bolsa, sem pausar: Arthur fica parado, e um golpe a fecha. Nela dá para comer, beber, encher, fazer a trouxa, largar e ler a carta.
+- **Faixa de itens,** sempre na tela: a garrafa em **1**, o kit em **2** e o resto a partir de **3**. Rola para o lado quando passa do tamanho. Escolhida pelo Eduardo entre três propostas.
+
+| Comando | O que faz |
+|---|---|
+| Números | Usam o item direto; em **1**, segurar enche a garrafa |
+| Roda e clique esquerdo | A roda escolhe; o clique usa, até 4 s depois |
+| **Tab,** segurando | Mostra o cursor, e Arthur continua andando. O clique esquerdo usa; o direito abre a ficha, com encher, largar, trouxa e a carta |
+| **I** ou o controle | As setas percorrem os itens, com a ficha aberta. Arthur fica parado, e um golpe fecha |
+
 - **1** bebe um gole da garrafa, até andando. **Segurar 1** enche: no igarapé, em 4 s; na chuva, a céu aberto, em 7 s, parado.
 - A garrafa fica perto dos destroços, com 2 dos 3 goles.
 - O que é largado continua no lugar, com a mesma água.
@@ -200,19 +208,17 @@ A chuva enche a garrafa, a céu aberto. **Planejado:** molhar e esfriar Arthur, 
 
 ## Vida e ferimentos
 
-A tabela a seguir é o que está no jogo hoje. As mudanças aprovadas estão em [Valores planejados](#valores-planejados).
-
-**Definido:** cobra e aranha tiram vida ou deixam machucado. **Proposta:** os valores.
+**Definido:** cobra e aranha tiram vida ou deixam machucado. Os valores foram aprovados em 31/12/2026, a ajustar jogando.
 
 | Regra | Valor |
 |---|---|
 | Vida máxima | 100 |
-| Recuperação | 0,4 por segundo, a partir de 12 s sem ferimento nem veneno |
-| Picada de jararaca | 20 na hora e 35 ao longo de 70 s |
-| Mordida de aranha-golias | 10 na hora e 5 ao longo de 15 s |
+| Recuperação | 0,1 por segundo (0,25 com curativo), a partir de 12 s sem ferimento nem veneno |
+| Picada de jararaca | 20 na hora e 60 ao longo de 3 min; dor 50 |
+| Mordida de aranha-golias | 10 na hora e 15 ao longo de 1 min; dor 30 |
 | Logo após o golpe | 0,6 s mais lento e sem correr |
 
-Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se soma. A marca de sangue fica na canela, ou no antebraço de quem rasteja, até ele morrer e voltar. Os valores ficam em `resources/configuration/player_health.tres` e `resources/fauna/`.
+Uma picada de jararaca deixa quem estava com a vida cheia com 20. O veneno de duas se soma. **Parado por 3 s,** Arthur está em repouso, e o veneno leva o dobro do tempo, com o mesmo total. A marca de sangue fica na canela, ou no antebraço de quem rasteja, e volta com o ponto salvo; o curativo limpa o sangue. Os valores ficam em `resources/configuration/player_health.tres` e `resources/fauna/`.
 
 ## Sobrevivência
 
@@ -229,6 +235,8 @@ Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se so
 | Reserva nutricional | Condição do organismo no longo prazo |
 | Cansaço | Necessidade de dormir |
 
+Todos já estão no jogo (Fases 5A, 7, 8A e 12), menos o diário e o sono.
+
 ### Sede e fome
 
 **Implementado (Fase 8A). Proposta:** todos os valores, a ajustar jogando.
@@ -236,45 +244,62 @@ Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se so
 | Regra | Sede | Fome |
 |---|---|---|
 | Começa com | 65 de 100 | 75 de 100 |
-| De cheia a vazia | 30 min | 60 min |
+| De cheia a vazia | 40 min | 90 min |
 | Correndo, cai | 2 vezes mais depressa | 1,5 vez |
 | Primeiro aviso | Abaixo de 40 | Abaixo de 40 |
 | Aviso grave e postura abatida | Abaixo de 15 | Abaixo de 15 |
-| Vazia, tira de vida | 0,17 por segundo (cerca de 10 min) | 0,08 por segundo (cerca de 20 min) |
+| Vazia | Tira 0,17 de vida por segundo (cerca de 10 min) | Gasta a reserva; sem ela, tira 0,08 de vida por segundo |
 
 - **Beber:** E, de pé ou agachado, com a água à frente. Três goles de 12, em pouco mais de 4 s. Um golpe interrompe. Um item ao alcance tem preferência.
-- **Comer:** sem inventário, a fruta é comida ao ser pega. O taperebá dá 18 de comida e 5 de água. Sem fome, o personagem recusa e a fruta fica.
+- **Comer:** na hora ou da bolsa. O taperebá dá 18 de comida e 5 de água. Sem fome, o personagem recusa e a fruta fica.
 - As frutas não voltam a nascer. Vazias, a sede e a fome impedem a recuperação da vida.
 
 Os valores ficam em `player_thirst.tres`, `player_hunger.tres` e `player_drink.tres`, em `resources/configuration/`, e na fruta, em `resources/items/tapereba.tres`.
 
 ### Grupos e efeitos
 
-**Planejado.** O veneno não é um indicador: é um efeito sobre a saúde.
+**Implementado (Fase 12).** O veneno não é um indicador: é um efeito sobre a saúde.
 
 | Grupo | Indicadores | Como aparecem |
 |---|---|---|
 | Imediato | Saúde, sede, fome, stamina | Barras |
 | Condição | Dor, temperatura, cansaço | Ícone, só quando há problema |
-| Longo prazo | Reserva nutricional | Sem barra: no corpo e no diário |
+| Longo prazo | Reserva nutricional | Sem barra: um aviso e a postura; o diário virá depois |
 
-- **Dor:** vem de ferimentos. Reduz o passo e a volta do fôlego; passa com repouso ou curativo.
-- **Temperatura:** três estados. O frio, de estar molhado à noite, dá mais fome; o calor, sob sol forte, dá mais sede. Sozinha, não mata.
-- **Cansaço:** os sinais começam no fim do primeiro dia. Sem dormir, o fôlego máximo cai até 60%. Arthur nunca desmaia.
-- **Reserva nutricional:** por dia, sobe 8 com a fome acima de 40; cai 10 abaixo disso, 25 abaixo de 15 e 50 com a fome zerada. Vazia, o fôlego máximo fica em 70%.
+- **Dor:** vem de golpes. Reduz o passo em até 35% e a volta do fôlego em até metade, e ele manca. Passa 3 por minuto; em repouso, 9; com curativo, o dobro.
+- **Umidade:** 1 min de chuva forte encharca, e atravessar o igarapé molha até a altura da água. Seca em 10 min, ou 6 sob um teto.
+- **Temperatura:** três estados. O frio, de estar molhado à noite, dá 1,5 vez mais fome; o calor, do sol do meio-dia na clareira e no mirante, 1,4 vez mais sede. A copa dá sombra no resto da mata. Sozinha, não mata.
+- **Cansaço:** os sinais começam ao anoitecer do primeiro dia. Sem dormir, o fôlego máximo cai até 60% em mais 72 min. Arthur nunca desmaia. **Dormir só chega na Fase 13:** até lá, o cansaço não tem cura.
+- **Reserva nutricional:** por dia, sobe 8 com a fome acima de 40; cai 10 abaixo disso, 25 abaixo de 15 e 50 com a fome zerada. Abaixo de 40, o fôlego máximo começa a cair; vazia, fica em 70%.
+- **Cansaço e reserva não se somam:** vale o pior dos dois. **Proposta.**
 
-### Valores planejados
+Os valores ficam em `resources/configuration/player_condition.tres`.
 
-| Regra | Hoje no jogo | Planejado |
-|---|---|---|
-| Sede, de cheia a vazia | 30 min | 40 min; aviso aos 24 |
-| Fome, de cheia a vazia | 60 min | 90 min; aviso aos 54 |
-| Fome zerada | Tira vida | Gasta a reserva; só depois tira vida |
-| Recuperação da saúde | 0,4 por segundo | 0,1 por segundo; dormir ajuda mais |
-| Picada de jararaca | 20 + 35 em 70 s | 20 + 60 em 3 min |
-| Mordida de aranha-golias | 10 + 5 em 15 s | 10 + 15 em 1 min |
+### Curativos
 
-Uma simulação de 31/12/2026, com os valores planejados, deu estes resultados: comendo cerca de 3 frutas por dia, tudo fica estável; com uma por dia, ele chega ao quinto dia com o fôlego em 70%; sem beber, morre em cerca de 34 min. Falta jogar.
+**Implementado (Fase 12):**
+
+| Item | Efeito |
+|---|---|
+| Tecido | Tira 40 de dor e acelera a recuperação por 4 min |
+| Kit, 3 usos | Com veneno, corta metade do que resta; sem, tira 60 de dor e acelera a recuperação |
+
+- Leva 4,5 s, parado. Um golpe interrompe, sem gastar nada; um golpe novo desfaz o curativo.
+- Sem ferimento, Arthur recusa. O tecido também serve para a trouxa: a escolha é do jogador.
+- O kit fica no chão, entre a clareira e a cabine, e ocupa 2 espaços. **2** é o atalho dele.
+
+### Simulação
+
+O `test_condition.gd` vive vários dias com as mesmas classes do jogo, sem picadas, frio nem sono. Resultado de 31/12/2026:
+
+| Jeito de viver | Resultado |
+|---|---|
+| 3 frutas por dia, com água | Chega ao fim do quinto dia estável, com a reserva cheia |
+| 1 fruta por dia, com água | Chega ao fim do quinto dia com a reserva vazia, 70% do fôlego e a vida em 63 |
+| Sem beber | Morre em cerca de 36 min |
+| Sem comer | Morre no quarto dia |
+
+A primeira região tem só 6 frutas, que ainda não voltam a nascer: dão para cerca de dois dias. Falta jogar.
 
 Repouso torna o veneno mais lento. É uma regra do jogo, não orientação médica: na vida real, o tratamento é soro em hospital.
 
@@ -322,6 +347,17 @@ Conceitos que não podem ser confundidos:
 | Aranha-golias | 2,4 m | Ergue as patas e chia. Morde a menos de 0,75 m, após 1 s de aviso, e se esconde na toca. | Baixo |
 | Macaco-prego | 8 m | Grita, corre e sobe no tronco. Desce quando o perigo passa. | Nenhum |
 | Araracanga | 9,5 m | Grita e voa para outro poleiro. | Nenhum |
+
+**Hora e tempo (ajuste de 31/12/2026, pedido pelo Eduardo):**
+
+| Bicho | Dia seco | Chuva | Noite |
+|---|---|---|---|
+| Araracanga | Pousada; às vezes, um rasante inofensivo | Voa e se esconde na mata | Escondida |
+| Macaco-prego | No chão, à procura de comida | Na árvore | Na árvore |
+| Jararaca | Enrolada | Rasteja até 2,5 m do seu canto | Rasteja |
+| Aranha-golias | Perto da toca | Igual | Igual |
+
+Cada arara dá um rasante a cada 2,5 a 7 min, e só com o caminho livre de troncos. A área tem 6 araras, 6 macacos, 5 jararacas e 3 golias.
 
 Hoje, nenhum bicho persegue o personagem. No canto de cada um, a trilha fica fora do alcance: quem a segue pode ouvir um aviso, mas não é ferido. Uma jararaca espantada pode cruzar a trilha ao fugir ou voltar; ela também avisa antes.
 

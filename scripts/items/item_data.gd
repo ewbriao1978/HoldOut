@@ -27,9 +27,20 @@ const SCENE_PATH := "res://scenes/items/%s.tscn"
 @export var hydration := 0.0
 
 
+@export_group("Curativo")
+## Dor que tira. Zero: não serve de curativo.
+@export var pain_relief := 0.0
+## Parte do veneno restante que corta.
+@export_range(0.0, 1.0) var venom_relief := 0.0
+
+
 ## Verdadeiro para o que some ao ser comido.
 func is_food() -> bool:
 	return charges == 0 and (nutrition > 0.0 or hydration > 0.0)
+
+
+func is_remedy() -> bool:
+	return pain_relief > 0.0
 
 
 func is_story() -> bool:

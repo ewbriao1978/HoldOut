@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 starting = 75.0
-minutes_to_empty = 60.0
+minutes_to_empty = 90.0
 running_factor = 1.5
 low_key = "NOTICE_HUNGER_LOW"
 critical_key = "NOTICE_HUNGER_CRITICAL"

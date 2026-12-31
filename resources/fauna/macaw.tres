@@ -8,3 +8,5 @@ notice_distance = 9.5
 calm_distance = 12.0
 walk_speed = 0.0
 flee_speed = 9.0
+out_at_night = false
+out_in_rain = false

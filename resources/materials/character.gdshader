@@ -20,6 +20,8 @@ uniform vec3 dirt_color : source_color = vec3(0.34, 0.27, 0.19);
 instance uniform vec4 wound_a = vec4(0.0);
 instance uniform vec4 wound_b = vec4(0.0);
 instance uniform vec4 wound_c = vec4(0.0);
+/** 0 = seco; 1 = encharcado. */
+instance uniform float wet = 0.0;
 
 // Sangue em volta do ferimento: x = mancha, y = furos, z = pele inchada.
 vec3 wound_marks(vec4 wound, vec2 uv, float rough) {
@@ -49,6 +51,9 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, vec3(0.03, 0.002, 0.002), wounds.y);
 	ROUGHNESS = mix(mask.g + abs(grain) * 0.15, 0.97, dirt);
 	ROUGHNESS = mix(ROUGHNESS, 0.38, wounds.x);
+	// O tecido molhado escurece; a pele só brilha mais.
+	ALBEDO *= 1.0 - wet * mix(0.42, 0.08, mask.b);
+	ROUGHNESS = mix(ROUGHNESS, 0.3, wet * 0.65);
 	SPECULAR = 0.35;
 	vec2 relief = texture(normal_texture, UV).xy * 2.0 - 1.0 + pores * detail_depth;
 	NORMAL_MAP = vec3(relief * 0.5 + 0.5, 1.0);

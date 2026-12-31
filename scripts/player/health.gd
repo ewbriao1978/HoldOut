@@ -14,6 +14,9 @@ signal revived
 
 var value := 0.0
 var is_dead := false
+## Ritmo da recuperação e do veneno; 1.0 é o normal.
+var recovery_factor := 1.0
+var venom_pace := 1.0
 
 ## Doses em ação: [vida por segundo, segundos restantes, chave da causa].
 var _venom: Array[Array] = []
@@ -25,13 +28,17 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	advance(delta)
+
+
+func advance(delta: float) -> void:
 	if is_dead:
 		return
 	_time_since_hurt += delta
 	if is_poisoned():
-		_suffer_venom(delta)
+		_suffer_venom(delta * venom_pace)
 	elif _time_since_hurt > config.recovery_delay and value < config.maximum:
-		_set_value(value + config.recovery * delta, "")
+		_set_value(value + config.recovery * recovery_factor * delta, "")
 
 
 func is_poisoned() -> bool:
@@ -60,9 +67,19 @@ func take(attack: Attack, from: Vector3) -> void:
 func drain(amount: float, cause_key: String) -> void:
 	if is_dead:
 		return
-	# Enquanto durar, a recuperação não começa.
-	_time_since_hurt = minf(_time_since_hurt, config.stagger_seconds)
+	hold_recovery()
 	_set_value(value - amount, cause_key)
+
+
+## Enquanto for chamada, a recuperação não começa.
+func hold_recovery() -> void:
+	_time_since_hurt = minf(_time_since_hurt, config.stagger_seconds)
+
+
+## Tira uma parte do veneno que ainda vai agir.
+func weaken_venom(part: float) -> void:
+	for dose in _venom:
+		dose[0] *= 1.0 - part
 
 
 ## Volta à vida, sem veneno; com a vida cheia, se nada for dito.

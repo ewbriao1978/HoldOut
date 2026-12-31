@@ -33,19 +33,23 @@ func _run() -> void:
 	_check(health.is_staggered(), "0,3 s depois, ele ainda está abalado")
 	await _wait(0.5)
 	_check(not health.is_staggered(), "0,8 s depois, já se firmou")
+	# Em repouso, o veneno demoraria mais: aqui ele se mexe.
+	health.venom_pace = 1.0
+	player.condition.config.venom_rest_pace = 1.0
 	await _wait(SPIDER.venom_seconds + 0.2)
 	_check(not health.is_poisoned(), "o veneno da aranha passa")
 	_check(absf(health.value - (100.0 - SPIDER.damage - SPIDER.venom_damage)) < 0.6, "o veneno tira o total previsto (vida %.1f)" % health.value)
 	var low := health.value
 	await _wait(health.config.recovery_delay - 3.0)
 	_check(is_equal_approx(health.value, low), "a recuperação espera depois do veneno")
-	await _wait(8.0)
-	_check(health.value > low + 1.0, "sem novos golpes, a vida se recupera (%.1f)" % health.value)
+	await _wait(14.0)
+	_check(health.value > low + health.config.recovery * 9.0, "sem novos golpes, a vida se recupera (%.1f)" % health.value)
 
 	health.take(SNAKE, start)
 	low = health.value
 	await _wait(5.0)
-	_check(health.is_poisoned() and health.value < low - 2.0, "o veneno da jararaca age aos poucos (%.1f para %.1f)" % [low, health.value])
+	var expected := SNAKE.venom_damage / SNAKE.venom_seconds * 5.0
+	_check(health.is_poisoned() and absf(low - health.value - expected) < 0.5, "o veneno da jararaca age aos poucos (%.1f para %.1f)" % [low, health.value])
 
 	player.global_position += Vector3(3, 0.2, 2)
 	for i in 6:

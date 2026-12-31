@@ -35,7 +35,6 @@ func _physics_process(delta: float) -> void:
 	_drops.emitting = weather.is_raining()
 	_drops.amount_ratio = clampf(rain, 0.05, 1.0)
 	_cover = move_toward(_cover, 1.0 if is_covered(player.global_position) else 0.0, delta * 2.0)
-	player.rain_exposure = rain * (1.0 - _cover)
 	if weather.is_raining():
 		_splash(ceili(SPLASH_RAYS * rain))
 	_update_sounds()

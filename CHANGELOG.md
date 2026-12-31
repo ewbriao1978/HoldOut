@@ -2,6 +2,27 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.14.0 (31/12/2026)
+
+### Adicionado
+
+- Estados do corpo (Fase 12): dor, umidade, frio, calor, cansaço e reserva nutricional.
+- Curativo com um tecido e kit de primeiros socorros com 3 usos, perto da cabine.
+- Abertura de um jogo novo: prólogo na voz de Arthur e despertar de 5 s depois da queda.
+- Sinais: ícones, passo manco, tremor, roupa escurecida pela água, gemido, tremor de dentes e bocejo. Os sons são provisórios.
+- Teste `test_condition.gd`, que simula vários dias com as classes do jogo.
+
+### Alterado
+
+- Valores aprovados: sede de 40 min, fome de 90 min, recuperação da vida mais lenta e veneno mais forte.
+- Sem comida, o corpo gasta a reserva; só depois a vida cai.
+- Em repouso, o veneno age mais devagar.
+- Morrer não cura: dor, marcas, umidade e cansaço do ponto salvo voltam. Pontos antigos continuam valendo.
+- Bichos seguem o tempo: na chuva e à noite, araras se escondem, macacos sobem e jararacas rastejam. De dia, há mais bichos perto da clareira, e as araras dão rasantes esporádicos.
+- A bolsa virou uma faixa de lona sempre na tela, com rolagem, clique do mouse, roda e números. O botão direito abre a ficha do item.
+- Ao beber, a garrafa encosta na boca, sem a tampa.
+- Cada gole da garrafa dá 11,7 de água, para manter os 14 min por garrafa cheia.
+
 ## 0.13.0 (31/12/2026)
 
 ### Adicionado

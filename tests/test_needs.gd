@@ -57,7 +57,8 @@ func _test_pace() -> void:
 	await _wait(2.0)
 	var spent := start - thirst.value
 	_release()
-	_check(_player.thirst.effort > 1.0 and spent > 0.2, "correr dá mais sede (%.2f em 2 s)" % spent)
+	var walking := thirst.config.maximum * 2.0 / (thirst.config.minutes_to_empty * 60.0)
+	_check(_player.thirst.effort > 1.0 and spent > walking * 1.8, "correr dá mais sede (%.2f em 2 s)" % spent)
 	await _wait(1.0)
 	_check(is_equal_approx(thirst.effort, 1.0), "parado, o ritmo volta ao normal")
 
@@ -187,7 +188,7 @@ func _test_starving() -> void:
 	thirst.restore(20.0)
 	var low := health.value
 	await _wait(health.config.recovery_delay + 3.0)
-	_check(health.value > low + 0.5, "depois de beber, a vida volta a se recuperar")
+	_check(health.value > low + health.config.recovery * 2.0, "depois de beber, a vida volta a se recuperar")
 	thirst._set_value(0.0)
 	var stone: PickupItem = STONE.instantiate()
 	stone.position = _player.global_position + Vector3(0, 0.05, -0.8)

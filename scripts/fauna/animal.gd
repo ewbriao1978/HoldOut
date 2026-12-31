@@ -12,16 +12,21 @@ signal fled
 
 const WORLD_MASK := 1
 const PLAYER_GROUP := &"player"
+const GROUP := &"animal"
 ## Grupo dos bichos que ferem.
 const DANGER_GROUP := &"danger"
 ## Intervalo entre uma olhada e outra em volta.
 const LOOK_SECONDS := 0.25
+## Chuva mais fraca do que isto não incomoda ninguém.
+const RAIN_FELT := 0.15
 
 @export var config: AnimalConfig
 ## Até onde o bicho fica ativo, em metros.
 @export var active_distance := 32.0
 
 var player: Player
+var rain := 0.0
+var is_night := false
 var _random := RandomNumberGenerator.new()
 var _space: PhysicsDirectSpaceState3D
 
@@ -30,6 +35,7 @@ func _ready() -> void:
 	# O lugar dá a semente: cada bicho age diferente, mas sempre igual a si mesmo.
 	_random.seed = hash(global_position.snapped(Vector3.ONE * 0.01))
 	_space = get_world_3d().direct_space_state
+	add_to_group(GROUP)
 	if config.attack:
 		add_to_group(DANGER_GROUP)
 	set_physics_process(false)
@@ -60,6 +66,19 @@ func _look_around() -> void:
 		player = null
 		_on_left()
 		set_physics_process(false)
+
+
+## O tempo e a hora, contados pelo nó Wildlife. Sem ele, é sempre dia seco.
+func feel(new_rain: float, night: bool) -> void:
+	rain = new_rain
+	is_night = night
+
+
+## Verdadeiro se é hora de a espécie estar ativa. A chuva conta mais que a hora.
+func is_out() -> bool:
+	if rain > RAIN_FELT:
+		return config.out_in_rain
+	return config.out_at_night if is_night else config.out_by_day
 
 
 ## Prepara o bicho no lugar em que foi posto. As espécies substituem.

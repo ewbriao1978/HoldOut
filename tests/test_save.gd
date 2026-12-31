@@ -233,7 +233,12 @@ func _test_panel() -> void:
 		var start := _player.global_position
 		(panel.get_node("%" + choice) as Button).pressed.emit()
 		await _wait(0.3)
-		_check(not panel.visible and not paused, "%s: fecha a pergunta e solta o jogo" % choice)
+		var opening: Opening = _main.get_node("Opening")
+		if choice == "NewGame":
+			_check(opening.stage == Opening.Stage.PROLOGUE, "Novo jogo passa pelo prólogo")
+			opening._wake()
+			await _wait(Opening.WAKE_SECONDS + 0.5)
+		_check(not panel.visible and not paused and opening.stage == Opening.Stage.OFF, "%s: fecha a pergunta e solta o jogo" % choice)
 		if choice == "Continue":
 			_check(_flat_distance(start) > 50.0, "Continuar leva ao abrigo")
 		else:

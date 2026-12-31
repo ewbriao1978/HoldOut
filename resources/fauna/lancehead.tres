@@ -13,3 +13,4 @@ attack = ExtResource("2")
 attack_distance = 1.05
 warning_seconds = 1.2
 attack_pause = 1.8
+out_by_day = false

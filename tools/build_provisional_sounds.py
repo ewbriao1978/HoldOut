@@ -63,3 +63,26 @@ def bite():
 
 save("gulp", gulp())
 save("bite", bite())
+
+
+def voice(seconds, pitch, gain, air):
+    """Voz sem palavras: harmônicos graves com um pouco de ar. pitch é uma curva em Hz."""
+    count = int(seconds * RATE)
+    t = np.linspace(0, 1, count)
+    phase = 2 * np.pi * np.cumsum(np.interp(t, np.linspace(0, 1, len(pitch)), pitch)) / RATE
+    tone = sum(np.sin(phase * k) * np.exp(-(((k * pitch[0] - 480) / 420) ** 2)) for k in range(1, 9))
+    envelope = np.minimum(t / 0.18, 1) ** 1.5 * np.clip((1 - t) / 0.55, 0, 1) ** 1.4
+    return gain * envelope * tone / np.abs(tone).max() + breath(seconds, 350, 1100, 0.25, air)
+
+
+def shiver():
+    """Ar entre os dentes, cortado pelo tremor do queixo."""
+    air = breath(1.5, 1800, 4200, 0.3, 0.6)
+    t = np.arange(len(air)) / RATE
+    return air * (0.25 + 0.75 * np.clip(np.sin(2 * np.pi * (9.5 * t + 0.3 * np.sin(5 * t))), 0, 1))
+
+
+save("groan", voice(0.7, [128, 140, 112, 96], 0.4, 0.3))
+save("shiver", shiver())
+# Bocejo: o ar entra devagar e sai com voz.
+save("yawn", np.concatenate([breath(1.1, 500, 1500, 0.7, 0.3), voice(1.3, [150, 172, 130, 100], 0.2, 0.35)]))

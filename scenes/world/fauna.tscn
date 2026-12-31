@@ -58,3 +58,30 @@ perch = NodePath("../Snag1/Perch4")
 [node name="Macaw3" parent="." node_paths=PackedStringArray("perch") instance=ExtResource("macaw")]
 transform = Transform3D(-0.4161, 0, 0.9093, 0, 1, 0, -0.9093, 0, -0.4161, 15, 10, 0)
 perch = NodePath("../Snag3/Perch3")
+
+[node name="Lancehead4" parent="." instance=ExtResource("lancehead")]
+transform = Transform3D(0.3624, 0, 0.9320, 0, 1, 0, -0.9320, 0, 0.3624, -27, 2.96, 43)
+
+[node name="Lancehead5" parent="." instance=ExtResource("lancehead")]
+transform = Transform3D(-0.6536, 0, -0.7568, 0, 1, 0, 0.7568, 0, -0.6536, -27, 2.76, 22)
+
+[node name="Capuchin4" parent="." instance=ExtResource("capuchin")]
+transform = Transform3D(0.8253, 0, 0.5646, 0, 1, 0, -0.5646, 0, 0.8253, -41, 2.87, 33)
+
+[node name="Capuchin5" parent="." instance=ExtResource("capuchin")]
+transform = Transform3D(-0.8011, 0, 0.5985, 0, 1, 0, -0.5985, 0, -0.8011, -39, 2.71, 33.2)
+
+[node name="Capuchin6" parent="." instance=ExtResource("capuchin")]
+transform = Transform3D(0.2837, 0, -0.9589, 0, 1, 0, 0.9589, 0, 0.2837, -18, 2.72, 34)
+
+[node name="Macaw4" parent="." node_paths=PackedStringArray("perch") instance=ExtResource("macaw")]
+transform = Transform3D(0.5403, 0, 0.8415, 0, 1, 0, -0.8415, 0, 0.5403, -9.2, 8, 32.2)
+perch = NodePath("../Snag2/Perch2")
+
+[node name="Macaw5" parent="." node_paths=PackedStringArray("perch") instance=ExtResource("macaw")]
+transform = Transform3D(-0.9900, 0, 0.1411, 0, 1, 0, -0.1411, 0, -0.9900, -9.2, 8, 32.2)
+perch = NodePath("../Snag2/Perch4")
+
+[node name="Macaw6" parent="." node_paths=PackedStringArray("perch") instance=ExtResource("macaw")]
+transform = Transform3D(-0.4161, 0, 0.9093, 0, 1, 0, -0.9093, 0, -0.4161, 17, 11, -42)
+perch = NodePath("../Snag4/Perch3")

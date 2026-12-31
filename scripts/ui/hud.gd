@@ -10,6 +10,13 @@ const CRITICAL_COLOR := Color(0.84, 0.24, 0.17)
 const POISONED_COLOR := Color(0.66, 0.68, 0.22)
 const NEED_COLORS: Array[Color] = [NORMAL_COLOR, TIRED_COLOR, CRITICAL_COLOR, CRITICAL_COLOR]
 const WARNING_SECONDS := 2.0
+const CONDITION_NOTICES: Dictionary[Condition.Kind, String] = {
+	Condition.Kind.PAIN: "NOTICE_PAIN",
+	Condition.Kind.COLD: "NOTICE_COLD",
+	Condition.Kind.HEAT: "NOTICE_HEAT",
+	Condition.Kind.FATIGUE: "NOTICE_FATIGUE",
+	Condition.Kind.RESERVE: "NOTICE_RESERVE",
+}
 ## Altura do comando acima do item, em metros.
 const PROMPT_LIFT := 0.22
 
@@ -22,6 +29,7 @@ const PROMPT_LIFT := 0.22
 var _pulse: Tween
 var _warning_fade: Tween
 var _pain_fade: Tween
+var _pain_notice: Tween
 var _death_fade: Tween
 var _save_fade: Tween
 var _target: Interactable
@@ -37,6 +45,13 @@ var _using_gamepad := false
 @onready var _warning: Label = %Warning
 @onready var _prompt: Label = %Prompt
 @onready var _save_notice: Label = %SaveNotice
+## A reserva não tem ícone: aparece no corpo e, depois, no diário.
+@onready var _condition_icons: Dictionary[Condition.Kind, TextureRect] = {
+	Condition.Kind.PAIN: %PainIcon,
+	Condition.Kind.COLD: %ColdIcon,
+	Condition.Kind.HEAT: %HeatIcon,
+	Condition.Kind.FATIGUE: %FatigueIcon,
+}
 
 
 func _ready() -> void:
@@ -65,6 +80,11 @@ func _ready() -> void:
 	player.not_hungry.connect(_show_warning.bind("NOTICE_NOT_HUNGRY"))
 	player.not_thirsty.connect(_show_warning.bind("NOTICE_NOT_THIRSTY"))
 	player.browsing_changed.connect(_update_prompt)
+	player.not_wounded.connect(_show_warning.bind("NOTICE_NOT_WOUNDED"))
+	player.treated.connect(_on_treated)
+	player.condition.felt_changed.connect(_on_felt_changed)
+	for kind in _condition_icons:
+		_condition_icons[kind].visible = player.condition.is_felt(kind)
 	_watch_need(player.thirst, _thirst_bar)
 	_watch_need(player.hunger, _hunger_bar)
 	_save_notice.modulate.a = 0.0
@@ -166,6 +186,19 @@ func _on_searched(stash: Stash, taken: Array[ItemData]) -> void:
 	_show_warning(" ".join(parts), 5.0)
 
 
+func _on_treated(was_venom: bool) -> void:
+	_show_warning("NOTICE_VENOM_WEAKENED" if was_venom else "NOTICE_BANDAGED")
+
+
+## O ícone fica enquanto o problema durar; o aviso, só na chegada.
+func _on_felt_changed(kind: Condition.Kind, is_felt: bool) -> void:
+	if _condition_icons.has(kind):
+		_condition_icons[kind].visible = is_felt
+	# Logo após um golpe, a dor espera o aviso dele: veja _on_hurt().
+	if is_felt and (kind != Condition.Kind.PAIN or not player.health.is_staggered()):
+		_show_warning(CONDITION_NOTICES[kind], 3.0)
+
+
 ## A barra acompanha a necessidade, e um aviso aparece quando ela piora.
 func _watch_need(need: Need, bar: ProgressBar) -> void:
 	var refresh := func(value: float, maximum: float) -> void:
@@ -212,12 +245,22 @@ func _resting_pain() -> float:
 
 func _on_hurt(attack: Attack, _from: Vector3) -> void:
 	_show_warning(attack.notice_key)
+	if _pain_notice:
+		_pain_notice.kill()
+	_pain_notice = create_tween()
+	_pain_notice.tween_interval(WARNING_SECONDS + 0.4)
+	_pain_notice.tween_callback(_tell_pain)
 	if _pain_fade:
 		_pain_fade.kill()
 	_pain.modulate.a = 0.7
 	_pain_fade = create_tween()
 	_pain_fade.tween_interval(0.15)
 	_pain_fade.tween_property(_pain, "modulate:a", 0.0, 1.2)
+
+
+func _tell_pain() -> void:
+	if player.condition.is_felt(Condition.Kind.PAIN) and not player.health.is_dead:
+		_show_warning(CONDITION_NOTICES[Condition.Kind.PAIN], 3.0)
 
 
 func _on_died(cause_key: String) -> void:

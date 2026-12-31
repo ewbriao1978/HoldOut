@@ -22,8 +22,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	advance(delta)
+
+
+func advance(seconds: float) -> void:
 	if value > 0.0:
-		_set_value(value - config.maximum / (config.minutes_to_empty * 60.0) * effort * delta)
+		_set_value(value - config.maximum / (config.minutes_to_empty * 60.0) * effort * seconds)
 
 
 func ratio() -> float:

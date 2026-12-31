@@ -19,7 +19,7 @@ Cada assunto tem um só documento de origem:
 
 **Emanuelle Monteverde**, sua filha, é médica clínica geral. Escolheu uma vida simples em Vitória do Jari e sobe o rio para atender uma comunidade indígena. Recusa o dinheiro do pai. Trabalha com a comunidade; não a salva.
 
-**Osvaldo** é o piloto e morre na queda. O corpo é apenas sugerido. Arthur guarda o boné dele.
+**Oswaldo Martins** é o piloto e morre na queda. O corpo é apenas sugerido. Arthur guarda o boné dele.
 
 **O mateiro** é da comunidade e guia um grupo de pesquisa. É o dono do facão. Nome, fala e objetos dependem de pesquisa.
 
@@ -34,11 +34,22 @@ Ele começa querendo comprar a saída e termina perguntando como ajudar. Reconhe
 
 ## O que aconteceu antes
 
-Arthur voa de Manaus para Vitória do Jari em um monomotor. A tempestade desvia o avião para o norte, e uma pane tira os instrumentos. Antes da queda, Osvaldo diz que faltam vinte minutos.
+Arthur voa de Manaus para Vitória do Jari em um monomotor. A tempestade desvia o avião para o norte, e uma pane tira os instrumentos. Antes da queda, Oswaldo diz que faltam vinte minutos.
+
+**O estouro (decisão do Eduardo, 31/12/2026).** Pouco antes de cair, a parte de trás do avião explode, onde iam as malas. A bagagem se espalha pelo ar ao longo do trajeto, e a carta de Emanuelle se rasga em vários pedaços. Por isso, só o primeiro está na mala: os outros caíram pela floresta, e cada um é também uma pista de que o avião passou por ali.
 
 Isso cria um engano que dura até o capítulo 4: Arthur acredita estar perto da filha. As buscas também erram, porque procuram ao sul.
 
 **O rio liga os dois.** O rio que fecha o sul da primeira área faz parte do caminho do Jari, que nasce na serra do Tumucumaque e corre até Vitória do Jari. No começo ele é um obstáculo; no fim, pode levar até quem o ajude a chegar à cidade de Emanuelle.
+
+### Prólogo
+
+**Implementado; o texto é um rascunho, a revisar pelo Eduardo.** Tela preta, som de chuva e a voz de Arthur em cinco trechos (chaves `PROLOGUE_` em `translations/ui.csv`). Quem lê decide quando seguir, e Esc pula.
+
+- **Conta:** quem ele é, o conflito com a filha, o voo, a frase "Faltam vinte minutos" e o estouro que espalha as malas.
+- **Esconde:** o lugar da queda, a morte do piloto e o que é o presente.
+
+Depois, o despertar de 5 s: a vista de quem está caído, embaçada e torta, com os olhos piscando; ele geme e se levanta diante do avião. Só aparece em um jogo novo.
 
 ## Capítulos
 
@@ -141,7 +152,7 @@ O jogador aprende de três formas: observando, provando um pouco e lendo as anot
 
 ### A carta de Emanuelle (rascunho)
 
-Uma parte por capítulo. A quinta está rasgada e só aparece no fim.
+Cinco pedaços, um por capítulo. O primeiro está na mala; os outros quatro se espalharam no estouro. O quinto só aparece no fim.
 
 1. *"Pai, recebi a transferência. Devolvi."*
 2. *"Você pergunta do que eu preciso. De nada que se compre."*
@@ -179,7 +190,7 @@ Arthur chega ao posto, em Vitória do Jari. Emanuelle está atendendo e pede que
 
 Ela aponta para as caixas de remédio. Ele carrega.
 
-O jogador decide o destino da chave: entregar, guardar ou deixar na mesa, ao lado de uma fruta. Não há resposta certa. Arthur também entrega o boné de Osvaldo à família dele.
+O jogador decide o destino da chave: entregar, guardar ou deixar na mesa, ao lado de uma fruta. Não há resposta certa. Arthur também entrega o boné de Oswaldo à família dele.
 
 Os detalhes mudam conforme o que o jogador descobriu, leu e devolveu.
 
@@ -202,4 +213,4 @@ Os detalhes mudam conforme o que o jogador descobriu, leu e devolveu.
 - Textos finais da carta e do diário.
 - Lugar de cada objeto nos destroços.
 - Passagem da região 4 para a 5.
-- Como a quinta parte da carta foi parar longe da mala.
+- Onde, em cada região, fica o pedaço da carta. O quinto pode ter descido o rio (proposta).

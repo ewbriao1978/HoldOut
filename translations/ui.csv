@@ -1,6 +1,6 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   I: bolsa   1: garrafa (segurar: encher)   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   I: bag   1: bottle (hold: fill)   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   Tab: mouse nos itens   Roda: escolher item   I: bolsa   1: garrafa (segurar: encher)   2: kit   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   Tab: mouse on items   Wheel: choose item   I: bag   1: bottle (hold: fill)   2: kit   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 HUD_HEALTH,Vida,Health
 HUD_THIRST,Água,Water
@@ -81,9 +81,30 @@ ITEM_STONE_DESCRIPTION,"Uma pedra do igarapé, lisa de um lado e com quina do ou
 ITEM_DRY_BRANCH_DESCRIPTION,"Seco e leve. Deve queimar bem.","Dry and light. It should burn well."
 ITEM_TAPEREBA_DESCRIPTION,"Fruta azeda e cheirosa. Mata um pouco da fome e da sede.","A sour, fragrant fruit. Eases some hunger and thirst."
 ITEM_WATER_BOTTLE_DESCRIPTION,"Plástico comum. Aqui, vale mais do que a mala. Enche no igarapé ou na chuva, a céu aberto.","Plain plastic. Out here, worth more than the suitcase. Fill it in the creek or in the rain, under open sky."
-ITEM_CLOTH_DESCRIPTION,"Uma camisa cara, rasgada na queda. Duas dão uma trouxa.","An expensive shirt, torn in the crash. Two make a bundle."
+ITEM_CLOTH_DESCRIPTION,"Uma camisa cara, rasgada na queda. Serve de curativo; duas dão uma trouxa.","An expensive shirt, torn in the crash. Works as a bandage; two make a bundle."
 ITEM_MONEY_DESCRIPTION,"Ninguém aqui para receber. É só papel seco.","No one here to take it. It is just dry paper."
-ITEM_LETTER_DESCRIPTION,"“Pai, recebi a transferência. Devolvi.” O resto está manchado, difícil de ler.","“Dad, I got the transfer. I sent it back.” The rest is stained and hard to read."
+ITEM_LETTER_DESCRIPTION,"“Pai, recebi a transferência. Devolvi.” A folha está rasgada. O resto se perdeu na queda.","“Dad, I got the transfer. I sent it back.” The page is torn. The rest was lost in the crash."
 ITEM_APARTMENT_KEY_DESCRIPTION,"O presente para Emanuelle: um apartamento que ela não pediu.","The gift for Emanuelle: an apartment she never asked for."
 ITEM_RADIO_WIRE_DESCRIPTION,"Fino e forte. Serve para amarrar.","Thin and strong. Good for tying things."
 ITEM_RADIO_PLATE_DESCRIPTION,"Uma chapa clara, que reflete a luz.","A bright plate that reflects light."
+ITEM_FIRST_AID_KIT,Kit de primeiros socorros,First aid kit
+ITEM_FIRST_AID_KIT_DESCRIPTION,"Gaze, faixas e pouco mais. Faz um curativo ou, logo depois de uma picada, enfraquece o veneno. No jogo, claro: na vida real, é soro e hospital.","Gauze, bandages and little else. Dresses a wound or, right after a bite, weakens the venom. In the game, that is: in real life, it takes antivenom and a hospital."
+BAG_TREAT,Fazer curativo,Dress wound
+BAG_USE,Usar,Use
+BAG_USES,Usos: {left} de {total},Uses: {left} of {total}
+NOTICE_NOT_WOUNDED,Não preciso de curativo agora,I do not need a bandage now
+NOTICE_BANDAGED,O curativo está firme,The bandage is tight
+NOTICE_VENOM_WEAKENED,O veneno perdeu força,The venom is weaker
+NOTICE_PAIN,Dói a cada passo. Preciso cuidar disso,Every step hurts. I need to treat this
+NOTICE_COLD,Estou encharcado e tremendo,I am soaked and shivering
+NOTICE_HEAT,Este sol está me cozinhando,This sun is baking me
+NOTICE_FATIGUE,As pernas pesam. Faz muito tempo que não durmo,My legs are heavy. I have not slept in a long time
+NOTICE_RESERVE,As roupas estão folgadas. Estou emagrecendo,My clothes are loose. I am losing weight
+PROLOGUE_ARTHUR,Meu nome é Arthur Monteverde. Passei a vida resolvendo tudo com dinheiro.,My name is Arthur Monteverde. I have spent my life solving everything with money.
+PROLOGUE_EMANUELLE,"Com a minha filha, nunca funcionou. Emanuelle é médica, trocou o conforto por um posto de saúde em Vitória do Jari e devolve cada centavo que eu mando.","It never worked with my daughter. Emanuelle is a doctor. She gave up comfort for a small clinic in Vitória do Jari, and she sends back every cent I give her."
+PROLOGUE_FLIGHT,"Então fui até ela. Saí de Manaus em um avião pequeno, com um presente que ela não pediu.","So I went to her. I left Manaus in a small plane, with a gift she never asked for."
+PROLOGUE_STORM,"A tempestade nos tirou da rota. Os instrumentos apagaram, um por um. “Faltam vinte minutos”, disse Oswaldo Martins, o piloto.","The storm pushed us off course. The instruments went dark, one by one. “Twenty minutes to go,” said Oswaldo Martins, the pilot."
+PROLOGUE_FALL,"Um estouro abriu a cauda, e as malas se espalharam no ar. Depois, só as árvores.","A blast tore the tail open, and the bags scattered in the air. Then, nothing but trees."
+PROLOGUE_HINT,Qualquer tecla: avançar      Esc: pular,Any key: next      Esc: skip
+PROLOGUE_START_HINT,Qualquer tecla: abrir os olhos,Any key: open your eyes
+PROLOGUE_NOTICE,Obra de ficção. Não use este jogo como guia de sobrevivência.,A work of fiction. Do not use this game as a survival guide.

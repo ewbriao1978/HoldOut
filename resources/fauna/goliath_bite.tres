@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1")
 damage = 10.0
-venom_damage = 5.0
-venom_seconds = 15.0
+venom_damage = 15.0
+venom_seconds = 60.0
+pain = 30.0
 notice_key = "NOTICE_SPIDER_BITE"
 cause_key = "CAUSE_SPIDER"
 wound_size = 0.04

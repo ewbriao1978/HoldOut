@@ -1,11 +1,12 @@
 class_name HandUse
 extends Node
-## Usar com a mão algo da bolsa: comer, beber da garrafa ou enchê-la na chuva.
+## Usar com a mão algo da bolsa: comer, beber da garrafa,
+## enchê-la na chuva ou cuidar de um ferimento.
 ##
 ## Só conta o tempo e avisa. O jogador aplica o efeito quando a mão chega ao
 ## fim do gesto; interrompido antes disso, nada é gasto.
 
-enum Kind { EAT, SIP, CATCH_RAIN }
+enum Kind { EAT, SIP, CATCH_RAIN, TREAT }
 
 signal started(stack: ItemStack, kind: Kind)
 ## Emitido no instante do efeito.
@@ -47,8 +48,7 @@ func step(delta: float) -> void:
 		return
 	time += delta
 	var progress := time / duration()
-	# Na chuva, a garrafa só fica cheia no fim da espera.
-	if not _is_done and progress >= (0.92 if kind == Kind.CATCH_RAIN else EFFECT):
+	if not _is_done and progress >= _effect_at():
 		_is_done = true
 		done.emit(stack, kind)
 	if progress >= 1.0:
@@ -60,18 +60,30 @@ func cancel() -> void:
 		_end()
 
 
+## A garrafa só fica cheia, e o curativo só fica pronto, perto do fim.
+func _effect_at() -> float:
+	match kind:
+		Kind.CATCH_RAIN:
+			return 0.92
+		Kind.TREAT:
+			return 0.8
+	return EFFECT
+
+
 func duration() -> float:
 	match kind:
 		Kind.EAT:
 			return config.eat_time
 		Kind.SIP:
 			return config.sip_time
+		Kind.TREAT:
+			return config.treat_time
 	return config.rain_time
 
 
 ## Quanto a mão já foi de onde estava até o alvo, de 0 a 1.
 func hand_raise() -> float:
-	if kind == Kind.CATCH_RAIN:
+	if kind == Kind.CATCH_RAIN or kind == Kind.TREAT:
 		return smoothstep(0.0, 0.8, time) * (1.0 - smoothstep(duration() - 0.7, duration(), time))
 	var progress := time / duration()
 	return smoothstep(0.0, ARRIVE, progress) * (1.0 - smoothstep(LEAVE, 1.0, progress))

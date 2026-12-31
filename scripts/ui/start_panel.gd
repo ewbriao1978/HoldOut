@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Pergunta se o jogador quer continuar ou começar de novo.
 ## Só aparece se houver um ponto salvo. Provisório, até existir um menu.
 
+## Emitido quando o jogador escolhe começar de novo.
+signal new_game_started
+
 @export var save_game: SaveGame
 
 
@@ -25,6 +28,7 @@ func _on_continue() -> void:
 func _on_new_game() -> void:
 	save_game.start_over()
 	_close()
+	new_game_started.emit()
 
 
 func _close() -> void:

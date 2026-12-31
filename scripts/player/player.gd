@@ -13,6 +13,10 @@ signal landed
 ## Emitido quando ele tenta comer sem fome.
 signal not_hungry
 signal not_thirsty
+## Emitido quando ele tenta fazer um curativo sem precisar.
+signal not_wounded
+## Emitido depois de um curativo, ou de enfraquecer o veneno.
+signal treated(was_venom: bool)
 ## Emitido ao abrir ou fechar a bolsa.
 signal browsing_changed
 ## Emitido quando um item não cabe na bolsa.
@@ -35,6 +39,8 @@ const FULL_RATIO := 0.95
 ## Tempo sem ouvir comandos depois de fechar a bolsa, em segundos. O botão
 ## que a fechou também agacha: sem isto, faria as duas coisas.
 const CLOSE_BAG_DELAY := 0.1
+## Tempo parado, em segundos, que conta como repouso.
+const REST_DELAY := 3.0
 
 @export var config: MovementConfig
 
@@ -45,8 +51,6 @@ var is_browsing := false:
 		is_browsing = value
 		_deaf_left = CLOSE_BAG_DELAY
 		browsing_changed.emit()
-## Chuva que cai sobre ele agora, de 0 a 1. Quem cuida da chuva atualiza.
-var rain_exposure := 0.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _time_off_floor := 0.0
@@ -56,6 +60,7 @@ var _has_fallen := false
 ## Tempo até o impulso; negativo quando não há pulo em preparo.
 var _windup_left := -1.0
 var _deaf_left := 0.0
+var _still_time := 0.0
 ## Há quanto tempo o botão está pressionado; negativo quando não conta.
 var _food_hold := -1.0
 var _bottle_hold := -1.0
@@ -70,6 +75,9 @@ var _bottle_hold := -1.0
 @onready var drinking: Drinking = $Drinking
 @onready var inventory: Inventory = $Inventory
 @onready var hand_use: HandUse = $HandUse
+@onready var condition: Condition = $Condition
+@onready var wounds: Wounds = $Body/Wounds
+@onready var _signs: BodySigns = $Body/Signs
 @onready var _camera_rig: CameraRig = $CameraRig
 @onready var _body: PlayerBody = $Body
 @onready var _capsule: CapsuleShape3D = $Collision.shape
@@ -100,7 +108,8 @@ func _physics_process(delta: float) -> void:
 	if not was_on_floor:
 		velocity.y -= _gravity * delta
 
-	_update_needs(delta)
+	_still_time = _still_time + delta if velocity.length() < 0.1 else 0.0
+	condition.advance(delta, is_running, is_resting(), wading.depth)
 	_update_interaction(delta)
 	var direction := _wanted_direction()
 	var look := direction
@@ -110,8 +119,9 @@ func _physics_process(delta: float) -> void:
 	elif drinking.is_busy():
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
-	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind == HandUse.Kind.CATCH_RAIN):
-		# Anda enquanto come, mas não com a mão no chão nem aparando a chuva.
+	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind in [HandUse.Kind.CATCH_RAIN, HandUse.Kind.TREAT]):
+		# Anda enquanto come, mas não com a mão no chão, aparando a chuva
+		# ou cuidando de um ferimento.
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
 	_update_posture()
@@ -143,6 +153,7 @@ func return_to(place: Transform3D) -> void:
 	global_position = place.origin
 	velocity = Vector3.ZERO
 	_time_off_floor = 0.0
+	condition.reset()
 	stamina.refill()
 	health.revive()
 	for need: Need in [thirst, hunger]:
@@ -150,6 +161,21 @@ func return_to(place: Transform3D) -> void:
 		need.set_physics_process(true)
 	reset_physics_interpolation()
 	_camera_rig.snap()
+
+
+## Cai no chão, virado para onde a câmera olha. Usado no despertar.
+func lie_down() -> void:
+	_body.rotation = Vector3(0.0, _camera_rig.yaw + PI, 0.0)
+	posture.change_to(Posture.Kind.CRAWLING, _body.basis)
+
+
+func stand_up() -> void:
+	posture.rise(_body.basis)
+
+
+## Direção da câmera, na horizontal.
+func view_direction() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, _camera_rig.yaw)
 
 
 ## O que um ponto salvo guarda do personagem. Números em listas: o arquivo é JSON.
@@ -161,6 +187,8 @@ func save_state() -> Dictionary:
 		"health": health.value,
 		"thirst": thirst.value,
 		"hunger": hunger.value,
+		"condition": condition.save_state(),
+		"wounds": wounds.save_state(),
 	}
 
 
@@ -174,6 +202,11 @@ func load_state(state: Dictionary, minimum: float) -> void:
 	health.revive(maxf(state.health, minimum))
 	thirst.reset(maxf(state.thirst, minimum))
 	hunger.reset(maxf(state.hunger, minimum))
+	# Pontos gravados antes destes estados existirem voltam com o corpo são.
+	if state.has("condition"):
+		condition.load_state(state.condition, minimum)
+		wounds.load_state(state.wounds)
+	stamina.refill()
 
 
 ## Confere os tipos e os números antes de confiar em um arquivo.
@@ -181,6 +214,8 @@ static func is_state(state: Variant) -> bool:
 	if not state is Dictionary or not state.get("position") is Array or not state.get("look") is Array:
 		return false
 	if state.position.size() != 3 or state.look.size() != 2:
+		return false
+	if state.has("condition") and not (Condition.is_state(state.condition) and Wounds.is_state(state.get("wounds"))):
 		return false
 	var numbers: Array = state.position + state.look
 	for key: String in ["facing", "health", "thirst", "hunger"]:
@@ -220,7 +255,7 @@ func _consume(data: ItemData, left := 0) -> void:
 	consumed.emit(data, left)
 
 
-## Come ou bebe algo da bolsa.
+## Come, bebe ou faz um curativo com algo da bolsa.
 func use(stack: ItemStack) -> void:
 	if not can_use_hands():
 		return
@@ -236,6 +271,16 @@ func use(stack: ItemStack) -> void:
 			not_thirsty.emit()
 		else:
 			hand_use.start(stack, HandUse.Kind.SIP)
+	elif stack.data.is_remedy():
+		if can_treat(stack.data):
+			hand_use.start(stack, HandUse.Kind.TREAT)
+		else:
+			not_wounded.emit()
+
+
+## O curativo pede um ferimento; o kit também serve contra o veneno.
+func can_treat(data: ItemData) -> bool:
+	return condition.needs_bandage() or data.venom_relief > 0.0 and health.is_poisoned()
 
 
 ## Enche a garrafa na água à frente ou na chuva.
@@ -252,7 +297,7 @@ func can_fill_bottle() -> bool:
 	var bottle := inventory.bottle()
 	if bottle == null or bottle.is_full() or not can_use_hands():
 		return false
-	return drinking.can_fill or rain_exposure >= inventory.config.rain_needed
+	return drinking.can_fill or condition.rain >= inventory.config.rain_needed
 
 
 ## Larga um item no chão à frente; se houver algo no caminho, aos pés.
@@ -280,6 +325,21 @@ func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
 			_consume(stack.data, stack.charge)
 		HandUse.Kind.CATCH_RAIN:
 			_fill_bottle()
+		HandUse.Kind.TREAT:
+			_treat(stack)
+
+
+## Com veneno no corpo, o kit cuida dele; senão, vira curativo.
+func _treat(stack: ItemStack) -> void:
+	var data := stack.data
+	var is_venom := health.is_poisoned() and data.venom_relief > 0.0
+	if is_venom:
+		health.weaken_venom(data.venom_relief)
+	else:
+		condition.bandage(data.pain_relief)
+		wounds.dress()
+	inventory.spend(stack)
+	treated.emit(is_venom)
 
 
 func _fill_bottle() -> void:
@@ -287,12 +347,9 @@ func _fill_bottle() -> void:
 	bottle_filled.emit()
 
 
-## Correr dá mais sede e fome. Sem água ou comida no corpo, a vida cai.
-func _update_needs(delta: float) -> void:
-	for need: Need in [thirst, hunger]:
-		need.effort = need.config.running_factor if is_running else 1.0
-		if need.level == Need.Level.EMPTY:
-			health.drain(need.config.health_loss * delta, need.config.cause_key)
+## Parado há alguns segundos, em qualquer posição.
+func is_resting() -> bool:
+	return _still_time > REST_DELAY
 
 
 func _on_died(_cause_key: String) -> void:
@@ -366,6 +423,8 @@ func _update_interaction(delta: float) -> void:
 	# Um item ao alcance tem preferência sobre a água.
 	drinking.step(delta, interactor.target == null and _is_steady() and not is_occupied())
 	_update_bottle(delta)
+	if _pressed("use_kit") and inventory.kit():
+		use(inventory.kit())
 	_update_food_hold(delta)
 	if not _pressed("interact") or not can_interact():
 		return
@@ -426,7 +485,7 @@ func _update_bottle(delta: float) -> void:
 
 
 func _update_posture() -> void:
-	stamina.recovery_factor = posture.config.crawl_recovery if posture.is_crawling() else 1.0
+	stamina.recovery_factor = (posture.config.crawl_recovery if posture.is_crawling() else 1.0) * condition.breath_factor()
 	if posture.is_crawling() and _time_off_floor > CRAWL_FALL_TIME:
 		posture.rise(_body.basis)
 	elif posture.is_crawling() and posture.transition_left <= 0.0 and not _can_crawl_here():
@@ -529,7 +588,7 @@ func _accelerate(direction: Vector3, delta: float) -> void:
 		speed *= 0.15
 	if health.is_staggered():
 		speed *= 0.35
-	speed *= _slope_factor(direction) * wading.speed_factor()
+	speed *= _slope_factor(direction) * wading.speed_factor() * condition.speed_factor()
 
 	var target := direction * speed
 	var current := Vector3(velocity.x, 0.0, velocity.z)
@@ -549,7 +608,8 @@ func _posture_speed() -> float:
 			return posture.config.crouch_speed
 		Posture.Kind.CRAWLING:
 			return posture.config.crawl_speed
-	return config.run_speed if is_running else config.walk_speed
+	# Mancar muda o passo, e a animação segue a velocidade: o pé não desliza.
+	return (config.run_speed if is_running else config.walk_speed) * _signs.step_rhythm()
 
 
 ## 1.0 no plano e nas descidas; menor quanto mais íngreme a subida.

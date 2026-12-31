@@ -4,7 +4,7 @@ extends Resource
 
 @export var maximum := 100.0
 ## Vida recuperada por segundo, sem veneno no corpo.
-@export var recovery := 0.4
+@export var recovery := 0.1
 ## Pausa, em segundos, entre o último ferimento e o início da recuperação.
 @export var recovery_delay := 12.0
 ## Tempo sem conseguir correr nem andar direito depois de um golpe.

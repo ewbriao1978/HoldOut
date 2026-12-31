@@ -1,27 +1,49 @@
 class_name BagPanel
 extends CanvasLayer
-## A bolsa na tela: o que ele carrega e o que dá para fazer com cada coisa.
+## A faixa de itens, sempre na tela, e a ficha do item escolhido.
 ##
-## Não pausa o jogo. Enquanto está aberta, o jogador não ouve comandos; as
-## regras continuam nele e no inventário.
+## Três jeitos de usar, sem pausar o jogo:
+## - andando: os números usam direto; a roda escolhe, e o clique usa;
+## - segurando Tab: o cursor aparece. O clique esquerdo usa, o direito abre a ficha;
+## - com I (ou o controle): ele para, e as setas percorrem os itens.
+## As regras continuam no jogador e no inventário.
 
-const TILE := 84.0
-const GAP := 8.0
-const MARKED := Color(1.0, 0.95, 0.75)
+const TILE := 72.0
+const GAP := 6.0
 const EMPTY_TILE := preload("res://resources/ui/empty_tile.tres")
-const UNMARKED := Color(0.78, 0.78, 0.74)
+const TILE_STYLE := preload("res://resources/ui/item_tile.tres")
+const CHOSEN_STYLE := preload("res://resources/ui/item_tile_chosen.tres")
+const HOVER_STYLE := preload("res://resources/ui/item_tile_hover.tres")
+## Tempo que a escolha pela roda fica valendo, em segundos.
+const PICK_SECONDS := 4.0
+## 1 é sempre a garrafa e 2 é sempre o kit; os outros vêm depois.
+const FIRST_FREE_KEY := 3
+const LAST_KEY := 9
 
 @export var player: Player
 
+## Aberta com I: o jogador para, e o teclado ou o controle navega.
+var is_open := false
+
+## Tab segurado: o cursor aparece, mas ele continua andando.
+var _is_peeking := false
 ## O item escolhido, que continua escolhido quando a lista muda.
 var _chosen: ItemStack
+var _hovered: ItemStack
+var _pick_left := 0.0
 
-@onready var _title: Label = %Title
+@onready var _strip: Control = %Strip
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _left: Button = %Left
+@onready var _right: Button = %Right
+@onready var _tiles: HBoxContainer = %Tiles
+@onready var _mementos: HBoxContainer = %Mementos
 @onready var _spaces: Label = %Spaces
 @onready var _heavy: Label = %Heavy
-@onready var _tiles: HFlowContainer = %Tiles
-@onready var _mementos_title: Label = %MementosTitle
-@onready var _mementos: HFlowContainer = %Mementos
+@onready var _tip: Control = %Tip
+@onready var _tip_text: Label = %TipText
+@onready var _card: Control = %Card
+@onready var _icon: TextureRect = %Icon
 @onready var _name: Label = %ItemName
 @onready var _charges: Label = %Charges
 @onready var _description: Label = %Description
@@ -32,147 +54,393 @@ var _chosen: ItemStack
 
 
 func _ready() -> void:
-	visible = false
-	set_process(false)
-	_tiles.add_theme_constant_override("h_separation", int(GAP))
-	_tiles.add_theme_constant_override("v_separation", int(GAP))
+	_card.visible = false
+	_left.pressed.connect(_scroll_by.bind(-1))
+	_right.pressed.connect(_scroll_by.bind(1))
 	_use.pressed.connect(func() -> void: player.use(_chosen))
 	_fill.pressed.connect(player.fill_bottle)
 	_drop.pressed.connect(func() -> void: player.drop(_chosen))
 	_bundle.pressed.connect(player.inventory.make_bundle)
-	%Close.pressed.connect(close)
-	player.inventory.changed.connect(_on_changed)
+	player.inventory.changed.connect(_rebuild)
 	player.health.hurt.connect(func(_attack: Attack, _from: Vector3) -> void: close())
-	player.health.died.connect(func(_cause: String) -> void: close())
+	player.health.died.connect(_on_died)
+	_rebuild()
+
+
+func _notification(what: int) -> void:
+	# Fora da janela, ninguém avisa que Tab foi solto.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _is_peeking:
+		_peek(false)
 
 
 ## O estado dos botões depende do lugar e do que as mãos estão fazendo.
-func _process(_delta: float) -> void:
-	_update_buttons()
+func _process(delta: float) -> void:
+	_pick_left = maxf(_pick_left - delta, 0.0)
+	_mark_tiles()
+	_update_arrows()
+	_update_tip()
+	if _card.visible:
+		_update_buttons()
+		_put_above(_card, _chosen)
 
 
-## Antes da interface e da câmera, que também usam Esc.
+## Antes da interface e da câmera, que também usam Esc, a roda e o clique.
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("bag"):
-		if visible:
+		if is_open:
 			close()
 		else:
 			open()
-	elif visible and event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("show_cursor"):
+		_peek(true)
+	elif event.is_action_released("show_cursor"):
+		_peek(false)
+	elif is_open and event.is_action_pressed("ui_cancel"):
 		close()
+	elif event is InputEventMouseButton and event.pressed:
+		if not _press_mouse(event.button_index):
+			return
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if not _press_number(event.physical_keycode - KEY_0):
+			return
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
+## Um clique fora dos itens só fecha a ficha: não devolve o mouse à câmera.
+func _unhandled_input(event: InputEvent) -> void:
+	if _has_cursor() and event is InputEventMouseButton and event.pressed:
+		if not is_open:
+			_card.visible = false
+		get_viewport().set_input_as_handled()
+
+
 func open() -> void:
-	if player.health.is_dead or not player.is_on_floor():
+	if is_open or player.health.is_dead or not player.is_on_floor():
 		return
-	visible = true
-	set_process(true)
+	is_open = true
 	player.is_browsing = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_rebuild()
 
 
+## Fecha a ficha e devolve o comando ao jogador.
 func close() -> void:
-	if not visible:
+	_card.visible = false
+	if not is_open:
 		return
-	visible = false
-	set_process(false)
+	is_open = false
 	player.is_browsing = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_rebuild()
+	if not _is_peeking:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _on_changed() -> void:
-	if visible:
-		_rebuild()
+func _peek(shown: bool) -> void:
+	if shown == _is_peeking or shown and player.health.is_dead:
+		return
+	_is_peeking = shown
+	_pick_left = 0.0
+	if is_open:
+		return
+	_card.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if shown else Input.MOUSE_MODE_CAPTURED
 
 
-## Refaz os quadros. Os maiores vêm antes, para não sobrar buraco na grade.
+func _on_died(_cause: String) -> void:
+	_peek(false)
+	close()
+
+
+func _has_cursor() -> bool:
+	return is_open or _is_peeking
+
+
+## Devolve se o botão do mouse foi aproveitado aqui.
+func _press_mouse(button: MouseButton) -> bool:
+	var way := int(button == MOUSE_BUTTON_WHEEL_DOWN) - int(button == MOUSE_BUTTON_WHEEL_UP)
+	if way != 0:
+		if _has_cursor():
+			_scroll_by(way)
+		else:
+			_pick_next(way)
+		return true
+	if button == MOUSE_BUTTON_LEFT and not _has_cursor() and _pick_left > 0.0 and _chosen:
+		_pick_left = PICK_SECONDS
+		_use_now(_chosen)
+		return true
+	return false
+
+
+## Escolhe o vizinho e o traz para a parte visível da faixa.
+func _pick_next(way: int) -> void:
+	var tiles := _item_tiles()
+	if tiles.is_empty() or player.health.is_dead:
+		return
+	var at := tiles.find_custom(func(tile: Button) -> bool: return tile.get_meta("stack") == _chosen)
+	# O primeiro giro só mostra o que já estava escolhido.
+	if _pick_left > 0.0:
+		at = wrapi(at + way, 0, tiles.size())
+	_pick(tiles[maxi(at, 0)])
+
+
+func _pick(tile: Button) -> void:
+	_chosen = tile.get_meta("stack")
+	_pick_left = PICK_SECONDS
+	_scroll.ensure_control_visible(tile)
+
+
+## Garrafa e kit têm comandos próprios no jogador, em 1 e 2.
+func _press_number(number: int) -> bool:
+	if number < FIRST_FREE_KEY or number > LAST_KEY or is_open:
+		return false
+	for tile in _item_tiles():
+		if tile.get_meta("key") == number:
+			_pick(tile)
+			_use_now(_chosen)
+			return true
+	return false
+
+
+## Usa o item, se servir para algo agora. Senão, com o cursor, abre a ficha.
+func _use_now(stack: ItemStack) -> void:
+	if _is_usable(stack.data) or stack == player.inventory.bottle():
+		player.use(stack)
+	elif _has_cursor():
+		_show_card(stack)
+
+
+func _is_usable(data: ItemData) -> bool:
+	return data.is_food() or data.is_remedy()
+
+
+func _item_tiles() -> Array[Button]:
+	var found: Array[Button] = []
+	for tile in _tiles.get_children() + _mementos.get_children():
+		if tile is Button:
+			found.append(tile)
+	return found
+
+
+func _scroll_by(way: int) -> void:
+	_scroll.scroll_horizontal += int(way * (TILE + GAP))
+
+
+## Refaz os quadros: garrafa, kit, o resto na ordem em que foi pego e, por
+## fim, os espaços livres e as lembranças.
 func _rebuild() -> void:
 	var bag := player.inventory
 	for tile in _tiles.get_children() + _mementos.get_children():
 		tile.get_parent().remove_child(tile)
 		tile.queue_free()
-	var stacks := bag.stacks.duplicate()
-	stacks.sort_custom(func(a: ItemStack, b: ItemStack) -> bool: return a.data.spaces > b.data.spaces)
+	var stacks: Array[ItemStack] = []
+	for stack: ItemStack in [bag.bottle(), bag.kit()]:
+		if stack:
+			stacks.append(stack)
+	for stack in bag.stacks:
+		if stack not in stacks:
+			stacks.append(stack)
 	if _chosen not in stacks:
 		_chosen = stacks[0] if stacks else null
-	for stack: ItemStack in stacks:
-		(_mementos if stack.data.is_story() else _tiles).add_child(_tile(stack))
+		_pick_left = 0.0
+	_hovered = null
+	var key := FIRST_FREE_KEY
+	for stack in stacks:
+		if stack.data.is_story():
+			_mementos.add_child(_tile(stack, 0))
+		elif stack == bag.bottle():
+			_tiles.add_child(_tile(stack, 1))
+		elif stack == bag.kit():
+			_tiles.add_child(_tile(stack, 2))
+		else:
+			_tiles.add_child(_tile(stack, key if key <= LAST_KEY else 0))
+			key += 1
 	for i in bag.capacity() - bag.used():
 		var empty := Panel.new()
 		empty.custom_minimum_size = Vector2(TILE, TILE)
+		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		empty.add_theme_stylebox_override("panel", EMPTY_TILE)
 		_tiles.add_child(empty)
-	_title.text = "BAG_BUNDLE" if bag.has_bundle else "BAG_POCKETS"
 	_spaces.text = tr("BAG_SPACES").format({"used": bag.used(), "total": bag.capacity()})
 	_heavy.visible = bag.run_factor() > 1.0
-	_mementos_title.visible = _mementos.get_child_count() > 0
-	_show_chosen()
-	_focus_chosen.call_deferred()
+	var mode := Control.FOCUS_ALL if is_open else Control.FOCUS_NONE
+	for button: Button in [_use, _fill, _drop, _bundle]:
+		button.focus_mode = mode
+	if is_open:
+		_show_card(_chosen)
+		_focus_chosen.call_deferred()
+	elif _card.visible:
+		_show_card(_chosen)
 
 
-func _tile(stack: ItemStack) -> Button:
+func _tile(stack: ItemStack, key: int) -> Button:
 	var button := Button.new()
 	var width := maxi(stack.data.spaces, 1)
 	button.custom_minimum_size = Vector2(TILE * width + GAP * (width - 1), TILE)
 	button.icon = stack.data.icon
 	button.expand_icon = true
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.focus_mode = Control.FOCUS_ALL if is_open else Control.FOCUS_NONE
 	button.set_meta("stack", stack)
-	var corner := Label.new()
-	corner.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
-	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	corner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	button.set_meta("key", key)
+	if key > 0:
+		button.add_child(_corner(str(key), Control.PRESET_TOP_LEFT, 13))
 	if stack.data.charges > 0:
-		corner.text = "%d/%d" % [stack.charge, stack.data.charges]
+		button.add_child(_corner("%d/%d" % [stack.charge, stack.data.charges], Control.PRESET_BOTTOM_RIGHT, 15))
 	elif stack.amount > 1:
-		corner.text = str(stack.amount)
-	button.add_child(corner)
+		button.add_child(_corner("×%d" % stack.amount, Control.PRESET_BOTTOM_RIGHT, 17))
+	button.gui_input.connect(_on_tile_input.bind(button))
+	button.mouse_entered.connect(func() -> void: _hovered = stack)
+	button.mouse_exited.connect(func() -> void: _hovered = null)
 	button.focus_entered.connect(_choose.bind(stack))
+	# Só o teclado e o controle chegam aqui: vão para os botões da ficha.
+	button.pressed.connect(_focus_card)
 	return button
+
+
+func _corner(text: String, corner: Control.LayoutPreset, size: int) -> Label:
+	var label := Label.new()
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_color_override("font_outline_color", Color(0.06, 0.05, 0.03, 0.9))
+	label.set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, 4)
+	if corner == Control.PRESET_BOTTOM_RIGHT:
+		label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	return label
+
+
+func _on_tile_input(event: InputEvent, tile: Button) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return
+	tile.accept_event()
+	if not click.pressed or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return
+	_choose(tile.get_meta("stack"))
+	if click.button_index == MOUSE_BUTTON_LEFT:
+		_use_now(_chosen)
+	else:
+		_show_card(_chosen)
 
 
 func _choose(stack: ItemStack) -> void:
 	_chosen = stack
-	_show_chosen()
+	if is_open or _card.visible:
+		_show_card(stack)
 
 
-func _show_chosen() -> void:
-	for tile in _tiles.get_children() + _mementos.get_children():
-		if tile is Button:
-			tile.self_modulate = MARKED if tile.get_meta("stack") == _chosen else UNMARKED
-	_charges.visible = _chosen != null and _chosen.data.charges > 0
-	_name.text = _chosen.data.name_key if _chosen else ""
-	_description.text = _chosen.data.description_key if _chosen else "BAG_EMPTY"
+func _show_card(stack: ItemStack) -> void:
+	_card.visible = stack != null
+	if stack == null:
+		return
+	_chosen = stack
+	_icon.texture = stack.data.icon
+	_name.text = stack.data.name_key
+	_description.text = stack.data.description_key
+	_charges.visible = stack.data.charges > 0
 	if _charges.visible:
-		_charges.text = tr("BAG_SIPS").format({"left": _chosen.charge, "total": _chosen.data.charges})
+		_charges.text = _charges_text(stack)
 	_update_buttons()
+	_card.reset_size()
+	_put_above(_card, stack)
+
+
+func _charges_text(stack: ItemStack) -> String:
+	return tr("BAG_USES" if stack.data.is_remedy() else "BAG_SIPS").format({"left": stack.charge, "total": stack.data.charges})
+
+
+## O que o clique faz com o item; vazio se ele só serve para guardar.
+func _verb(stack: ItemStack) -> String:
+	if stack == player.inventory.bottle():
+		return "BAG_DRINK"
+	if stack.data.is_food():
+		return "BAG_EAT"
+	if stack.data.is_remedy():
+		return "BAG_USE" if stack.data.venom_relief > 0.0 else "BAG_TREAT"
+	return ""
 
 
 func _update_buttons() -> void:
 	var bag := player.inventory
-	var is_bottle := _chosen != null and _chosen == bag.bottle()
-	var is_food := _chosen != null and _chosen.data.is_food()
-	_use.visible = is_food or is_bottle
-	_use.text = "BAG_DRINK" if is_bottle else "BAG_EAT"
-	_use.disabled = not player.can_use_hands() or is_bottle and _chosen.charge == 0
+	var verb := _verb(_chosen)
+	var is_bottle := _chosen == bag.bottle()
+	_use.visible = verb != ""
+	_use.text = verb
+	_use.disabled = not player.can_use_hands() or is_bottle and _chosen.charge == 0 or _chosen.data.is_remedy() and not player.can_treat(_chosen.data)
 	_fill.visible = is_bottle
 	_fill.disabled = not player.can_fill_bottle()
-	_bundle.visible = _chosen != null and _chosen == bag.find(Inventory.CLOTH) and bag.can_make_bundle()
-	_drop.visible = _chosen != null and not _chosen.data.is_story()
+	_bundle.visible = _chosen == bag.find(Inventory.CLOTH) and bag.can_make_bundle()
+	_drop.visible = not _chosen.data.is_story()
 	_drop.disabled = player.is_occupied()
+
+
+func _mark_tiles() -> void:
+	var is_marked := is_open or _card.visible or _pick_left > 0.0
+	for tile in _item_tiles():
+		var is_chosen: bool = is_marked and tile.get_meta("stack") == _chosen
+		var style: StyleBox = CHOSEN_STYLE if is_chosen else TILE_STYLE
+		if tile.get_theme_stylebox("normal") != style:
+			for state: String in ["normal", "pressed", "focus"]:
+				tile.add_theme_stylebox_override(state, style)
+			tile.add_theme_stylebox_override("hover", CHOSEN_STYLE if is_chosen else HOVER_STYLE)
+
+
+## As setas só acendem quando há mais itens daquele lado.
+func _update_arrows() -> void:
+	var bar := _scroll.get_h_scroll_bar()
+	var room := bar.max_value - bar.page
+	_left.disabled = _scroll.scroll_horizontal <= 0
+	_right.disabled = _scroll.scroll_horizontal >= room - 1.0
+	var has_more := room > 1.0
+	_left.modulate.a = 1.0 if has_more else 0.0
+	_right.modulate.a = 1.0 if has_more else 0.0
+
+
+## Diz o que o clique faz, em cima do item sob o cursor ou escolhido na roda.
+func _update_tip() -> void:
+	var stack: ItemStack = null
+	if _has_cursor():
+		stack = _hovered
+	elif _pick_left > 0.0:
+		stack = _chosen
+	_tip.visible = stack != null and not _card.visible
+	if not _tip.visible:
+		return
+	var verb := _verb(stack)
+	var text := tr(stack.data.name_key)
+	if verb != "":
+		text += "  ·  " + tr(verb)
+	if text != _tip_text.text:
+		_tip_text.text = text
+		_tip.reset_size()
+	_put_above(_tip, stack)
+
+
+## Centra a caixa sobre o quadro do item, sem sair da tela.
+func _put_above(box: Control, stack: ItemStack) -> void:
+	for tile in _item_tiles():
+		if tile.get_meta("stack") == stack:
+			var strip := _strip.get_global_rect()
+			var middle := clampf(tile.get_global_rect().get_center().x, strip.position.x, strip.end.x)
+			var limit := box.get_viewport_rect().size.x - box.size.x - 8.0
+			box.global_position = Vector2(clampf(middle - box.size.x / 2.0, 8.0, limit), strip.position.y - box.size.y - 8.0).round()
 
 
 ## Sem um botão em foco, o teclado e o controle não navegam.
 func _focus_chosen() -> void:
-	if not visible:
+	if not is_open:
 		return
-	for tile in _tiles.get_children() + _mementos.get_children():
-		if tile is Button and tile.get_meta("stack") == _chosen:
+	for tile in _item_tiles():
+		if tile.get_meta("stack") == _chosen:
 			tile.grab_focus()
+
+
+func _focus_card() -> void:
+	for button: Button in [_use, _fill, _bundle, _drop]:
+		if button.visible and not button.disabled:
+			button.grab_focus()
 			return
-	%Close.grab_focus()

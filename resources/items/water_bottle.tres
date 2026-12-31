@@ -11,4 +11,4 @@ description_key = "ITEM_WATER_BOTTLE_DESCRIPTION"
 icon = ExtResource("icon")
 spaces = 2
 charges = 3
-hydration = 15.5
+hydration = 11.7

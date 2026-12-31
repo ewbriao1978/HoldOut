@@ -2,11 +2,12 @@ class_name Lancehead
 extends Animal
 ## Jararaca. Descansa enrolada; se alguém chega perto, arma o bote em S e
 ## vibra a cauda. Só ataca quem fica ou chega mais perto, e depois foge.
+## Na chuva e à noite, sai do canto e rasteja por perto.
 ##
 ## O corpo segue a cabeça: guardamos o caminho por onde ela passou, e cada
 ## osso ocupa um ponto dele. Por isso o corpo serpenteia sem escorregar.
 
-enum State { RESTING, WARNING, STRIKING, FLEEING, COILING, RETURNING }
+enum State { RESTING, WARNING, STRIKING, FLEEING, COILING, RETURNING, PROWLING }
 
 const LENGTH := 1.5
 const BONES := 30
@@ -20,6 +21,8 @@ const FLEE_DISTANCE := 7.0
 ## Raio do território: perto da borda, ela contorna em vez de se afastar mais.
 const TERRITORY := 5.0
 const RIDE := 0.021
+## Até onde ela anda quando sai do canto. Menor que a distância até a trilha.
+const PROWL := 2.5
 
 var state := State.RESTING
 
@@ -42,6 +45,10 @@ var _strikes := 0
 var _coil_center := Vector3.ZERO
 var _coil_radius := 0.0
 var _tongue := 0.0
+var _goal := Vector3.ZERO
+## Tempo até a próxima parada ou o próximo rumo.
+var _prowl_time := 0.0
+var _is_still := false
 
 @onready var _skeleton: Skeleton3D = $Model.find_children("*", "Skeleton3D", true, false)[0]
 @onready var _rattle: AudioStreamPlayer3D = $Rattle
@@ -89,6 +96,10 @@ func _physics_process(delta: float) -> void:
 		State.RESTING:
 			if distance < config.notice_distance:
 				_start_warning()
+			elif is_out():
+				_start_prowling()
+		State.PROWLING:
+			_prowl(distance, delta)
 		State.WARNING:
 			_warn(distance, delta)
 		State.STRIKING:
@@ -131,7 +142,8 @@ func _warn(distance: float, delta: float) -> void:
 		_aim = BonePose.turn(_aim, to_player.normalized(), 1.0 - exp(-7.0 * delta))
 	_calm_time = _calm_time + delta if distance > config.calm_distance else 0.0
 	if _calm_time > 2.5:
-		state = State.RESTING
+		var is_home := _trail[0].distance_to(_home) < 0.5
+		state = State.RESTING if is_home else State.RETURNING
 		_rattle.stop()
 	elif distance < config.attack_distance and _warning_time > config.warning_seconds and _pause <= 0.0:
 		state = State.STRIKING
@@ -190,6 +202,9 @@ func _return(distance: float, delta: float) -> void:
 	if distance < config.notice_distance:
 		_start_warning()
 		return
+	if is_out():
+		_start_prowling()
+		return
 	var to := _home - _trail[0]
 	to.y = 0.0
 	if to.length() > 0.45:
@@ -198,6 +213,32 @@ func _return(distance: float, delta: float) -> void:
 	state = State.COILING
 	_coil_radius = 0.24
 	_coil_center = _trail[0] + _heading.cross(Vector3.UP) * _coil_radius
+
+
+func _start_prowling() -> void:
+	state = State.PROWLING
+	_is_still = true
+	_prowl_time = 0.0
+
+
+## Rasteja sem pressa em volta do canto, com paradas.
+func _prowl(distance: float, delta: float) -> void:
+	if distance < config.notice_distance:
+		_aim = _heading
+		_start_warning()
+		return
+	if not is_out():
+		state = State.RETURNING
+		return
+	_prowl_time -= delta
+	var to := _goal - _trail[0]
+	to.y = 0.0
+	if _prowl_time <= 0.0 or not _is_still and to.length() < 0.3:
+		_is_still = not _is_still
+		_prowl_time = _random.randf_range(2.0, 6.0) if _is_still else 12.0
+		_goal = _home + Vector3.FORWARD.rotated(Vector3.UP, _random.randf() * TAU) * _random.randf_range(1.0, PROWL)
+	elif not _is_still:
+		_crawl(to.normalized(), config.walk_speed, delta)
 
 
 ## Enrola-se de verdade: a cabeça faz uma espiral para dentro.
