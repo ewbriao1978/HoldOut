@@ -60,6 +60,7 @@ godot --headless --path . --script res://tests/test_stamina.gd      # regras da 
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
 godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd   # coleta de itens
+godot --headless --fixed-fps 60 --path . --script res://tests/test_place.gd    # primeira área
 ```
 
 O `--fixed-fps 60` acelera a simulação: o teste joga mais de um minuto em poucos segundos.
@@ -73,6 +74,7 @@ blender --background --python tools/build_provisional_human.py
 python3 tools/build_provisional_sounds.py   # requer numpy
 python3 tools/build_environment_textures.py # requer numpy e Pillow
 blender --background --python tools/build_provisional_environment.py
+godot --headless --path . --script res://tools/build_terrain.gd
 ```
 
 Mude o script e gere de novo, em vez de editar o arquivo `.glb`.

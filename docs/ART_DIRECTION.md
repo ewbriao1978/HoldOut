@@ -25,7 +25,7 @@ O braço se move como uma corrente: o ombro lidera, e braço, cotovelo e punho o
 
 ### Rastejar
 
-O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna empurra e a outra vem arrastada, quase reta. Ombros e bacia giram em sentidos contrários. Duas pernas abertas ao mesmo tempo ou cotovelos altos dão aparência de inseto. A técnica segue a descrição do [Exército dos EUA](https://www.armystudyguide.com/content/SMCT_CTT_Tasks/Skill_Level_1/0713260502-sl1-move-under.shtml), lida em resumo de busca.
+O peso fica nos antebraços. O cotovelo avança com o joelho oposto; uma perna finca o pé e empurra até esticar, enquanto a outra volta à frente erguida. Nenhum apoio desliza. Ombros e bacia giram em sentidos contrários. Duas pernas abertas ao mesmo tempo ou cotovelos altos dão aparência de inseto. A técnica segue a descrição do [Exército dos EUA](https://www.armystudyguide.com/content/SMCT_CTT_Tasks/Skill_Level_1/0713260502-sl1-move-under.shtml), lida em resumo de busca.
 
 **Planejado para o modelo definitivo:**
 

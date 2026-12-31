@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://resources/materials/ground.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/leaf_litter_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/leaf_litter_normal.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/soil_albedo.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/soil_normal.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stone_albedo.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/stone_normal.png" id="7"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/litter_albedo = ExtResource("2")
+shader_parameter/litter_normal = ExtResource("3")
+shader_parameter/soil_albedo = ExtResource("4")
+shader_parameter/soil_normal = ExtResource("5")
+shader_parameter/rock_albedo = ExtResource("6")
+shader_parameter/rock_normal = ExtResource("7")

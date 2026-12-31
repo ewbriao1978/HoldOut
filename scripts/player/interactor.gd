@@ -185,7 +185,10 @@ func _is_reachable(item: PickupItem) -> bool:
 	elif _posture.is_low():
 		highest = config.crouch_reach
 	var height := _height_of(item)
-	if height > highest or height < -0.3 or _flat_offset(item).length() > config.radius:
+	# Em ladeira, o chão sob o item fica mais alto ou mais baixo que os pés.
+	var above_ground := height - _slope_rise(_flat_offset(item))
+	var measured := above_ground if _posture.is_crawling() else height
+	if measured > highest or above_ground < -0.3 or _flat_offset(item).length() > config.radius:
 		return false
 	return _is_path_clear(item, height)
 
@@ -210,13 +213,27 @@ func _is_path_clear(item: PickupItem, height: float) -> bool:
 func _distance_error() -> float:
 	if not is_instance_valid(target):
 		return 0.0
-	var ideal := config.crawl_distance if _posture.is_crawling() else config.arm_distance
+	var ideal := config.arm_distance
+	if _posture.is_crawling():
+		# Deitado, a distância é medida ao longo da ladeira.
+		ideal = config.crawl_distance * _player.get_floor_normal().y
+	else:
+		# Ladeira abaixo, o item fica mais fundo: chega mais perto.
+		ideal += minf(_slope_rise(facing()), 0.0) * config.downhill_approach
 	return _flat_offset(target).length() - ideal
 
 
 func _flat_offset(item: PickupItem) -> Vector3:
 	var offset := item.global_position - _player.global_position
 	return Vector3(offset.x, 0.0, offset.z)
+
+
+## Quanto o chão sobe (ou desce) na direção do item, pela inclinação atual.
+func _slope_rise(offset: Vector3) -> float:
+	if not _player.is_on_floor():
+		return 0.0
+	var normal := _player.get_floor_normal()
+	return -(normal.x * offset.x + normal.z * offset.z) / normal.y
 
 
 func _height_of(item: PickupItem) -> float:

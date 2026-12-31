@@ -34,6 +34,13 @@ var _windup_left := -1.0
 @onready var _capsule: CapsuleShape3D = $Collision.shape
 
 
+## O giro dado na cena passa para o corpo. A câmera já o leu, e o jogador
+## fica sem giro próprio: só o corpo e a câmera giram.
+func _ready() -> void:
+	_body.rotation.y += rotation.y
+	rotation = Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	_denied_time_left = maxf(_denied_time_left - delta, 0.0)
 	var was_on_floor := is_on_floor()
@@ -61,7 +68,9 @@ func _physics_process(delta: float) -> void:
 	if posture.is_crawling():
 		_body.lean_on(get_floor_normal() if is_on_floor() else Vector3.UP, delta)
 	else:
-		_body.lean_on(Vector3.UP, delta)
+		# Ao se abaixar para pegar algo, acompanha metade da ladeira.
+		var bending := interactor.is_reaching() and is_on_floor()
+		_body.lean_on((Vector3.UP + get_floor_normal()).normalized() if bending else Vector3.UP, delta)
 		_body.face(look, config.turn_rate, delta)
 	if is_on_floor() and not was_on_floor and _time_off_floor > 0.2:
 		landed.emit()

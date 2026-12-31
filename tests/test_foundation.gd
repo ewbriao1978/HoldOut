@@ -21,7 +21,7 @@ func _test_main_scene() -> void:
 	var scene := packed.instantiate()
 	_check(scene.has_node("Player"), "a cena principal tem o personagem")
 	_check(scene.has_node("Hud"), "a cena principal tem a interface")
-	_check(scene.has_node("Ground/Collision"), "o chão tem colisão")
+	_check(scene.has_node("FirstArea/Terrain/Ground/Collision"), "o chão tem colisão")
 	scene.free()
 
 

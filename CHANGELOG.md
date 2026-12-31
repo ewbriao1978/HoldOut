@@ -2,6 +2,24 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## 0.5.0 (30/12/2026)
+
+### Adicionado
+
+- Primeira área, com 150 × 150 m (Fase 6A): colinas, mirante, leito do igarapé e limites naturais.
+- Chão com folhas secas, terra e pedra, misturadas por um shader.
+- Gerador do terreno e teste automático que percorre o mapa inteiro.
+
+### Alterado
+
+- O jogo começa na clareira da queda. A área de teste virou uma cena usada só pelos testes.
+- Itens em ladeira: a altura desconta a inclinação, e o personagem se ajusta ao terreno para pegá-los.
+
+### Corrigido
+
+- O corpo não acompanhava o giro inicial do personagem dado na cena.
+- Rastejo: os pés deslizavam 58 cm por ciclo. Agora cada pé finca, empurra e volta à frente fora do chão, e o cotovelo fica no ponto de apoio. A velocidade passou de 0,5 para 0,45 m/s.
+
 ## 0.4.0 (30/12/2026)
 
 ### Adicionado

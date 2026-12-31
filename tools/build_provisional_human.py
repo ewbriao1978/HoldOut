@@ -21,12 +21,12 @@ FPS = 30
 WALK_SPEED = 1.5
 RUN_SPEED = 4.5
 CROUCH_SPEED = 1.0
-CRAWL_SPEED = 0.5
+CRAWL_SPEED = 0.45
 # Duração exata em quadros, para o ciclo fechar sem salto.
 WALK_PERIOD = 26 / FPS
 RUN_PERIOD = 20 / FPS
 CROUCH_PERIOD = 28 / FPS
-CRAWL_PERIOD = 32 / FPS
+CRAWL_PERIOD = 26 / FPS
 # Agachamento antes do pulo e tempo no ar em um pulo de 0,5 m (s).
 JUMP_WINDUP = 0.1
 JUMP_FLIGHT = 0.64
@@ -574,28 +574,58 @@ def pull_and_return(p, duty):
     return value, math.sin(math.pi * t) ** 1.5
 
 
-def leg_stroke(p):
-    """Perna: empurra, fica estendida sendo arrastada e só então se recolhe.
-    Devolve 1 recolhida, 0 estendida."""
-    p %= 1
-    if p < LEG_PUSH:
-        return 1 - p / LEG_PUSH
-    if p < 0.70:
-        return 0.0
-    return smooth((p - 0.70) / 0.30)
-
-
 CRAWL_CYCLE = CRAWL_SPEED * CRAWL_PERIOD  # avanço por ciclo, em metros
-ELBOW_DUTY = 0.62
-LEG_DRAW = 0.15
-LEG_PUSH = LEG_DRAW / CRAWL_CYCLE  # o pé que empurra fica parado no chão
+# Parte do ciclo em que o apoio fica no chão. Nela, o ponto de apoio recua,
+# em relação ao corpo, na velocidade do rastejo: no mundo, fica parado.
+ELBOW_DUTY = 0.60
+LEG_DUTY = 0.54
+LEG_DRAW = CRAWL_CYCLE * LEG_DUTY
+LEG_LIFT = 0.055
+
+
+def plant_elbow(pose, side, target):
+    """Move a escápula até o cotovelo alcançar o ponto pedido no chão.
+
+    O braço tem comprimento fixo; sem isto, o cotovelo erraria o ponto e
+    deslizaria. Entre os giros que servem, fica o menor.
+    """
+    s = 1 if side == "Left" else -1
+    length = (BONES[side + "LowerArm"][0] - BONES[side + "UpperArm"][0]).length
+    base = pose[side + "Shoulder"]
+
+    def cost(ahead, up):
+        pose[side + "Shoulder"] = rot(z=-ahead * s) @ rot(y=-up * s) @ base
+        error = (target - world(pose, side + "UpperArm")[1]).length - length
+        return (error * 1000) ** 2 + 0.004 * (ahead**2 + up**2)
+
+    best, step = (0.0, 0.0), 8.0
+    value = cost(*best)
+    while step > 0.05:
+        options = [(best[0] + i * step, best[1] + j * step) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+        options = [o for o in options if abs(o[0]) <= 32 and abs(o[1]) <= 32]
+        lowest = min(options, key=lambda o: cost(*o))
+        if cost(*lowest) < value - 1e-9:
+            best, value = lowest, cost(*lowest)
+        else:
+            step /= 2
+    cost(*best)
+
+
+def plant_foot(pose, side, toe, pole, bend):
+    """Leva a base dos dedos, que é o que toca o chão, ao ponto pedido."""
+    ankle = toe + Vector((0, -0.10, 0.01))
+    for _ in range(12):
+        reach(pose, side + "UpperLeg", side + "LowerLeg", side + "Foot", ankle, pole,
+              Vector((0, 0, -1)), Vector((1, 0, 0)), 1)
+        pose[side + "Foot"] = rot(x=bend)
+        ankle = ankle + (toe - world(pose, side + "Toes")[1])
 
 
 def prone(phase=None, breath=0.0):
     """De bruços, sobre os antebraços. Com phase, rasteja.
 
-    O cotovelo avança com o joelho oposto. Só uma perna se recolhe por vez,
-    e pouco; a outra vem arrastada. Ombros e bacia giram em sentidos
+    O cotovelo avança com o joelho oposto. As pernas se alternam: uma
+    empurra, fincada no chão, enquanto a outra volta à frente, erguida. Ombros e bacia giram em sentidos
     contrários, o que curva a coluna e aumenta o alcance do braço.
     """
     moving = phase is not None
@@ -618,22 +648,22 @@ def prone(phase=None, breath=0.0):
     for side, s, offset in (("Left", 1, 0.0), ("Right", -1, 0.5)):
         if moving:
             pull, lift = pull_and_return(phase + offset, ELBOW_DUTY)
-            draw = leg_stroke(phase + offset + 0.5)
+            draw, step = pull_and_return(phase + offset + 0.5, LEG_DUTY)
         else:
-            pull, lift, draw = (0.62, 0.0, 0.0) if side == "Left" else (0.45, 0.0, 0.35)
+            pull, lift, draw, step = (0.62, 0.0, 0.1, 0.0) if side == "Left" else (0.45, 0.0, 0.45, 0.0)
         # A escápula acompanha o braço.
         pose[side + "Shoulder"] = rot(y=-(mix(-6, 16, pull) + 5 * lift) * s)
         stance = CRAWL_CYCLE * ELBOW_DUTY
         elbow = Vector(((0.215 + 0.03 * lift) * s, -0.315 - stance * (pull - 0.5), 0.048 + 0.055 * lift))
         hand = elbow + Vector((-0.055 * s, -0.25, -0.006 + 0.012 * lift))
+        plant_elbow(pose, side, elbow)
         forearm_down(pose, side, elbow, hand, curl=34 + 10 * lift)
 
-        foot = Vector(((0.150 + 0.045 * draw) * s, 0.980 - LEG_DRAW * draw, 0.082))
+        # O pé finca, empurra o corpo e só volta à frente fora do chão.
+        toe = Vector((0.165 * s, 1.12 - LEG_DRAW * draw, 0.045 + LEG_LIFT * step))
         # Recolhida, a perna deita de lado; estendida, o joelho volta ao chão.
-        pole = Vector((mix(0.7, 1.0, draw) * s, 0, mix(-0.35, 0.0, draw)))
-        reach(pose, side + "UpperLeg", side + "LowerLeg", side + "Foot", foot, pole,
-              Vector((0, 0, -1)), Vector((1, 0, 0)), 1)
-        pose[side + "Foot"] = rot(x=mix(58, 34, draw))
+        pole = Vector((mix(0.7, 1.0, draw) * s, 0, mix(-0.35, 0.0, draw) + 0.12 * step))
+        plant_foot(pose, side, toe, pole, mix(56, 38, draw))
     return pose
 
 
@@ -768,10 +798,20 @@ def build_picking(armature, crouched):
 
 
 def check_crawl():
-    """Mostra as folgas do rastejo, para achar juntas no chão ou no ar."""
-    for name in ("LeftLowerArm", "LeftHand", "LeftLowerLeg", "LeftFoot", "LeftToes"):
-        heights = [world(prone(i / 32), name)[1].z for i in range(32)]
-        print(f"RASTEJO {name}: {min(heights):.3f} a {max(heights):.3f} m")
+    """Mostra a altura de cada junta e quanto o apoio desliza por ciclo."""
+    for name, duty, offset in (("LeftLowerArm", ELBOW_DUTY, 0.0), ("LeftHand", ELBOW_DUTY, 0.0),
+                               ("LeftToes", LEG_DUTY, 0.5), ("LeftLowerLeg", 0, 0), ("LeftFoot", LEG_DUTY, 0.5)):
+        count = 52
+        points = [world(prone(i / count), name)[1] - Vector((0, CRAWL_CYCLE * i / count, 0)) for i in range(count + 1)]
+        slip = sum((b - a).length for i, (a, b) in enumerate(zip(points, points[1:]))
+                   if (i / count + offset) % 1 + 1 / count <= duty)
+        heights = [p.z for p in points]
+        print(f"RASTEJO {name}: altura {min(heights):.3f} a {max(heights):.3f} m, desliza {slip * 100:.1f} cm")
+    bends = []
+    for i in range(26):
+        pose = prone(i / 26)
+        bends.append(tuple(math.degrees(pose[side + "LowerLeg"].to_quaternion().angle) for side in ("Left", "Right")))
+    print("RASTEJO joelhos:", " ".join(f"{a:.0f}/{b:.0f}" for a, b in bends))
 
 
 def build_animations(armature):
@@ -814,7 +854,7 @@ def build_animations(armature):
                                pitch=(0, 30), foot_y=(-0.17, 0.17)), 28)
 
     add_animation(armature, "crouch_idle-loop", cycle(lambda p: crouched(1.4 * math.sin(2 * math.pi * p)), 3.2, 16))
-    add_animation(armature, "crawl-loop", cycle(prone, CRAWL_PERIOD, 32))
+    add_animation(armature, "crawl-loop", cycle(prone, CRAWL_PERIOD, 26))
     add_animation(armature, "crawl_idle-loop", cycle(lambda p: prone(breath=1.5 * math.sin(2 * math.pi * p)), 3.2, 16))
     add_animation(armature, "lie_down", grounded([(0.0, crouched()), (0.17, kneeling()), (0.35, all_fours()), (0.5, all_fours()), (0.9, prone())]))
     add_animation(armature, "get_up", grounded([(0.0, prone()), (0.4, all_fours()), (0.55, all_fours()), (0.73, kneeling()), (0.9, crouched())]))

@@ -15,7 +15,7 @@ Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda 
 | Andar | 1,5 m/s | Sim | Recupera |
 | Correr | 4,5 m/s | Sim | Gasta 12/s |
 | Agachado | 1,0 m/s | Não; o botão levanta | Recupera |
-| Rastejando | 0,5 m/s | Não; o botão levanta | Recupera pela metade |
+| Rastejando | 0,45 m/s | Não; o botão levanta | Recupera pela metade |
 
 **Proposta de comportamento:**
 

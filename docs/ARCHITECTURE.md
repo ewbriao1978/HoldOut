@@ -3,9 +3,15 @@
 ## Estado atual
 
 ```text
-Main                          scenes/main/main.tscn
-├── WorldEnvironment, Sun, Ground
-├── TestArea                  scenes/world/test_area.tscn
+Main                          scenes/main/main.tscn, herda de level.tscn
+├── WorldEnvironment, Sun
+├── FirstArea                 scenes/world/first_area.tscn
+│   ├── Terrain               assets/terrain/terrain.scn, gerado por script
+│   │   ├── Ground            colisão: HeightMapShape3D
+│   │   ├── Chunk_0_0 ...     malha visível, em 25 blocos de 40 m
+│   │   └── Boulders          rochas, cada uma com sua colisão
+│   ├── River                 superfície provisória do rio
+│   └── Trees, Items
 ├── Player                    scenes/player/player.tscn
 ├── Hud                       scenes/ui/hud.tscn
 └── Interface                 título e controles, provisórios
@@ -25,6 +31,27 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
         └── Arm (SpringArm3D) encurta perto de obstáculos
             └── Camera
 ```
+
+### Cenas herdadas
+
+`scenes/main/level.tscn` tem o que todo lugar precisa: céu, sol, jogador e interface. Duas cenas herdam dela e acrescentam só o mundo:
+
+- `main.tscn`, o jogo, com a primeira área;
+- `scenes/world/test_level.tscn`, com chão plano e a área de teste, usada pelos testes.
+
+Uma mudança em `level.tscn` vale para as duas. No editor, crie outra com **Cena > Nova cena herdada**.
+
+### Terreno
+
+`tools/build_terrain.gd` calcula a altura de cada metro do mapa e grava `terrain.scn`. A mesma tabela de alturas gera a malha visível e a colisão, por isso os pés tocam o chão que se vê. A cor de cada vértice diz ao shader `ground.gdshader` quanto usar de terra, pedra e umidade.
+
+Para mudar o relevo:
+
+1. Altere as constantes do script, como `STREAM`, `TRAIL` e `LOOKOUT`.
+2. Gere de novo com `godot --headless --path . --script res://tools/build_terrain.gd`.
+3. Rode `test_place.gd`. Ele acusa objetos fora do chão, caminhos interrompidos e saídas no limite, inclusive pulando de uma rocha para outra.
+
+Não edite `terrain.scn` à mão: a próxima geração apaga a mudança. Árvores e itens ficam em `first_area.tscn`, que o gerador não toca.
 
 ### O caminho de um pulo
 
@@ -140,6 +167,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal e traduções |
 | `test_stamina.gd` | Regras da stamina, isoladas |
+| `test_place.gd` | Primeira área: caminhos, limites, ladeiras e apoio dos objetos |
 | `test_pickup.gd` | Escolha, destaque, alturas, obstáculos e interrupções da coleta |
 | `test_posture.gd` | Agachar, rastejar, passagens baixas, paredes e rampas |
 | `test_player.gd` | Movimento, pulo, aviso, degraus, rampas e câmera, com comandos simulados |

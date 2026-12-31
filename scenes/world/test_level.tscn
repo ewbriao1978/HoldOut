@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/level.tscn" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/world/test_area.tscn" id="test_area"]
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.25, 0.3, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+material = SubResource("GroundMaterial")
+size = Vector2(150, 150)
+
+[sub_resource type="WorldBoundaryShape3D" id="GroundShape"]
+
+[node name="TestLevel" instance=ExtResource("level")]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="TestArea" parent="." instance=ExtResource("test_area")]
+
+[node name="Player" parent="."]
+position = Vector3(0, 0, 5)

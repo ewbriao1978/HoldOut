@@ -1,5 +1,5 @@
 extends SceneTree
-## Testa agachar e rastejar na cena principal, com comandos simulados.
+## Testa agachar e rastejar na área de teste, com comandos simulados.
 ## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd
 
 const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"jump", &"crouch", &"crawl"]
@@ -19,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	var main := (load("res://scenes/world/test_level.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	await physics_frame
 	_player = main.get_node("Player")
@@ -49,8 +49,9 @@ func _test_crawl_technique() -> void:
 	var bend := func(side: String) -> float:
 		var thigh: Vector3 = point.call(side + "LowerLeg") - point.call(side + "UpperLeg")
 		return rad_to_deg(thigh.angle_to(point.call(side + "Foot") - point.call(side + "LowerLeg")))
-	var both := 0.0
+	# Quanto a outra perna dobra quando esta está no ponto mais recolhido.
 	var most := 0.0
+	var other := 0.0
 	var elbow := 0.0
 	var opposite := true
 	player.play("crawl")
@@ -58,14 +59,15 @@ func _test_crawl_technique() -> void:
 		player.seek(player.current_animation_length * i / 32.0, true)
 		var left: float = bend.call("Left")
 		var right: float = bend.call("Right")
-		both = maxf(both, minf(left, right))
-		most = maxf(most, maxf(left, right))
+		if maxf(left, right) > most:
+			most = maxf(left, right)
+			other = minf(left, right)
 		elbow = maxf(elbow, maxf(point.call("LeftLowerArm").y, point.call("RightLowerArm").y))
 		# Com uma perna bem recolhida, o cotovelo do outro lado está à frente.
 		var ahead: float = point.call("LeftLowerArm").z - point.call("RightLowerArm").z
-		if left > 60.0 and ahead > 0.0 or right > 60.0 and ahead < 0.0:
+		if left > 75.0 and ahead > 0.0 or right > 75.0 and ahead < 0.0:
 			opposite = false
-	_check(most > 60.0 and both < 45.0, "ao rastejar, só uma perna se recolhe por vez (%d° e no máximo %d° nas duas)" % [most, both])
+	_check(most > 75.0 and other < 45.0, "ao rastejar, uma perna se recolhe com a outra estendida (%d° e %d°)" % [most, other])
 	_check(elbow < 0.13, "ao rastejar, os cotovelos ficam perto do chão (até %.2f m)" % elbow)
 	_check(opposite, "ao rastejar, o cotovelo avança com o joelho oposto")
 
@@ -94,6 +96,39 @@ func _test_crouch() -> void:
 	_check_near(_camera_height(), 1.55, 0.05, "a câmera sobe ao levantar")
 
 
+## Mede um ciclo: cada apoio finca no chão, sem deslizar, e depois se ergue.
+func _check_grip(label: String) -> void:
+	var skeleton := _skeleton()
+	var bones: Array[String] = ["LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftToes", "RightToes"]
+	var paths: Dictionary[String, PackedVector3Array] = {}
+	var animation: AnimationPlayer = _player.get_node("Body/Model").find_child("AnimationPlayer")
+	var frames := roundi(animation.current_animation_length / absf(animation.speed_scale) * 60.0)
+	for i in frames + 1:
+		await physics_frame
+		await process_frame
+		for bone in bones:
+			var point := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+			paths.get_or_add(bone, PackedVector3Array()).append(point)
+	var worst := 0.0
+	var least := 1.0
+	var most := 0.0
+	for bone in bones:
+		var lowest := INF
+		for point in paths[bone]:
+			lowest = minf(lowest, point.y)
+		var slip := 0.0
+		var contact := 0
+		for i in range(1, frames + 1):
+			if paths[bone][i].y < lowest + 0.012:
+				slip += paths[bone][i].distance_to(paths[bone][i - 1])
+				contact += 1
+		worst = maxf(worst, slip)
+		least = minf(least, float(contact) / frames)
+		most = maxf(most, float(contact) / frames)
+	_check(worst < 0.08, "%s, nenhum apoio desliza no chão (no máximo %.1f cm por ciclo)" % [label, worst * 100.0])
+	_check(least > 0.4 and most < 0.8, "%s, cada apoio finca e depois se ergue (no chão de %d%% a %d%% do ciclo)" % [label, least * 100, most * 100])
+
+
 func _test_crawl() -> void:
 	await _place(FLAT)
 	await _tap("crawl")
@@ -110,6 +145,7 @@ func _test_crawl() -> void:
 	await _wait(1.6)
 	_check_near(_speed(), _posture.config.crawl_speed, 0.05, "rasteja na velocidade definida")
 	_check(_animation() == "crawl", "usa a animação de rastejar")
+	await _check_grip("ao rastejar")
 	_check(_top_bone() < 0.6, "deitado, a cabeça fica baixa (%.2f m)" % _top_bone())
 	var lowest := 1.0
 	for i in 90:
@@ -122,6 +158,7 @@ func _test_crawl() -> void:
 	var facing := _body().rotation.y
 	Input.action_press("move_back")
 	await _wait(1.5)
+	await _check_grip("ao recuar")
 	_check(_player.velocity.z > 0.4 and absf(angle_difference(facing, _body().rotation.y)) < 0.1, "recua sem se virar")
 	_release()
 	_player.stamina._set_value(40.0)

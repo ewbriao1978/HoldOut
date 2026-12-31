@@ -6,7 +6,7 @@ extends Node3D
 const WALK_ANIMATION_SPEED := 1.5
 const RUN_ANIMATION_SPEED := 4.5
 const CROUCH_ANIMATION_SPEED := 1.0
-const CRAWL_ANIMATION_SPEED := 0.5
+const CRAWL_ANIMATION_SPEED := 0.45
 const BLEND := 0.18
 ## Passagem entre em pé e agachado, em segundos.
 const CROUCH_BLEND := 0.3
@@ -112,8 +112,9 @@ func _update_animation() -> void:
 	elif _one_shot_left > 0.0:
 		return
 	elif _posture.is_crawling():
-		# Negativa ao recuar: a animação toca de trás para a frente.
-		var advance := _player.velocity.dot(forward())
+		# Avanço real, medido ao longo da ladeira, para os apoios não deslizarem.
+		# Negativo ao recuar: a animação toca de trás para a frente.
+		var advance := _player.get_real_velocity().dot(global_basis.z)
 		if absf(advance) < 0.05:
 			_play("crawl_idle", 1.0)
 		else:

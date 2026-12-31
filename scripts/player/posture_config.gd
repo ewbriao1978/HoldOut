@@ -10,7 +10,7 @@ extends Resource
 
 @export_group("Velocidade (m/s)")
 @export var crouch_speed := 1.0
-@export var crawl_speed := 0.5
+@export var crawl_speed := 0.45
 
 @export_group("Rastejar")
 ## Distância, em metros, entre o centro do corpo e a cabeça.

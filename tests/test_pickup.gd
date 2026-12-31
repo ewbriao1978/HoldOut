@@ -1,5 +1,5 @@
 extends SceneTree
-## Testa a escolha, o destaque e a coleta de itens na cena principal.
+## Testa a escolha, o destaque e a coleta de itens na área de teste.
 ## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd
 
 const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"run", &"jump", &"crouch", &"crawl", &"interact"]
@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	_main = (load("res://scenes/world/test_level.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	await physics_frame
 	_player = _main.get_node("Player")

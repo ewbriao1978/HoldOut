@@ -24,6 +24,8 @@ extends Resource
 ## Distância ideal, em metros, entre o corpo e o item.
 @export var arm_distance := 0.57
 @export var crawl_distance := 0.82
+## Quanto se aproxima a mais, em metros, para cada metro de queda por metro andado.
+@export var downhill_approach := 0.45
 ## Erro aceito na distância, em metros.
 @export var tolerance := 0.06
 @export var give_up_time := 1.6

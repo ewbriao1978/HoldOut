@@ -12,8 +12,8 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 5A | Andar, correr e pular | Concluída |
 | 5B | Agachar e rastejar | Concluída |
 | 5C | Pegar um item | Concluída |
-| 6A | Lugar: terreno | Autorizada, em andamento |
-| 6B | Lugar: floresta | Planejada, não autorizada |
+| 6A | Lugar: terreno | Concluída |
+| 6B | Lugar: floresta | Em andamento |
 | 6C | Lugar: igarapé | Planejada, não autorizada |
 | 6D | Lugar: clareira do acidente | Planejada, não autorizada |
 
@@ -58,7 +58,7 @@ O plano foi aprovado em 30/12/2026. Cada etapa ainda precisa de autorização pr
 
 **Objetivo:** trocar a área de teste por um primeiro pedaço da região, de 150 × 150 m, que dê vontade de explorar e rode a 30 FPS estáveis. O mapa está no [GDD](GDD.md#primeira-área).
 
-O lugar terá uma cena própria. A área de teste continua existindo em uma cena separada, porque os testes automáticos dependem dela.
+O lugar tem uma cena própria. A área de teste continua existindo em uma cena separada, porque os testes automáticos dependem dela.
 
 ### 6A. Terreno
 
@@ -89,7 +89,7 @@ Pronta quando:
 
 Pronta quando:
 
-- a água acompanha o leito, sem falhas nas margens;
+- a água acompanha o leito, sem falhas nas margens, e some entre as pedras do dique, na foz;
 - atravessar reduz a velocidade, e o personagem não rasteja dentro da água;
 - o desempenho da 6B se mantém.
 

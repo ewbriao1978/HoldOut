@@ -105,6 +105,8 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 | [Terrain3D 1.1](https://github.com/TokisanGames/Terrain3D/releases/tag/v1.1.0-stable) | Escultura e pintura no editor, níveis de detalhe e vegetação; licença MIT; aceita o Godot 4.8 | Extensão externa em C++, que precisa acompanhar cada versão do Godot; mais do que esta área pede |
 | Malha única feita no Blender | Usa o fluxo atual | Ajustes lentos; pior divisão em blocos |
 
+**Limite:** um ponto de altura por metro; detalhes menores vêm das texturas e das rochas.
+
 **Reavaliar** se o mapa passar de cerca de 500 × 500 m ou se esculpir à mão fizer falta.
 
 ## Aprovadas em 30/12/2026

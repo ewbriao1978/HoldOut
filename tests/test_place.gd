@@ -1,0 +1,406 @@
+extends SceneTree
+## Testa a primeira área: caminhos, limites, ladeiras e apoio dos objetos.
+## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_place.gd
+
+const STONE := preload("res://scenes/items/stone.tscn")
+const CELL := 0.5
+## Alcance vertical generoso, em metros: pulo e degrau somados.
+const CLIMB := 0.85
+const HALF := 100.0
+const CLEARING := Vector2(-42, 46)
+const STREAM := Vector2(-14, 24)
+const SHELTER := Vector2(12, -60)
+const LOOKOUT := Vector2(-54, 0)
+
+var _failures := 0
+var _main: Node
+var _player: Player
+var _space: PhysicsDirectSpaceState3D
+var _reached := {}
+var _floors := {}
+var _fits := {}
+var _probe := CapsuleShape3D.new()
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await physics_frame
+	await physics_frame
+	_player = _main.get_node("Player")
+	_space = _player.get_world_3d().direct_space_state
+
+	var looking := Vector3.FORWARD.rotated(Vector3.UP, _rig().yaw)
+	_check((_player.get_node("Body") as PlayerBody).forward().dot(looking) > 0.99, "o jogo começa com o corpo e a câmera na mesma direção")
+	_test_surface()
+	_test_objects()
+	_probe.radius = 0.25
+	_probe.height = 1.2
+	_test_steepness()
+	_test_reach()
+	await _test_walk()
+	await _test_edges()
+	await _test_slopes()
+
+	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
+	OS.delay_msec(100)
+	_main.free()
+	await process_frame
+	quit(0 if _failures == 0 else 1)
+
+
+## A malha visível e a colisão precisam coincidir.
+func _test_surface() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 3
+	var worst := 0.0
+	var chunks := {}
+	for i in 1500:
+		var p := Vector2(random.randf_range(-99, 99), random.randf_range(-99, 99))
+		var hit := _ground_hit(p, "Ground")
+		var column := floori((p.x + HALF) / 40.0)
+		var row := floori((p.y + HALF) / 40.0)
+		var chunk: MeshInstance3D = _main.get_node("FirstArea/Terrain/Chunk_%d_%d" % [column, row])
+		if not chunks.has(chunk):
+			chunks[chunk] = (chunk.mesh as ArrayMesh).surface_get_arrays(0)
+		worst = maxf(worst, absf(_mesh_height(chunks[chunk], p - Vector2(chunk.position.x, chunk.position.z)) - hit.position.y))
+	_check(worst < 0.01, "o chão visível coincide com a colisão (erro máximo de %.1f cm)" % (worst * 100.0))
+
+
+func _mesh_height(arrays: Array, local: Vector2) -> float:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var x := clampi(floori(local.x), 0, 39)
+	var z := clampi(floori(local.y), 0, 39)
+	var f := local - Vector2(x, z)
+	var a := vertices[z * 41 + x].y
+	var b := vertices[z * 41 + x + 1].y
+	var c := vertices[(z + 1) * 41 + x].y
+	var d := vertices[(z + 1) * 41 + x + 1].y
+	return a + (b - a) * f.x + (c - a) * f.y if f.x + f.y < 1.0 else d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y)
+
+
+func _test_objects() -> void:
+	var worst := 0.0
+	for item: Node3D in _main.get_node("FirstArea/Items").get_children():
+		worst = maxf(worst, absf(item.position.y - _ground_hit(_flat(item.position)).position.y - 0.05))
+	_check(worst < 0.08, "os itens estão apoiados no chão")
+	worst = 0.0
+	for tree: Node3D in _main.get_node("FirstArea/Trees").get_children():
+		worst = maxf(worst, absf(tree.position.y - _ground_hit(_flat(tree.position), "Ground").position.y + 0.12))
+	_check(worst < 0.05, "as árvores estão plantadas no chão")
+
+
+## Percorre o mapa inteiro a partir da queda. Perto dos limites, além de
+## andar, tenta saltos com corrida para todos os lados, inclusive de uma
+## rocha para outra. O alcance usado é maior que o do personagem.
+func _test_reach() -> void:
+	var start := Vector2i((CLEARING / CELL).round())
+	var queue: Array[Vector2i] = [start]
+	_reached[start] = _floor(start).position.y
+	var leap := ceili(_player.config.run_speed * _player.jump_duration() / CELL) + 1
+	var escaped := Vector2.INF
+	var leaps := 0
+	var from := {}
+	while not queue.is_empty() and escaped == Vector2.INF:
+		var cell: Vector2i = queue.pop_back()
+		var height: float = _reached[cell]
+		var found: Array[Vector2i] = []
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if _can_stand(cell + step, height):
+				found.append(cell + step)
+		var p := Vector2(cell) * CELL
+		if absf(p.x) > 62.0 or p.y < -58.0 or p.y > 62.0:
+			for i in 16:
+				var direction := Vector2.from_angle(i * TAU / 16.0)
+				for distance in range(1, leap + 1):
+					var landing := cell + Vector2i((direction * distance).round())
+					var hit := _floor(landing)
+					if hit.is_empty() or hit.position.y - height > CLIMB:
+						break
+					if _can_stand(landing, height):
+						found.append(landing)
+						leaps += 1
+		for next in found:
+			if _reached.has(next):
+				continue
+			_reached[next] = _floor(next).position.y
+			from[next] = cell
+			queue.append(next)
+			var at := Vector2(next) * CELL
+			if absf(at.x) > 82.0 or at.y < -78.0 or at.y > 80.0:
+				escaped = at
+				# Mostra as subidas do trajeto, para localizar a falha no terreno.
+				print("    saída em %s" % at)
+				while from.has(next):
+					var rise: float = _reached[next] - _reached[from[next]]
+					if absf((Vector2(next) * CELL).y) > 62.0 and rise > 0.3:
+						print("    de %s sobe %.2f m até %s (%s)" % [Vector2(from[next]) * CELL, rise, Vector2(next) * CELL, _floor(next).collider.name])
+					next = from[next]
+				break
+	_check(escaped == Vector2.INF, "nenhuma borda deixa sair do mapa, nem com saltos (%d pousos testados)" % leaps)
+	for place: Array in [["ao igarapé", STREAM], ["ao abrigo", SHELTER], ["ao mirante", LOOKOUT]]:
+		_check(_reached.has(Vector2i((place[1] / CELL).round())), "há caminho da queda %s" % place[0])
+	var area := _reached.size() * CELL * CELL
+	_check(area > 15000.0, "a área livre é ampla (%.0f m²)" % area)
+
+
+func _floor(cell: Vector2i) -> Dictionary:
+	if not _floors.has(cell):
+		_floors[cell] = _ground_hit(Vector2(cell) * CELL)
+	return _floors[cell]
+
+
+## Há piso firme ali, ao alcance de um pulo, e o corpo cabe em cima dele?
+func _can_stand(cell: Vector2i, from_height: float) -> bool:
+	if _reached.has(cell):
+		return false
+	var hit := _floor(cell)
+	if hit.is_empty() or hit.position.y - from_height > CLIMB:
+		return false
+	if not _fits.has(cell):
+		var fits: bool = hit.normal.angle_to(Vector3.UP) <= deg_to_rad(46.0)
+		if fits:
+			var query := PhysicsShapeQueryParameters3D.new()
+			query.shape = _probe
+			query.collision_mask = 1
+			query.transform.origin = hit.position + Vector3.UP * (_probe.height / 2.0 + 0.35)
+			fits = _space.intersect_shape(query, 1).is_empty()
+		_fits[cell] = fits
+	return _fits[cell]
+
+
+## Cada limite tem, em toda a extensão, um trecho com mais de 60 graus.
+func _test_steepness() -> void:
+	for side: Array in [
+		["norte", Vector2(0, -1), 60.0, 85.0], ["leste", Vector2(1, 0), 62.0, 85.0],
+		["oeste", Vector2(-1, 0), 62.0, 85.0], ["sul", Vector2(0, 1), 66.0, 79.0],
+	]:
+		var lowest := 90.0
+		var where := 0.0
+		for along in range(-70, 71):
+			var steepest := 0.0
+			var distance: float = side[2]
+			while distance < side[3]:
+				var p: Vector2 = side[1] * distance + (side[1] as Vector2).orthogonal().abs() * (along + 0.3)
+				steepest = maxf(steepest, rad_to_deg(_ground_hit(p, "Ground").normal.angle_to(Vector3.UP)))
+				distance += 0.2
+			if steepest < lowest:
+				lowest = steepest
+				where = along
+		_check(lowest > 60.0, "o limite %s tem mais de 60° (mínimo de %.0f°, na posição %.0f)" % [side[0], lowest, where])
+
+
+## Anda de verdade, só com o comando de avançar, da queda ao abrigo.
+func _test_walk() -> void:
+	var route: Array[Vector2] = [Vector2(-31, 36), Vector2(-20, 27), Vector2(-9, 21), Vector2(2, 12), Vector2(8, -6), Vector2(4, -26), Vector2(10, -46), SHELTER]
+	await _place(CLEARING)
+	var steepest := 0.0
+	var arrived := 0
+	var clipped := 0
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	for goal in route:
+		for i in 1500:
+			var to := goal - _flat(_player.global_position)
+			if to.length() < 1.0:
+				arrived += 1
+				break
+			_rig().yaw = atan2(-to.x, -to.y)
+			await physics_frame
+			if _player.is_on_floor():
+				steepest = maxf(steepest, rad_to_deg(_player.get_floor_normal().angle_to(Vector3.UP)))
+			var camera := (_rig().get_node("Pitch/Arm/Camera") as Node3D).global_position
+			if camera.y < _ground_hit(_flat(camera), "Ground").position.y:
+				clipped += 1
+	_release()
+	_check(arrived == route.size(), "o personagem vai a pé da queda ao abrigo (%d de %d trechos)" % [arrived, route.size()])
+	_check(steepest <= 30.0, "o caminho tem no máximo 30° (%.0f°)" % steepest)
+	_check(clipped == 0, "a câmera nunca entra no chão")
+
+
+## Corre e pula contra os limites, com fôlego cheio, ao longo de cada um.
+func _test_edges() -> void:
+	var pushes: Array[Array] = []
+	for along in range(-64, 69, 22):
+		pushes.append(["norte", Vector2(along, -61), Vector2(0, -1)])
+		pushes.append(["leste", Vector2(64, along * 0.85), Vector2(1, 0)])
+		pushes.append(["oeste", Vector2(-65, along * 0.85), Vector2(-1, 0)])
+	for along in range(-66, 69, 6):
+		pushes.append(["sul", Vector2(along, 66), Vector2(0, 1)])
+	for i in 5:
+		pushes.append(["foz", Vector2(18.0 + i * 3.0, 67), Vector2(0, 1)])
+	var jumps := [0]
+	var count := func() -> void: jumps[0] += 1
+	_player.jumped.connect(count)
+	var held := 0
+	var weak := 0
+	for push in pushes:
+		await _place(push[1])
+		jumps[0] = 0
+		_rig().yaw = atan2(-push[2].x, -push[2].y)
+		Input.action_press("move_forward")
+		Input.action_press("run")
+		for i in 240:
+			if i % 50 < 2:
+				_player.stamina.value = _player.stamina.config.maximum
+				Input.action_press("jump")
+			else:
+				Input.action_release("jump")
+			await physics_frame
+		_release()
+		held += int(_is_inside(push[0]))
+		weak += int(jumps[0] < 3)
+	_player.jumped.disconnect(count)
+	_check(held == pushes.size(), "correr e pular não atravessa nenhum limite (%d de %d tentativas)" % [held, pushes.size()])
+	_check(weak == 0, "em cada tentativa houve pulos de verdade")
+
+	held = 0
+	for i in 7:
+		await _place(Vector2(17.0 + i * 2.2, 69.5), PI)
+		await _tap(&"crawl")
+		await _wait(1.0)
+		Input.action_press("move_forward")
+		await _wait(9.0)
+		_release()
+		held += int(_is_inside("foz, rastejando"))
+	_check(held == 7, "rastejar entre as pedras da foz também não leva ao rio (%d de 7)" % held)
+
+
+func _is_inside(side: String) -> bool:
+	var p := _player.global_position
+	if absf(p.x) > 80.0 or p.z < -77.0 or p.z > 78.0 or p.y < -3.0:
+		print("    passou pelo limite %s, em %s" % [side, p])
+		return false
+	return true
+
+
+func _test_slopes() -> void:
+	for wanted: float in [15.0, 28.0]:
+		var spot := _find_slope(wanted)
+		if spot == Vector2.INF:
+			_check(false, "existe uma ladeira de %d° para testar" % wanted)
+			continue
+		var uphill := -_flat(_ground_hit(spot).normal).normalized()
+		await _place(spot)
+		var before := _player.global_position
+		await _wait(2.0)
+		_check(_player.global_position.distance_to(before) < 0.03, "parado em %d°, não escorrega" % wanted)
+		for side: Array in [["acima", uphill], ["abaixo", -uphill], ["ao lado", uphill.orthogonal()]]:
+			await _pick(spot, side[1], "%s em %d°" % [side[0], wanted], &"")
+		await _pick(spot, -uphill, "agachado, abaixo em %d°" % wanted, &"crouch")
+		await _pick(spot, uphill, "rastejando para cima em %d°" % wanted, &"crawl")
+		await _pick(spot, -uphill, "rastejando para baixo em %d°" % wanted, &"crawl")
+		await _crawl(spot, uphill, wanted)
+
+
+func _pick(spot: Vector2, direction: Vector2, label: String, posture: StringName) -> void:
+	var at := spot + direction * 1.0
+	var item: PickupItem = STONE.instantiate()
+	item.position = _ground_hit(at).position + Vector3.UP * 0.04
+	_main.add_child(item)
+	await _place(spot, atan2(-direction.x, -direction.y))
+	if posture:
+		await _tap(posture)
+		await _wait(1.2)
+	var error := [9.0]
+	var measure := func(taken: PickupItem) -> void:
+		error[0] = (_player.find_child("Palm", true, false) as Node3D).global_position.distance_to(taken.global_position)
+	_player.interactor.grabbed.connect(measure)
+	await _tap(&"interact")
+	await _wait(3.2)
+	_player.interactor.grabbed.disconnect(measure)
+	_check(not is_instance_valid(item) and error[0] < 0.08, "pega um item %s (mão a %.0f cm)" % [label, error[0] * 100.0])
+	if is_instance_valid(item):
+		item.free()
+
+
+func _crawl(spot: Vector2, direction: Vector2, slope: float) -> void:
+	await _place(spot, atan2(-direction.x, -direction.y))
+	await _tap(&"crawl")
+	await _wait(1.2)
+	var before := _player.global_position
+	Input.action_press("move_forward")
+	await _wait(2.0)
+	_release()
+	var moved := _player.global_position.distance_to(before)
+	_check(_player.posture.is_crawling() and moved > 0.5, "rasteja ladeira acima em %d° (%.2f m em 2 s, a partir de %s)" % [slope, moved, spot])
+
+
+## Procura, na área alcançável, um trecho de inclinação regular.
+func _find_slope(degrees: float) -> Vector2:
+	for cell: Vector2i in _reached:
+		var p := Vector2(cell) * CELL
+		if absf(p.x) > 62.0 or absf(p.y) > 58.0:
+			continue
+		var even := true
+		for offset: Vector2 in [Vector2.ZERO, Vector2(1.2, 0), Vector2(-1.2, 0), Vector2(0, 1.2), Vector2(0, -1.2)]:
+			var hit := _ground_hit(p + offset)
+			if absf(rad_to_deg(hit.normal.angle_to(Vector3.UP)) - degrees) > 3.5 or hit.collider.name != "Ground":
+				even = false
+				break
+		if even:
+			return p
+	return Vector2.INF
+
+
+## O primeiro sólido de cima para baixo; com only, ignora os outros corpos.
+func _ground_hit(p: Vector2, only := "") -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 80, p.y), Vector3(p.x, -30, p.y), 1)
+	var hit := _space.intersect_ray(query)
+	while only and not hit.is_empty() and hit.collider.name != only:
+		query.exclude = query.exclude + [hit.rid]
+		hit = _space.intersect_ray(query)
+	return hit
+
+
+func _place(p: Vector2, yaw := 0.0) -> void:
+	_release()
+	if _player.interactor.is_busy():
+		_player.interactor.cancel()
+	if _player.posture.is_low():
+		_player.posture._set_kind(Posture.Kind.STANDING)
+		_player.posture.transition_left = 0.0
+	_player.global_position = _ground_hit(p).position + Vector3.UP * 0.02
+	_player.velocity = Vector3.ZERO
+	_player.stamina.value = _player.stamina.config.maximum
+	_player.reset_physics_interpolation()
+	(_player.get_node("Body") as Node3D).rotation = Vector3(0, yaw + PI - _player.rotation.y, 0)
+	_rig().yaw = yaw
+	_rig().pitch = -0.3
+	await _wait(0.6)
+
+
+func _flat(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await physics_frame
+	await physics_frame
+	Input.action_release(action)
+	await physics_frame
+
+
+func _release() -> void:
+	for action: StringName in [&"move_forward", &"run", &"jump", &"crawl", &"interact"]:
+		Input.action_release(action)
+
+
+func _wait(seconds: float) -> void:
+	for i in roundi(seconds * 60.0):
+		await physics_frame
+
+
+func _rig() -> CameraRig:
+	return _player.get_node("CameraRig")
+
+
+func _check(condition: bool, description: String) -> void:
+	print("%s %s" % ["[ok]" if condition else "[FALHA]", description])
+	if not condition:
+		_failures += 1

@@ -1,5 +1,5 @@
 extends SceneTree
-## Joga na cena principal com comandos simulados e mede o resultado.
+## Joga na área de teste com comandos simulados e mede o resultado.
 ## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd
 
 const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"run", &"jump", &"crouch", &"crawl"]
@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	var main := (load("res://scenes/world/test_level.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	await physics_frame
 	_player = main.get_node("Player")

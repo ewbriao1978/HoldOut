@@ -1,4 +1,4 @@
-"""Gera as texturas provisórias de casca, pedra e folhas.
+"""Gera as texturas provisórias de casca, pedra, folhas e chão.
 
 Uso, na pasta do projeto (requer numpy e Pillow):
     python3 tools/build_environment_textures.py
@@ -131,7 +131,47 @@ def frond():
     save_cutout("palm_frond", (256, 1024), (62, 92, 38), paint)
 
 
+def soil():
+    size = 1024
+    height = noise(size, 7, 7, 2.0) * 0.55 + noise(size, 60, 60, 1.3) * 0.45
+    color = blend((0.15, 0.105, 0.065), (0.36, 0.265, 0.17), height)
+    pebbles = np.clip((noise(size, 90, 90, 2.6) - 0.80) * 9, 0, 1)
+    save_surface("soil", np.clip(height + pebbles * 0.25, 0, 1), blend(color, (0.42, 0.37, 0.30), pebbles * 0.6), 6)
+
+
+def leaf_litter():
+    """Folhas secas em camadas. Cada folha é repetida nas bordas, para não haver emenda."""
+    size = 1024
+    base = noise(size, 12, 12, 1.8)
+    color = Image.fromarray((blend((0.09, 0.065, 0.04), (0.20, 0.145, 0.085), base) * 255).astype("uint8"))
+    height = Image.fromarray((base * 50).astype("uint8"))
+    paint, relief = ImageDraw.Draw(color), ImageDraw.Draw(height)
+    tones = ((96, 66, 38), (118, 84, 48), (80, 54, 33), (134, 104, 64), (70, 58, 36), (92, 92, 48))
+    count = 1500
+    for i in range(count):
+        x, y = random.uniform(0, size, 2)
+        length = random.uniform(38, 92)
+        layer = i / count
+        shade = random.uniform(0.6, 1.0) * (0.55 + 0.45 * layer)
+        tone = tuple(int(c * shade) for c in tones[random.integers(len(tones))])
+        shape = leaf_shape((0, 0), random.uniform(0, math.tau), length, length * random.uniform(0.15, 0.26), random.uniform(-0.5, 0.5))
+        level = int(60 + 150 * layer + random.uniform(-20, 20))
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                if not (-100 < x + ox < size + 100 and -100 < y + oy < size + 100):
+                    continue
+                outline, spine = ([(px + x + ox, py + y + oy) for px, py in part] for part in shape)
+                paint.polygon(outline, fill=tone)
+                paint.line(spine, fill=tuple(int(c * 0.72) for c in tone), width=2)
+                relief.polygon(outline, fill=level)
+                relief.line(spine, fill=max(level - 30, 0), width=2)
+    grain = 0.85 + 0.3 * noise(size, 50, 50, 1.4)
+    save_surface("leaf_litter", np.asarray(height, dtype=float) / 255, np.asarray(color, dtype=float) / 255 * grain[..., None], 3)
+
+
 bark()
 stone()
 leaves()
 frond()
+soil()
+leaf_litter()

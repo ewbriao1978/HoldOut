@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.36, 0.52, 0.62, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.74, 1)
+ground_horizon_color = Color(0.72, 0.78, 0.74, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.17, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.75, 0.7, 1)
+fog_density = 0.01
+
+[node name="Level" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, 40, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("player")]
+
+[node name="Hud" parent="." node_paths=PackedStringArray("player") instance=ExtResource("hud")]
+player = NodePath("../Player")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Labels" type="VBoxContainer" parent="Interface"]
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 900.0
+offset_bottom = 144.0
+
+[node name="Title" type="Label" parent="Interface/Labels"]
+auto_translate_mode = 2
+text = "HOLD OUT"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 28
+
+[node name="Developer" type="Label" parent="Interface/Labels"]
+text = "UI_DEVELOPED_BY"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+
+[node name="Controls" type="Label" parent="Interface/Labels"]
+text = "UI_CONTROLS_HINT"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
