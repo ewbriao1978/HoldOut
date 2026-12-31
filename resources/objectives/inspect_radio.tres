@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Objective" format=3]
+
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"inspect_radio"
+category = 1
+priority = 40
+title_key = "OBJECTIVE_INSPECT_RADIO"
+description_key = "OBJECTIVE_INSPECT_RADIO_DESCRIPTION"
+after = Array[StringName]([&"search_wreckage"])
+goal_facts = Array[StringName]([&"inspected_radio"])
+starts_alone = false

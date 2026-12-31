@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Objective" format=3]
+
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"find_water_source"
+priority = 20
+title_key = "OBJECTIVE_FIND_WATER_SOURCE"
+description_key = "OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION"
+after = Array[StringName]([&"search_wreckage"])
+goal_facts = Array[StringName]([&"found_stream"])

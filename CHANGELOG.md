@@ -2,6 +2,17 @@
 
 As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
+## Não lançado
+
+### Adicionado
+
+- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. Ainda não aparecem nem mudam nada no jogo.
+- `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Ainda sem ligação com o jogo.
+
+### Alterado
+
+- Documentos: o jogo terá cinco capítulos em cinco regiões. A proposta de um jogo inteiro na região 1 foi retirada.
+
 ## 0.15.1 (31/12/2026)
 
 Ajustes depois que o Eduardo jogou por 10 minutos.

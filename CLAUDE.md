@@ -46,6 +46,7 @@ godot --path .                                                      # executar
 # testes
 godot --headless --path . --script res://tests/test_foundation.gd
 godot --headless --path . --script res://tests/test_stamina.gd
+godot --headless --path . --script res://tests/test_objectives.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd

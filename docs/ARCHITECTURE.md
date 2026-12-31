@@ -237,6 +237,18 @@ A simulação de vários dias chama o mesmo `advance()`, em passos de um segundo
 
 Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as chaves do nome e da descrição em `translations/ui.csv`, uma cena com `pickup_item.gd` em `scenes/items/` e um ícone em `assets/textures/items/`, feito por `tools/build_item_icons.gd`. Os quatro usam o mesmo nome, o `id`; o `test_inventory.gd` confere.
 
+### O caminho de um objetivo
+
+**Ainda não ligado ao jogo:** nenhuma cena usa o `ObjectiveManager`. As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
+
+1. `Objective` (`resources/objectives/*.tres`) descreve: textos, o que vem antes e os fatos que o concluem.
+2. `ObjectiveManager` recebe fatos: `learn()` para o que Arthur soube, `record()` para o que ele fez. Repetir um fato não muda nada.
+3. `state_of()` calcula o estado, nesta ordem: todos os fatos existem, `COMPLETED`; falta algo antes, `LOCKED`; começa sozinho ou já foi começado, `ACTIVE`; senão, `AVAILABLE`.
+4. Se um estado mudou, emite `state_changed`.
+5. `load_state()` troca os fatos físicos e soma o conhecimento. Emite só `restored`, para a volta da morte não repetir conquistas.
+
+**Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_` e fatos que alguém registre.
+
 | Signal | Emissor | Ouvintes |
 |---|---|---|
 | `changed(value, maximum)` | Stamina | Hud |
@@ -273,6 +285,7 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `blocked` | Posture | Hud |
 | `crawl_denied` | Wading | Hud |
 | `target_changed(item)` | Interactor | Hud |
+| `state_changed(id, state)`, `learned(fact)`, `restored` | ObjectiveManager | Nenhum ainda; os testes os usam |
 | `reach_started(item, reach)` | Interactor | Body |
 | `grabbed(item)` | Interactor | Body |
 | `picked(data)` | Interactor | Player, Body, Hud |
@@ -354,6 +367,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 |---|---|
 | `test_foundation.gd` | Cena principal, traduções e CSV importado |
 | `test_stamina.gd` | Regras da stamina, isoladas |
+| `test_objectives.gd` | Definições dos objetivos e regras do gerenciador, isoladas |
 | `test_place.gd` | Primeira área: caminhos, floresta, igarapé, câmera entre troncos, limites e ladeiras |
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |

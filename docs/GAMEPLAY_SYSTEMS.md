@@ -342,7 +342,7 @@ Conceitos que não podem ser confundidos:
 - **Cogumelos fictícios,** para ninguém usar o jogo como guia: o leque claro alimenta, o chapéu branco faz mal, e a taça vermelha é só uma descoberta. A abertura avisa que o jogo não é um guia de sobrevivência.
 - **Provar um pouco** causa um quarto do efeito, bom ou ruim.
 - **Intoxicação:** começa em 1 a 2 min, tira até 15 de vida e 25 de água em 3 min e nunca mata quem está bem.
-- **Água:** a do igarapé é segura; a parada, no buritizal, só fervida.
+- **Água:** a do igarapé é segura, confirmado pelo Eduardo em 31/12/2026; a parada, no buritizal, só fervida. Achar uma fonte, portanto, não basta: Arthur aprende a distinguir.
 - Arthur pesca, mas não caça.
 
 | Planta | Efeito |

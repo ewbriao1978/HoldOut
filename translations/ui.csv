@@ -138,3 +138,11 @@ SLEEP_RESTED,Dormi. O corpo agradece.,I slept. My body needed it.
 SLEEP_RAIN,A chuva me acordou.,The rain woke me.
 SLEEP_THIRST,Acordei com sede.,I woke up thirsty.
 SLEEP_HUNGER,Acordei com fome.,I woke up hungry.
+OBJECTIVE_SEARCH_WRECKAGE,Revistar os destroços,Search the wreckage
+OBJECTIVE_SEARCH_WRECKAGE_DESCRIPTION,Minha mala deve ter caído por perto. Preciso ver o que sobrou.,My suitcase must have landed nearby. I need to see what is left.
+OBJECTIVE_FIND_WATER_SOURCE,Achar uma fonte de água,Find a water source
+OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION,"O que há na garrafa não dura. Nesta mata, deve correr água em algum lugar.","What is in the bottle will not last. There must be running water somewhere in this forest."
+OBJECTIVE_FIND_SHELTER,Achar abrigo,Find shelter
+OBJECTIVE_FIND_SHELTER_DESCRIPTION,"Se a chuva voltar, preciso de um teto até virem me buscar.","If the rain comes back, I need a roof until they come for me."
+OBJECTIVE_INSPECT_RADIO,Examinar o rádio,Inspect the radio
+OBJECTIVE_INSPECT_RADIO_DESCRIPTION,O rádio do avião ficou entre os destroços. Talvez ainda sirva para alguma coisa.,The plane's radio is among the wreckage. It may still be good for something.

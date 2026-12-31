@@ -51,30 +51,16 @@ Isso cria um engano que dura até o capítulo 4: Arthur acredita estar perto da 
 
 Depois, o despertar de 5 s: a vista de quem está caído, embaçada e torta, com os olhos piscando; ele geme e se levanta diante do avião. Só aparece em um jogo novo.
 
-## O jogo em cinco passos (proposta)
-
-**Aguarda aprovação.** O Eduardo pediu um jogo com início, meio e fim, sem complicar, e com um meio claro para vencer. A proposta usa só a região 1 e o rio que a fecha ao sul. Os cinco pedaços da carta são o fio: cada um está no lugar do passo seguinte.
-
-| Passo | Lugar | O que fazer | O que leva ao próximo |
-|---|---|---|---|
-| 1. Início | Avião | Achar o isqueiro, a garrafa e o 1º pedaço | O paredão ao norte promete abrigo |
-| 2. Meio | Abrigo de pedra | Fogueira, cama e uma noite; 2º pedaço | De manhã, fumaça ao longe |
-| 3. Meio | Mirante | Subir e olhar; 3º pedaço | Vê a fumaça rio abaixo e uma canoa na margem |
-| 4. Meio | Margem do rio | Seguir cortes de facão até a canoa, com jararacas no caminho; 4º pedaço | A canoa está solta e precisa de reparo |
-| 5. Fim | Canoa e rio | Consertar com o fio do rádio e dois tecidos, e descer; 5º pedaço | Base de apoio, helicóptero, Emanuelle |
-
-- **Vencer** é descer o rio e chegar a Emanuelle, com o epílogo já aprovado.
-- **Objetivo na tela:** uma frase curta de Arthur, que muda a cada passo.
-- As outras regiões, saídas e objetos ficam para depois, se o jogo pedir.
-
 ## Capítulos
+
+São cinco capítulos, cada um em sua região. **Confirmado pelo Eduardo em 31/12/2026:** a região 1 é só o começo do jogo.
 
 A duração é uma estimativa, a medir jogando. O caminho principal soma cerca de 3h30; explorando, até 5 horas, ou de 4 a 6 dias de jogo.
 
 ### 1. O acidente (região 1, 30 min)
 
 - **Acontece:** acorda sob chuva fraca, que logo para. Abre a mala, acha a garrafa e vê o rádio destruído.
-- **Objetivo:** beber e achar abrigo.
+- **Objetivo:** achar uma fonte de água e um abrigo. Achar água não garante que ela seja potável.
 - **Aprende:** interagir, beber, comer, guardar, fazer a trouxa.
 - **Arthur:** espera que venham buscá-lo.
 - **Gancho:** atrás do abrigo, um corte antigo de facão em um tronco.
@@ -109,6 +95,21 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 - **Acontece:** pegadas, uma canoa e, pela primeira vez, pessoas.
 - **Objetivo:** escolher como sair.
 - **Arthur:** já não tenta comprar a saída.
+
+## Objetivos do capítulo 1
+
+**Definidos, ainda sem efeito no jogo** (Etapa A2). Cada um é um arquivo em `resources/objectives/`.
+
+| Objetivo | Tipo | Depois de | Conclui quando Arthur |
+|---|---|---|---|
+| `search_wreckage` | Principal | — | revista a mala |
+| `find_water_source` | Principal | `search_wreckage` | acha o igarapé |
+| `find_shelter` | Principal | `search_wreckage` | acha o abrigo |
+| `inspect_radio` | Secundário | `search_wreckage` | examina o rádio |
+
+- A ordem não prende: o que ele fizer antes da hora também vale.
+- A fogueira e a primeira noite são do capítulo 2, embora já funcionem na região 1.
+- O corte de facão atrás do abrigo ainda não existe no mapa.
 
 ## Objetivos do jogador
 

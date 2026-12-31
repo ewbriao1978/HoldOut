@@ -187,9 +187,25 @@ A fase foi reduzida durante o trabalho: o Eduardo pediu para não complicar e pa
 
 **Ajustes da 0.15.1, depois do primeiro teste do Eduardo:** subida contínua nos morros e barrancos, itens usados com E, mais cobras e macacos, e os primeiros insetos.
 
-## Próximas fases (proposta)
+A fogueira e a primeira noite pertencem ao capítulo 2. Já funcionam na região 1 porque ela é a única que existe.
 
-> **Em revisão.** Há uma proposta mais curta, com o jogo inteiro na região 1: [O jogo em cinco passos](NARRATIVE_AND_GAMEPLAY.md#o-jogo-em-cinco-passos-proposta). Aprovada, ela toma o lugar da tabela abaixo.
+## Sistema de objetivos
+
+Diz ao jogador o que fazer, nos cinco capítulos. Cada etapa precisa de autorização própria.
+
+| Etapa | Conteúdo | Situação |
+|---|---|---|
+| A1 | Auditoria | Concluída |
+| A2 | Definições dos objetivos do capítulo 1 | Concluída |
+| A3 | `ObjectiveManager`: estados e fatos, sem o jogo | Implementada; aguarda aprovação |
+| A4 | Ligação com os Signals do jogo | Não autorizada |
+| A5 | Ponto salvo e morte | Não autorizada |
+| A6 | Validação do conjunto | Não autorizada |
+| B a E | Interface, diário, dicas e mapa | Não autorizadas |
+
+As decisões estão em [T49 e T50](DECISIONS.md#t49-objetivos-em-duas-classes).
+
+## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
 

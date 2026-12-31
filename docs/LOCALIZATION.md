@@ -46,6 +46,7 @@ Formato: `CATEGORIA_ASSUNTO_DETALHE`, em inglês e maiúsculas.
 | `PROLOGUE_` | Texto da abertura | `PROLOGUE_ARTHUR` |
 | `BUTTON_` | Nome dos botões | `BUTTON_INTERACT_KEYBOARD` |
 | `DEATH_`, `CAUSE_` | Tela de morte | `CAUSE_THIRST` |
+| `OBJECTIVE_` | Título de um objetivo; com `_DESCRIPTION`, o texto dele | `OBJECTIVE_FIND_SHELTER` |
 
 Ainda não há textos `ANIMAL_` nem `PLANT_`.
 

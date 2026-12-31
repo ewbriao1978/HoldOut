@@ -286,6 +286,25 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Motivo:** um nó por inseto custaria caro por algo tão pequeno. Um bando inteiro é um desenho só.
 **Limite:** cada inseto desvia de troncos ao escolher o destino, não durante o voo.
 
+### T49. Objetivos em duas classes
+
+**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem; a ligação com o jogo vem nas próximas etapas.
+**Decisão:** `Objective` é um `Resource` que só descreve. `ObjectiveManager`, um futuro nó da cena principal, calcula o estado: `LOCKED`, `AVAILABLE`, `ACTIVE` ou `COMPLETED`. Não há `FAILED`: o jogo nunca trava.
+**Regra:** um objetivo se conclui quando todos os seus fatos existem, mesmo sem ter sido iniciado. Assim, explorar fora de ordem não prende ninguém.
+**Identificadores:** descritivos e iguais ao nome do arquivo. Capítulo e tipo são campos, para o roteiro mudar sem trocar o id.
+**Alternativas:** uma classe para o estado e um catálogo de eventos, que repetiria os Signals; ids numerados, que mudam com a ordem.
+**Limite:** com o jogo lançado, trocar os fatos de um objetivo pode reabri-lo em pontos antigos.
+
+### T50. Conhecimento fica, estado físico volta
+
+**Aprovado pelo Eduardo em 31/12/2026.** A regra existe em `ObjectiveManager`; falta ligá-la ao ponto salvo (Etapa A5).
+**Decisão:** há dois tipos de fato. O que Arthur descobriu, leu ou examinou fica depois da morte. O que ele fez no mundo, como beber ou acender o fogo, volta ao último ponto.
+**Como:** o conhecimento fará parte do ponto salvo atual e será somado na volta, em vez de substituído. Não haverá um segundo salvamento.
+**Escolhas também ficam:** um objetivo que o jogador começou continua começado.
+**Relógio:** a morte volta a hora; uma descoberta posterior recebe a hora do ponto, para não ficar no futuro.
+**Limite:** fechar o jogo sem morrer perde o que foi descoberto depois do último ponto, como já ocorre com o resto.
+**Alternativa:** um arquivo à parte, que poderia discordar do ponto salvo.
+
 ### T40. Os estados do corpo em um nó só
 
 **Motivo:** dor, temperatura, cansaço e reserva afetam uns aos outros, a vida e o fôlego. Em `Condition`, tudo passa por `advance(segundos)`, e a simulação testa as regras de verdade, não uma cópia.
@@ -323,6 +342,7 @@ Os detalhes ficam no documento indicado. Os números são iniciais.
 | Quinto pilar: sempre um próximo lugar | A curiosidade puxa o jogador | [GDD](GDD.md#pilares) |
 | **Cobras e aranhas são inimigas.** Substitui a regra de que a fauna não é um conjunto de inimigos | Pedido do Eduardo; o aviso antes do ataque continua | [Sistemas](GAMEPLAY_SYSTEMS.md#fauna) |
 | Cinco regiões, cada uma em sua cena; de 3 a 5 horas | Viável para uma pessoa e dentro da meta de FPS | [GDD](GDD.md#regiões) |
+| Cinco capítulos, um por região; a região 1 é só o começo. Confirmado depois da proposta de um jogo inteiro na região 1, que foi descartada | A jornada precisa de lugares diferentes | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#capítulos) |
 | Comunidade indígena fictícia; pessoas só no capítulo 5 | Respeito e solidão até o fim | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#a-comunidade) |
 | Dia de 48 min; chuva de até 10 min, com aviso | Ritmo sem pressa nem espera | [Sistemas](GAMEPLAY_SYSTEMS.md#tempo-e-chuva) |
 | Veneno quase mortal; sem outra punição ao morrer além do que juntou | Tensão sem punir duas vezes | [Sistemas](GAMEPLAY_SYSTEMS.md#morte-e-salvamento) |
