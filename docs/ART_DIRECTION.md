@@ -11,9 +11,21 @@
 | Neblina e sensação de profundidade | Fotorrealismo pesado |
 | Rochas de formas naturais e água convincente | Texturas genéricas repetidas |
 
+## Ambientes das regiões
+
+**Planejado.** As cinco são ambientes diferentes da mesma floresta amazônica. Os tamanhos estão no [GDD](GDD.md#regiões).
+
+| Região | Luz e clima | Espécies que a marcam |
+|---|---|---|
+| Clareira e igarapé | Aberta, com neblina leve | Açaizeiro, paxiúba, taperebá |
+| Mata alta | Escura, poucos raios de sol | Angelim-vermelho, jacitara, cutia, guariba |
+| Buritizal | Úmida, com reflexos na água | Buritizeiro, araras, sucuri |
+| Morro de pedra | Sol forte, horizonte aberto | Bromélias, cactos |
+| Rio e cachoeira | Brilho e névoa de água | Traíra, jacaré-coroa, rastros de onça |
+
 ## Personagem
 
-Homem comum de meia-idade, robusto, de barba curta e expressão cansada. Usa camisa polo cinza mescla, com pala preta na frente, vivo vermelho e um escudo no peito, jeans azul-escuro desbotado, botas e relógio, um pouco sujos por causa do acidente. O escudo é inventado para o jogo: montanha e sol em um triângulo dourado, sem marca nem clube real. A referência de tom é o sobrevivente maduro de jogos como *The Last of Us*, sem copiar o personagem.
+Arthur Monteverde: homem comum de meia-idade, robusto, de barba curta e expressão cansada. Usa camisa polo cinza mescla, com pala preta na frente, vivo vermelho e um escudo no peito, jeans azul-escuro desbotado, botas e relógio, um pouco sujos por causa do acidente. O escudo é inventado para o jogo: montanha e sol em um triângulo dourado, sem marca nem clube real. A referência de tom é o sobrevivente maduro de jogos como *The Last of Us*, sem copiar o personagem.
 
 ### Proporções
 
@@ -107,6 +119,34 @@ Sugestões ainda não aprovadas:
 - **Jacaré-coroa** (*Paleosuchus trigonatus*, 61 na região) ou **jacaretinga** (*Caiman crocodilus*, 71) combinam melhor com igarapés de floresta do que o jacaré-açu.
 - **Anta** (*Tapirus terrestris*, 845), **guariba** (*Alouatta macconnelli*, 19) e **sagui-de-mãos-douradas** (*Saguinus midas*, 397) reforçam a identidade local.
 
+### Acrescentadas no planejamento
+
+**Planejado.** Consulta de 31/12/2026, só pelo nome científico. As contagens podem não ser comparáveis às das outras tabelas.
+
+| Nome | Espécie | AP | Região | Uso no jogo e cuidado |
+|---|---|---|---|---|
+| Aranha-armadeira | *Phoneutria reidyi* | 8 | 20 | Inimiga; confirmar o comportamento |
+| Sapo-garimpeiro | *Dendrobates tinctorius* | 76 | 277 | Não tocar; confirmar a toxicidade |
+| Borboleta-azul | *Morpho menelaus* | 4 | 42 | Descoberta |
+| Ingá | *Inga edulis* | 53 | 46 | Fruta; polpa comida crua [13] |
+| Cupuaçu | *Theobroma grandiflorum* | 5 | 11 | Fruta; polpa comestível, solta-se quando madura [14] |
+| Jacitara | *Desmoncus polyacanthos* | 9 | 32 | Cipó de espinhos curvos e frutos avermelhados ou alaranjados [15] |
+| Palmeira de espinho | *Astrocaryum paramaca* | 20 | 83 | Fere; confirmar o visual dos espinhos |
+| Comigo-ninguém-pode | *Dieffenbachia seguine* | 17 | 44 | Irrita a boca [16] |
+| Dormideira | *Mimosa pudica* | 11 | 42 | Pista de passagem |
+| Cipó-titica | *Heteropsis flexuosa* | 30 | 57 | Amarração [17] |
+| Cuieira | *Crescentia cujete* | 5 | 9 | Cultivada; indica presença humana [18] |
+
+A sucuri, a cutia, a traíra, o buriti e a castanheira, já listados, também estão no planejamento. O buriti pode ser amolecido em água [19].
+
+**Cogumelos:** são fictícios, inspirados em formas reais, para o jogo não servir de guia de identificação.
+
+**Liberdades do jogo:** cobras e aranhas são mais agressivas do que na natureza. A resina de breu-branco para acender fogo não foi confirmada e ficou de fora.
+
+### Comunidade fictícia
+
+Tiriyó, Katxuyana, Txikiyana, Wayana, Aparai e Wajãpi vivem na região real [20]. A comunidade do jogo é inventada e não usa os seus costumes, pinturas ou objetos. O visual só será definido depois de pesquisa e, de preferência, da leitura de alguém indígena.
+
 ### Peixes
 
 | Peixe | Espécie | AP | Região | Avaliação |
@@ -152,5 +192,15 @@ Os cipós são um grupo de muitas espécies. O guia [7] traz exemplos, como *Bau
 10. Live Science. *Goliath birdeater*. [Página](https://www.livescience.com/56525-goliath-birdeater-spider-photos.html)
 11. National Geographic. *Goliath birdeater tarantula*. [Página](https://www.nationalgeographic.com/animals/article/goliath-birdeater-tarantula-worlds-biggest-spider-science)
 12. Embrapa. *Processamento e utilização da polpa de cajá*. Consumo da fruta in natura; lido apenas em resumo de busca. [PDF](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/942997/1/PROCESSAMENTOEUTILIZACAODAPOLPADECAJA.pdf)
+13. Portal São Francisco. *Ingá*. [Página](https://www.portalsaofrancisco.com.br/inga)
+14. Embrapa. *Cupuaçueiro na Amazônia*. [PDF](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1176247/1/LV-CupuacueiroAmazonia-58-82.pdf)
+15. ESALQ/USP. *Desmoncus polyacanthos*. [Página](https://www.esalq.usp.br/d-plant/node/2339)
+16. MedlinePlus. *Dieffenbachia*. [Página](https://nlm.nih.gov/medlineplus/ency/article/002866.htm)
+17. Embrapa. *Cipó-titica*. [PDF](https://www.infoteca.cnptia.embrapa.br/bitstream/doc/859448/1/doc95cipotitica.pdf)
+18. USP. *A produção, uso e tradição das cuias na Amazônia*. [Página](https://revistas.usp.br/ceru/en/article/view/250529)
+19. Slow Food. *Buriti*. [Página](https://www.fondazioneslowfood.com/en/ark-of-taste-slow-food/buriti/)
+20. Iepé. *Cuidando do nosso bem viver no Tumucumaque Oeste*. [PDF](https://institutoiepe.org.br/wp-content/uploads/2024/01/oeste_cuidando-do-nosso-Bem-Viver-no-Tumucumaque-oeste.pdf)
+
+As fontes 13 a 20 foram lidas apenas em resumo de busca.
 
 **Para aprofundar:** o inventário biológico do parque (Bernard, E., ed., *RAP Bulletin of Biological Assessment* 48, Conservação Internacional) é a melhor fonte de espécies, mas o endereço oficial respondia 404 na data da consulta. O plano de manejo do ICMBio também não foi lido.

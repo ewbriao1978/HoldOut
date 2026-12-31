@@ -18,6 +18,7 @@ Cada fase começa só com autorização e termina com validação e relatório.
 | 6D | Lugar: clareira do acidente | Concluída |
 | 7 | Vida: primeiros bichos | Concluída |
 | 8A | Sobrevivência: sede e fome | Concluída |
+| — | Planejamento da experiência | Concluído |
 
 ## Fase 5: primeiro protótipo
 
@@ -128,7 +129,7 @@ Pronta quando:
 
 ## Fase 7: primeiros bichos
 
-Pedida pelo Eduardo antes da ordem sugerida abaixo. Quatro espécies reais, com mais a acrescentar aos poucos: jararaca, aranha-golias, macaco-prego e araracanga. Inclui a vida do personagem, porque duas delas ferem.
+Pedida pelo Eduardo antes da ordem prevista. Quatro espécies reais, com mais a acrescentar aos poucos: jararaca, aranha-golias, macaco-prego e araracanga. Inclui a vida do personagem, porque duas delas ferem.
 
 Pronta quando:
 
@@ -139,39 +140,44 @@ Pronta quando:
 
 **Fora desta fase:** curar ferimentos, caçar, salvar, enciclopédia e outras espécies.
 
-## Plano da sobrevivência (proposta)
+## Fase 8A: sede e fome
 
-A 8A está implementada, com valores provisórios. As demais não estão autorizadas.
+Sede e fome com avisos, beber no igarapé e comer frutas. As regras estão em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#sede-e-fome).
 
-| Etapa | Conteúdo | Pronta quando |
+As antigas propostas 8B (fraqueza), 8C (inventário) e 8D (ferimentos) foram substituídas pelas Fases 11 e 12, abaixo.
+
+## Planejamento da experiência
+
+Concluído em 31/12/2026, em nove etapas, da 0 à 8. O resultado está em [NARRATIVE_AND_GAMEPLAY.md](NARRATIVE_AND_GAMEPLAY.md).
+
+## Próximas fases (proposta)
+
+A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.
+
+| Fase | Conteúdo | Pronta quando |
 |---|---|---|
-| 8A | **Sede e fome.** A sede aperta primeiro. Beber no igarapé e comer algo da mata. | O personagem dá sinais antes de a falta reduzir a vida |
-| 8B | **Fraqueza.** Fome e sede baixam aos poucos o fôlego máximo e a velocidade com que ele volta. | Dá para sentir a diferença sem ler números |
-| 8C | **Inventário simples.** Guardar, usar e largar o que já se pega. | Os três itens atuais têm uso |
-| 8D | **Cuidar de ferimentos.** Limpar e cobrir a ferida; repouso contra o veneno. | Uma picada vira problema a resolver, não só espera |
+| 9 | **Salvamento** e pontos automáticos | Morrer volta ao último ponto, e um arquivo corrompido não perde o jogo |
+| 10 | **Dia, noite e chuva** | A primeira área funciona em qualquer hora, com ou sem chuva, dentro da meta de FPS |
+| 11 | **Inventário e destroços:** bolsa, mala, garrafa, rádio | O que se pega tem uso |
+| 12 | **O corpo:** valores planejados, dor, temperatura, cansaço, reserva e curativos | A simulação dá os resultados esperados, e o jogador percebe os sinais sem ler números |
+| 13 | **Fogo, abrigo e fabricação** | Dá para passar uma noite na região 1 |
+| 14 | **Ameaças, plantas e diário** na região 1 | Cobras e aranhas avançam, com aviso; descobertas ficam registradas |
+| 15 | **Capítulo 1 completo** e a saída "O céu" em versão simples | O jogo pode ser jogado do começo a um fim |
+| 16 | **Região 2** e a passagem pela fenda | A troca de região não trava e conserva o estado |
+| 17 | **Região 3** | O caminho curto e o longo funcionam |
+| 18 | **Região 4** | Do morro se reconhecem as três saídas |
+| 19 | **Região 5** e a comunidade | A pesquisa e a leitura crítica foram feitas antes |
+| 20 | **Três saídas e epílogo** | Todas chegam ao mesmo encontro |
+| 21 | **Acabamento:** abertura, menus, som, inglês e modelo definitivo | O jogo inteiro foi jogado por outra pessoa |
 
-Como encaixa no que existe:
+**Por que o salvamento vem primeiro:** itens, clima, abrigos e história precisam ser guardados por ele. Quanto mais sistemas houver, mais difícil será incluí-lo.
 
-- cada indicador é um nó do personagem, como `Stamina` e `Health`, com valores em `.tres`;
-- a falta prolongada tira vida por `Health`, com a sua própria causa na tela;
-- as frutas não voltam a nascer; a reposição depende da duração do dia;
-- `Stamina` recebe um limite máximo variável; hoje ele é fixo;
-- a fome só machuca depois de muito tempo, com avisos do corpo antes: respiração, postura e tom de pele.
+### Riscos do plano
 
-A decidir com o Eduardo: a duração de um dia no jogo, que define o ritmo de fome e sede, e se a água do igarapé pode fazer mal. Na 8A, ela é segura.
-
-**Recomendação:** fazer o salvamento logo após a 8A. Com risco de morte, perder o progresso passa a pesar.
-
-## Depois do protótipo
-
-Ordem sugerida, sujeita a revisão:
-
-1. **Lugar:** detalhado na Fase 6, acima.
-2. **Ambiente:** dia e noite, clima e áudio.
-3. **Sobrevivência:** detalhada no plano acima. A fome e a fraqueza passam a reduzir o fôlego aos poucos. Bom momento para o modelo definitivo, com texturas, ferimentos e roupa rasgada.
-4. **Salvamento.** Vale antecipá-lo: quanto mais sistemas existirem, mais difícil será incluí-lo.
-5. **Recursos:** coleta, fabricação, abrigo e fogueira.
-6. **Vida:** mais espécies, pesca, diário e enciclopédia. Os primeiros bichos vieram na Fase 7.
-7. **História:** exploração e progressão narrativa.
-
-Nenhuma dessas etapas está autorizada.
+| Risco | Cuidado |
+|---|---|
+| Quatro regiões novas são o maior custo | Provar a troca de região na Fase 16, antes de produzir as outras |
+| O gerador de terreno faz só uma área | Adaptá-lo na Fase 16 |
+| Muitos modelos e animações novos | Produzir por região, só o que ela usa |
+| Representação indígena | Pesquisa e leitura crítica antes da Fase 19 |
+| Repositório maior | Decidir o Git LFS antes da região 2 |

@@ -15,7 +15,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 | Câmera | Terceira pessoa |
 | Estilo | Stylized Naturalistic |
 | Dificuldade | Realista e equilibrada |
-| Fauna | Comportamento naturalista misto |
+| Fauna | Comportamento naturalista misto; alterada em 31/12/2026: cobras e aranhas são inimigas |
 | Morte | Retorno ao último salvamento válido, sem morte permanente |
 | Enciclopédia | Descoberta progressiva |
 | Modo | Um jogador, offline |
@@ -196,6 +196,29 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - Angelim-vermelho e paxiúba entram na floresta.
 - Fauna adiantada, com quatro bichos reais e mais a acrescentar aos poucos. Cobra e aranha tiram vida ou deixam machucado.
 
+## Planejamento aprovado em 31/12/2026
+
+Os detalhes ficam no documento indicado. Os números são iniciais.
+
+| Decisão | Motivo | Onde está |
+|---|---|---|
+| Arthur e Emanuelle Monteverde; empresário e médica | O conflito entre dinheiro e vida simples dá sentido à jornada | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#personagens) |
+| Voo de Manaus a Vitória do Jari; rádio e celular nunca funcionam | Explica o isolamento e o engano sobre o lugar | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#o-que-aconteceu-antes) |
+| Lugar chamado só de "Tumucumaque", fictício | Liberdade no mapa e respeito aos povos reais | [GDD](GDD.md#mundo) |
+| Quinto pilar: sempre um próximo lugar | A curiosidade puxa o jogador | [GDD](GDD.md#pilares) |
+| **Cobras e aranhas são inimigas.** Substitui a regra de que a fauna não é um conjunto de inimigos | Pedido do Eduardo; o aviso antes do ataque continua | [Sistemas](GAMEPLAY_SYSTEMS.md#fauna) |
+| Cinco regiões, cada uma em sua cena; de 3 a 5 horas | Viável para uma pessoa e dentro da meta de FPS | [GDD](GDD.md#regiões) |
+| Comunidade indígena fictícia; pessoas só no capítulo 5 | Respeito e solidão até o fim | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#a-comunidade) |
+| Dia de 48 min; chuva de até 10 min, com aviso | Ritmo sem pressa nem espera | [Sistemas](GAMEPLAY_SYSTEMS.md#tempo-e-chuva) |
+| Veneno quase mortal; sem outra punição ao morrer além do que juntou | Tensão sem punir duas vezes | [Sistemas](GAMEPLAY_SYSTEMS.md#morte-e-salvamento) |
+| Inventário por espaços, sem quilos e sem pausa | Entende-se de olhar | [Sistemas](GAMEPLAY_SYSTEMS.md#inventário) |
+| Cogumelos fictícios; pesca sim, caça não | Segurança e foco na observação | [Sistemas](GAMEPLAY_SYSTEMS.md#alimentos-e-plantas) |
+| Dez objetos fabricáveis, sem bancada nem níveis | Evita coleta sem fim | [Sistemas](GAMEPLAY_SYSTEMS.md#fabricação) |
+| O facão tem dono | Liga ferramenta e história | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
+| Três saídas de igual valor e um só epílogo | Escolha real, com custo controlado | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#finais) |
+| Garimpo ilegal fora | Traria vilões humanos; serve a uma continuação | — |
+| Apresentação: Hold Out! Tumucumaque Survivor | Escolha do Eduardo; o subtítulo muda em continuações | [GDD](GDD.md#em-aberto) |
+
 ## Propostas aguardando aprovação
 
 | Proposta | Onde está |
@@ -203,7 +226,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 | Valores de movimento e stamina, a ajustar jogando | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#movimento) |
 | Valores de vida, veneno e distâncias dos bichos | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#vida-e-ferimentos) |
 | Valores de sede, fome e alimentos | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md#sede-e-fome) |
-| Plano da sobrevivência | [ROADMAP.md](ROADMAP.md#plano-da-sobrevivência-proposta) |
+| Ordem das Fases 9 a 21 | [ROADMAP.md](ROADMAP.md#próximas-fases-proposta) |
 | Ajustes na lista de espécies | [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora) |
 
 ## Em aberto

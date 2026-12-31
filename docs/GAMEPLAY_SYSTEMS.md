@@ -1,6 +1,6 @@
 # Sistemas de gameplay
 
-**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A). Os demais são intenção. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
+**Implementados:** andar, correr, pular, stamina e câmera (Fase 5A); agachar e rastejar (Fase 5B); pegar itens (Fase 5C); vida e primeiros bichos (Fase 7); sede e fome (Fase 8A). Os demais são intenção. As partes marcadas como **planejado** foram aprovadas em 31/12/2026, ainda sem código; os números são iniciais, a ajustar jogando. A ordem de construção está em [ROADMAP.md](ROADMAP.md).
 
 Legenda: **definido** foi pedido ou aprovado pelo Eduardo; **proposta** aguarda aprovação ou ajuste em teste.
 
@@ -113,7 +113,75 @@ Os valores ficam em `resources/configuration/`, editáveis no Inspector.
 
 Ainda não há inventário: o item pego desaparece. Os valores ficam em `resources/configuration/player_interaction.tres`.
 
+## Inventário
+
+**Planejado.** Espaços com tamanho, sem quilos.
+
+| Tamanho | Ocupa |
+|---|---|
+| Pequeno | 1 espaço; iguais se juntam: 5 frutas, 3 pedras ou 3 galhos |
+| Médio | 2 espaços |
+| Grande | As duas mãos; não dá para correr |
+| De história (carta, celular, diário) | Nada |
+
+| Capacidade | Espaços | Capítulo |
+|---|---|---|
+| Bolsos | 4 | 1 |
+| Trouxa de camisa | 8 | 1 |
+| Mochila pequena | 12 | 3 |
+| Mochila e bolsa de fibras | 16 | 4 |
+| Guardados no abrigo | 20, à parte | — |
+
+- Com mais de três quartos cheios, correr gasta 25% mais fôlego.
+- Uma mão livre segura o que está em uso.
+- **E, toque curto,** guarda; **E, segurando,** come ou bebe na hora.
+- Abrir a bolsa não pausa o jogo. Quatro atalhos servem à emergência: garrafa, kit, luz e o que está na mão.
+- Bolsa cheia: o jogo avisa, e o item fica. O que é largado continua no lugar.
+
+| Item | Tamanho | Onde | Uso |
+|---|---|---|---|
+| Garrafa | Médio | Destroços | 3 goles, cerca de 14 min de água; enche no igarapé ou na chuva |
+| Kit de primeiros socorros | Médio | Cabine | 3 usos: curativo, ou corta metade do veneno restante |
+| Isqueiro | Pequeno | Casaco do piloto | 15 chamas; molhado, falha por um tempo |
+| Canivete | Pequeno | Cabine, escondido | Cortar cipó, tecido e jacitara |
+| Lanterna | Pequeno | Região 2 | 20 min de pilha |
+| Fio e chapa do rádio | Pequeno | Rádio destruído | Amarrar; refletir luz |
+| Cuia | Médio (proposta) | Região 3 | 2 goles; derrama se ele correr |
+
+**A mala** é grande e fica nos destroços. Tem 3 tecidos, maços de dinheiro que acendem 5 fogos, a carta de Emanuelle e a chave do apartamento.
+
+## Fabricação
+
+**Planejado.** São dez objetos, e só dez. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
+
+| Objeto | Feito com | O que abre |
+|---|---|---|
+| Trouxa | 2 tecidos | Carregar mais |
+| Curativo | 1 tecido | Aliviar a dor e ajudar a recuperação |
+| Lasca de pedra | 2 pedras | Cortar cipó e tecido, 10 vezes |
+| Fogueira | 3 galhos, algo seco e uma chama | Ferver, assar, secar, afastar bichos |
+| Tocha | 1 galho, 1 tecido e fogo | Andar à noite e espantar, por 4 min |
+| Cama de folhas | 4 folhas de palmeira | Dormir bem; salva se estiver em abrigo ou sob a cobertura |
+| Cobertura simples | 4 galhos, 4 folhas e 2 cipós | Abrigo em qualquer lugar |
+| Linha de pesca | Fio do rádio e 1 espinho | Pescar traíra |
+| Bolsa de fibras | 6 fibras e o furador de osso | Mais 4 espaços |
+| Espelho de sinal | Vidro do celular ou chapa do rádio | Sinalizar ao longe |
+
+- O improvisado gasta; o encontrado (canivete, facão, lata, furador) não quebra.
+- Cada galho dá 3 min de fogo, até 15. A chuva apaga, menos sob abrigo.
+
+## Tempo e chuva
+
+**Planejado.**
+
+- Um dia dura 48 min reais: 32 de luz e 16 de noite.
+- A chuva dura de 3 a 8 min reais, no máximo 10, com pelo menos 15 de intervalo.
+- Ela avisa de 1 a 2 min antes: céu escuro, vento, bichos quietos.
+- Molha e esfria, enche a garrafa e abafa os sons.
+
 ## Vida e ferimentos
+
+A tabela a seguir é o que está no jogo hoje. As mudanças aprovadas estão em [Valores planejados](#valores-planejados).
 
 **Definido:** cobra e aranha tiram vida ou deixam machucado. **Proposta:** os valores.
 
@@ -161,15 +229,71 @@ Uma picada sozinha não mata quem está com a vida cheia. O veneno de duas se so
 
 Os valores ficam em `player_thirst.tres`, `player_hunger.tres` e `player_drink.tres`, em `resources/configuration/`, e na fruta, em `resources/items/tapereba.tres`.
 
+### Grupos e efeitos
+
+**Planejado.** O veneno não é um indicador: é um efeito sobre a saúde.
+
+| Grupo | Indicadores | Como aparecem |
+|---|---|---|
+| Imediato | Saúde, sede, fome, stamina | Barras |
+| Condição | Dor, temperatura, cansaço | Ícone, só quando há problema |
+| Longo prazo | Reserva nutricional | Sem barra: no corpo e no diário |
+
+- **Dor:** vem de ferimentos. Reduz o passo e a volta do fôlego; passa com repouso ou curativo.
+- **Temperatura:** três estados. O frio, de estar molhado à noite, dá mais fome; o calor, sob sol forte, dá mais sede. Sozinha, não mata.
+- **Cansaço:** os sinais começam no fim do primeiro dia. Sem dormir, o fôlego máximo cai até 60%. Arthur nunca desmaia.
+- **Reserva nutricional:** por dia, sobe 8 com a fome acima de 40; cai 10 abaixo disso, 25 abaixo de 15 e 50 com a fome zerada. Vazia, o fôlego máximo fica em 70%.
+
+### Valores planejados
+
+| Regra | Hoje no jogo | Planejado |
+|---|---|---|
+| Sede, de cheia a vazia | 30 min | 40 min; aviso aos 24 |
+| Fome, de cheia a vazia | 60 min | 90 min; aviso aos 54 |
+| Fome zerada | Tira vida | Gasta a reserva; só depois tira vida |
+| Recuperação da saúde | 0,4 por segundo | 0,1 por segundo; dormir ajuda mais |
+| Picada de jararaca | 20 + 35 em 70 s | 20 + 60 em 3 min |
+| Mordida de aranha-golias | 10 + 5 em 15 s | 10 + 15 em 1 min |
+
+Uma simulação de 31/12/2026, com os valores planejados, deu estes resultados: comendo cerca de 3 frutas por dia, tudo fica estável; com uma por dia, ele chega ao quinto dia com o fôlego em 70%; sem beber, morre em cerca de 34 min. Falta jogar.
+
+Repouso torna o veneno mais lento. É uma regra do jogo, não orientação médica: na vida real, o tratamento é soro em hospital.
+
 Conceitos que não podem ser confundidos:
 
 - **Fome e reserva nutricional.** Comer resolve a fome na hora. A reserva só cai com alimentação ruim prolongada e reduz aos poucos a força, a stamina máxima e a recuperação.
 - **Stamina e cansaço.** A stamina volta em segundos. O cansaço só diminui com descanso.
 - **Dormir** não causa perda muscular.
 
+## Alimentos e plantas
+
+**Planejado**, salvo o taperebá, que já existe. São 8 pontos de frutas por região, e elas voltam a nascer em 3 dias de jogo.
+
+| Alimento | Papel |
+|---|---|
+| Taperebá | A primeira fruta que ele reconhece |
+| Ingá | Comum; mata pouco a fome |
+| Cupuaçu | Raro; alimenta muito |
+| Buriti | No alagado; rende mais depois de ficar de molho |
+| Castanha-do-pará | Rara; precisa de pedra para abrir |
+| Traíra | Pescada; sempre assada |
+
+- **Cogumelos fictícios,** para ninguém usar o jogo como guia: o leque claro alimenta, o chapéu branco faz mal, e a taça vermelha é só uma descoberta. A abertura avisa que o jogo não é um guia de sobrevivência.
+- **Provar um pouco** causa um quarto do efeito, bom ou ruim.
+- **Intoxicação:** começa em 1 a 2 min, tira até 15 de vida e 25 de água em 3 min e nunca mata quem está bem.
+- **Água:** a do igarapé é segura; a parada, no buritizal, só fervida.
+- Arthur pesca, mas não caça.
+
+| Planta | Efeito |
+|---|---|
+| Jacitara | 2 de vida ao correr por ela; nada se passar devagar ou cortar |
+| Palmeira de espinho | 5 de vida ao cair ou se apoiar nela |
+| Comigo-ninguém-pode | Mastigar impede de comer por 2 min |
+| Dormideira | Não fere; folhas fechadas indicam que algo passou |
+
 ## Fauna
 
-**Definido:** comportamento naturalista misto. Alguns animais evitam o jogador, alguns são defensivos ou territoriais, alguns são perigosos e outros só podem ser observados. A fauna não é um conjunto de inimigos.
+**Definido:** comportamento naturalista misto. Alguns animais evitam o jogador, outros só podem ser observados. **Desde 31/12/2026, cobras e aranhas são inimigas;** os demais não existem para atacar.
 
 **Implementado (Fase 7):**
 
@@ -180,7 +304,22 @@ Conceitos que não podem ser confundidos:
 | Macaco-prego | 8 m | Grita, corre e sobe no tronco. Desce quando o perigo passa. | Nenhum |
 | Araracanga | 9,5 m | Grita e voa para outro poleiro. | Nenhum |
 
-Nenhum bicho persegue o personagem. No canto de cada um, a trilha fica fora do alcance: quem a segue pode ouvir um aviso, mas não é ferido. Uma jararaca espantada pode cruzar a trilha ao fugir ou voltar; ela também avisa antes.
+Hoje, nenhum bicho persegue o personagem. No canto de cada um, a trilha fica fora do alcance: quem a segue pode ouvir um aviso, mas não é ferido. Uma jararaca espantada pode cruzar a trilha ao fugir ou voltar; ela também avisa antes.
+
+**Planejado:**
+
+| Inimigo | Onde | Aviso | Dano |
+|---|---|---|---|
+| Jararaca | Regiões 1 e 2 | Cauda vibrando | 20 + 60 |
+| Aranha-golias | Fenda e região 2 | Chiado | 10 + 15 |
+| Aranha-armadeira | Região 2, à noite | Ergue as patas da frente | 15 + 30 |
+| Sucuri | Região 3 | Água se mexendo | 25 a 40, até ele se soltar |
+
+- A jararaca defende um território maior e avança alguns metros. A golias sai da toca e caça à noite.
+- As três golias atuais ficam na região 1; a Fase 14 decide se permanecem ou mudam de lugar.
+- O aviso antes do ataque continua obrigatório. A regra de que a trilha é segura deixa de valer, e o teste dela terá de mudar.
+- **Espantar:** galho empurra, pedra distrai, fogo mantém longe. Matar é possível, arriscado e não dá recompensa.
+- **Outros bichos:** a cutia denuncia castanhas, o quati rouba fruta do chão, o guariba ronca perto da mata alta, o sapo-garimpeiro é melhor não tocar, e a borboleta-azul é só para ver.
 
 As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-flora).
 
@@ -191,5 +330,12 @@ As espécies e as fontes estão em [ART_DIRECTION.md](ART_DIRECTION.md#fauna-e-f
 ## Morte e salvamento
 
 **Provisório:** ainda não há salvamento. A morte mostra a causa e, após 5 s, o personagem volta à clareira com a vida cheia.
+
+**Planejado:**
+
+- Salva sozinho ao dormir em abrigo ou cobertura, ao chegar a uma região e em momentos da história.
+- Nunca salva em perigo, como envenenado ou perto de um inimigo. Guarda os três últimos pontos.
+- Ao morrer, Arthur volta com o inventário daquele ponto e perde o que juntou depois. O diário fica.
+- Se salvou com pouca água ou comida, volta com pelo menos 30 de cada.
 
 **Definido:** a morte mostra a causa e volta ao último salvamento válido. Um salvamento corrompido ou incompleto não é considerado válido.

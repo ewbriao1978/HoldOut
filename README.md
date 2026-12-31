@@ -35,7 +35,8 @@ Os testes estão descritos em [Ambiente](docs/ENVIRONMENT_SETUP.md#testes).
 | Documento | Conteúdo |
 |---|---|
 | [GDD](docs/GDD.md) | Visão do jogo |
-| [Sistemas de gameplay](docs/GAMEPLAY_SYSTEMS.md) | Movimento, stamina, câmera, vida, fauna e sobrevivência |
+| [Narrativa e jornada](docs/NARRATIVE_AND_GAMEPLAY.md) | História, capítulos, progressões e finais |
+| [Sistemas de gameplay](docs/GAMEPLAY_SYSTEMS.md) | Movimento, stamina, câmera, vida, inventário, fabricação e fauna |
 | [Direção de arte](docs/ART_DIRECTION.md) | Estilo, geografia, fauna, flora e fontes |
 | [Arquitetura](docs/ARCHITECTURE.md) | Organização das cenas e do código |
 | [Localização](docs/LOCALIZATION.md) | Textos e idiomas |
