@@ -8,7 +8,9 @@ script = ExtResource("script")
 config = ExtResource("config")
 count = 11
 radius = 2.5
+active_distance = 22.0
 
 [node name="Drawing" type="MultiMeshInstance3D" parent="."]
 physics_interpolation_mode = 2
 cast_shadow = 0
+visibility_range_end = 26.0

@@ -60,8 +60,12 @@ func _process(delta: float) -> void:
 	_drawing.visible = _shown > 0.0
 	if not _drawing.visible:
 		return
+	# De longe, basta mexê-los de vez em quando, como os outros bichos.
+	var time := _pose_time(delta)
+	if time <= 0.0:
+		return
 	for i in count:
-		_fly(i, delta)
+		_fly(i, time)
 	_draw()
 
 
