@@ -98,7 +98,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 ## Objetivos do capítulo 1
 
-**O jogo já os acompanha, mas ainda não os mostra na tela.** Cada um é um arquivo em `resources/objectives/`.
+**Implementados.** O principal da vez aparece no canto da tela. Cada um é um arquivo em `resources/objectives/`.
 
 | Objetivo | Tipo | Depois de | Conclui quando Arthur |
 |---|---|---|---|
@@ -107,6 +107,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 | `find_shelter` | Principal | `search_wreckage` | acha o abrigo |
 | `inspect_radio` | Secundário | `search_wreckage` | examina o rádio |
 
+- As roupas da mala, espalhadas pela trilha, levam ao igarapé e ao abrigo. O abrigo já existe, sob o paredão: Arthur o encontra, não o constrói.
 - A ordem não prende: o que ele fizer antes da hora também vale.
 - A fogueira e a primeira noite são do capítulo 2, embora já funcionem na região 1.
 - O corte de facão atrás do abrigo ainda não existe no mapa.

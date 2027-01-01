@@ -209,14 +209,23 @@ func _test_kit() -> void:
 	await _tap(&"use_kit")
 	await _wait(1.0)
 	_check(_player.hand_use.is_busy(), "2 começa a cuidar da picada")
+	var body: PlayerBody = _player.get_node("Body")
+	var bandage: Bandage = body.find_child("Bandage", true, false)
+	var early := bandage.part
+	_check(body._held == null, "o kit não aparece na mão")
+	_check(bandage.visible and body._left_ik.influence > 0.9 and bandage.global_position.y > _player.global_position.y + 0.9, "o braço esquerdo se ergue para a faixa")
 	var at := _player.global_position
 	Input.action_press("move_back")
 	await _wait(1.0)
 	Input.action_release("move_back")
 	_check(_player.global_position.distance_to(at) < 0.1, "parado no lugar")
+	_check(bandage.part > early, "a faixa cresce (%.2f a %.2f)" % [early, bandage.part])
+	var palm := (body._hand.get_node("Palm") as Node3D).global_position
+	_check(palm.distance_to(bandage.hand_place(bandage.part)) < 0.06, "a mão direita acompanha a faixa (a %.0f cm)" % (palm.distance_to(bandage.hand_place(bandage.part)) * 100.0))
 	_player.health.take(SPIDER, _player.global_position)
 	await _wait(0.8)
 	_check(bag.kit().charge == 3 and not _player.is_occupied(), "um golpe interrompe, sem gastar")
+	_check(not bandage.visible and body._left_ik.influence == 0.0, "a faixa some, e o braço desce")
 	var before := _player.health._venom.map(func(dose: Array) -> float: return dose[0])
 	await _tap(&"use_kit")
 	await _wait(bag.config.treat_time + 0.3)
@@ -226,6 +235,14 @@ func _test_kit() -> void:
 	await _wait(bag.config.treat_time + 0.3)
 	_check(bag.find("cloth") == null and _body.bandage_left > 200.0 and _body.pain < 45.0, "o tecido vira curativo e alivia a dor (%.0f)" % _body.pain)
 	_check(_player.wounds._marks[0].w > 0.0 and _player.wounds._marks[0].w < 0.5, "o sangue some, a marca fica")
+	_check(bandage.visible and bandage.part == 1.0, "a faixa fica no braço")
+	_player.health.take(SPIDER, _player.global_position)
+	await _wait(0.2)
+	_check(not bandage.visible, "e um golpe novo a desfaz")
+	_player.health._clear_venom()
+	_body.bandage_left = 200.0
+	await _wait(0.8)
+	_check(bandage.visible, "ao continuar um jogo salvo com curativo, ela volta")
 	_check(not _player.can_treat(bag.kit().data), "com curativo novo, não precisa de outro")
 	bag.set_charge(bag.kit(), 1)
 	_body.bandage_left = 0.0

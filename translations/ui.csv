@@ -1,10 +1,11 @@
 keys,pt_BR,en
 UI_DEVELOPED_BY,Desenvolvido por Eduardo Wenzel Brião,Developed by Eduardo Wenzel Brião
-UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   Tab: mouse nos itens   Roda: escolher item (E: usa)   I: bolsa   1: garrafa (segurar: encher)   2: kit   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   Tab: mouse on items   Wheel: choose item (E: use)   I: bag   1: bottle (hold: fill)   2: kit   Esc: release the mouse
+UI_CONTROLS_HINT,WASD: andar   Shift: correr   Espaço: pular   C: agachar   Z: rastejar   E: pegar/beber (segurar: comer)   Tab: mouse nos itens   Roda: escolher item (E: usa; G: larga)   I: bolsa   1: garrafa (segurar: encher)   2: kit   Esc: soltar o mouse,WASD: walk   Shift: run   Space: jump   C: crouch   Z: crawl   E: pick up/drink (hold: eat)   Tab: mouse on items   Wheel: choose item (E: use; G: drop)   I: bag   1: bottle (hold: fill)   2: kit   Esc: release the mouse
 HUD_STAMINA,Fôlego,Stamina
 HUD_HEALTH,Vida,Health
 HUD_THIRST,Água,Water
 HUD_HUNGER,Comida,Food
+HUD_OBJECTIVE_DONE,Feito: {title},Done: {title}
 WARNING_TOO_TIRED_TO_JUMP,Sem forças para pular,Too tired to jump
 WARNING_NO_ROOM,Sem espaço para mudar de posição,No room to change position
 WARNING_NO_CRAWL_IN_WATER,Não dá para rastejar na água,Cannot crawl in water
@@ -138,11 +139,18 @@ SLEEP_RESTED,Dormi. O corpo agradece.,I slept. My body needed it.
 SLEEP_RAIN,A chuva me acordou.,The rain woke me.
 SLEEP_THIRST,Acordei com sede.,I woke up thirsty.
 SLEEP_HUNGER,Acordei com fome.,I woke up hungry.
-OBJECTIVE_SEARCH_WRECKAGE,Revistar os destroços,Search the wreckage
-OBJECTIVE_SEARCH_WRECKAGE_DESCRIPTION,Minha mala deve ter caído por perto. Preciso ver o que sobrou.,My suitcase must have landed nearby. I need to see what is left.
+OBJECTIVE_SEARCH_WRECKAGE,Revistar a mala,Search the suitcase
+OBJECTIVE_SEARCH_WRECKAGE_DESCRIPTION,"Minha mala está aberta, perto do avião. Preciso ver o que sobrou.","My suitcase is lying open near the plane. I need to see what is left."
 OBJECTIVE_FIND_WATER_SOURCE,Achar uma fonte de água,Find a water source
-OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION,"O que há na garrafa não dura. Nesta mata, deve correr água em algum lugar.","What is in the bottle will not last. There must be running water somewhere in this forest."
-OBJECTIVE_FIND_SHELTER,Achar abrigo,Find shelter
-OBJECTIVE_FIND_SHELTER_DESCRIPTION,"Se a chuva voltar, preciso de um teto até virem me buscar.","If the rain comes back, I need a roof until they come for me."
+OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION,"Minhas roupas caíram por uma trilha de bicho que sai da clareira. Bicho sempre vai aonde tem água.","My clothes fell along an animal trail that leaves the clearing. Animals always go where there is water."
+OBJECTIVE_FIND_SHELTER,Achar abrigo no paredão de pedra,Find shelter at the rock wall
+OBJECTIVE_FIND_SHELTER_DESCRIPTION,"Antes da queda, vi um paredão de pedra depois do igarapé. A trilha segue para lá. Debaixo da pedra, não chove.","Before the crash, I saw a rock wall beyond the stream. The trail goes that way. Under the rock, there is no rain."
 OBJECTIVE_INSPECT_RADIO,Examinar o rádio,Inspect the radio
 OBJECTIVE_INSPECT_RADIO_DESCRIPTION,O rádio do avião ficou entre os destroços. Talvez ainda sirva para alguma coisa.,The plane's radio is among the wreckage. It may still be good for something.
+BUTTON_DROP_KEYBOARD,G,G
+BAG_SWAP,Trocar por: {item},Swap for: {item}
+PROMPT_NO_ROOM,Bolsa cheia,Bag full
+NOTICE_BAG_FULL,"Bolsa cheia. Gire a roda para escolher um item e aperte G para trocar.","Bag full. Turn the wheel to choose an item and press G to swap."
+NOTICE_CHOOSE_DROP,Gire a roda para escolher o que largar.,Turn the wheel to choose what to drop.
+NOTICE_KEEP,Isso eu não largo.,I will not leave this behind.
+NOTICE_BUNDLE_TIED,"Amarrei dois tecidos em uma trouxa: agora cabe mais.","I tied two cloths into a bundle: now I can carry more."

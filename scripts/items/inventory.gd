@@ -124,6 +124,18 @@ func make_bundle() -> void:
 		remove(find(CLOTH), config.bundle_cloths)
 
 
+## Faz a trouxa com tecidos que ainda não estão na bolsa, e os tira da lista.
+func tie_bundle(items: Array[ItemData]) -> bool:
+	var cloths := items.filter(func(item: ItemData) -> bool: return item.id == CLOTH)
+	if has_bundle or cloths.size() < config.bundle_cloths:
+		return false
+	for i in config.bundle_cloths:
+		items.erase(cloths[i])
+	has_bundle = true
+	changed.emit()
+	return true
+
+
 func clear() -> void:
 	stacks.clear()
 	has_bundle = false

@@ -50,6 +50,13 @@ func is_night() -> bool:
 	return fposmod(elapsed, _day_seconds()) >= config.light_minutes * 60.0
 
 
+## Quanto do dia, ou da noite, já passou: de 0 a 1.
+func part() -> float:
+	var light := config.light_minutes * 60.0
+	var today := fposmod(elapsed, _day_seconds())
+	return today / light if today < light else (today - light) / (config.night_minutes * 60.0)
+
+
 ## Vai para uma hora do dia atual. Usado por testes e pelo benchmark.
 func set_hour(new_hour: float) -> void:
 	elapsed = (day() - 1) * _day_seconds() + _seconds_at(new_hour)

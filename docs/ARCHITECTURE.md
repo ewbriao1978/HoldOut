@@ -191,7 +191,7 @@ Os arquivos ficam em `user://saves`; no Linux, `~/.local/share/godot/app_userdat
 2. A cada quadro, `Atmosphere` lê a hora e as nuvens e calcula a luz com os gradientes e curvas de `resources/weather/atmosphere.tres`. Abra o arquivo no Inspector: a posição 0,5 é o meio-dia.
 3. Ela envia `daylight`, `wetness`, `rain` e `wind` aos shaders, como variáveis globais. O chão escurece, a água reflete menos e as folhas balançam mais.
 4. `Rain` põe as gotas perto da câmera, procura com raios onde elas batem e ajusta os sons.
-5. `rain_coming` e `night_changed` chegam a `hud.gd`, que mostra o aviso.
+5. `rain_coming` e `night_changed` chegam a `hud.gd`, que mostra o aviso. `DayDial`, dentro do HUD, lê `DayCycle` e desenha o sol ou a lua no arco.
 
 O céu muda em passos de 1 s, porque cada cor nova obriga o Godot a refazer a luz refletida dele. Os recursos do céu são copiados no começo; sem isso, a noite de uma partida passaria para a seguinte.
 
@@ -235,7 +235,7 @@ A simulação de vários dias chama o mesmo `advance()`, em passos de um segundo
 ### O caminho de um gole
 
 1. O jogador toca 1, ou clica na garrafa da faixa. Os dois chamam `use()` no `Player`.
-2. `HandUse` conta o tempo e emite `started`. `player_body.gd` põe a garrafa na mão e leva o braço à boca.
+2. `HandUse` conta o tempo e emite `started`. `player_body.gd` põe a garrafa na mão e leva o braço à boca. No curativo, a mão fica vazia: uma segunda `TwoBoneIK3D` ergue o braço esquerdo, e `Bandage` (`bandage.gd`), presa ao osso do antebraço, desenha a faixa e diz onde a mão direita passa.
 3. Na boca, `HandUse` emite `done`. Só então `Player` tira um gole da garrafa e mata a sede. Um golpe antes disso não gasta nada.
 4. `Inventory` emite `changed`, e `bag_panel.gd` refaz a lista.
 
@@ -243,13 +243,14 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 
 ### O caminho de um objetivo
 
-**Ainda não aparece na tela.** As próximas etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
+As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 1. `Objective` (`resources/objectives/*.tres`) descreve: textos, o que vem antes e os fatos que o concluem.
 2. `ObjectiveManager` escuta os Signals do jogo e os transforma em fatos: `learn()` para o que Arthur soube, `record()` para o que ele fez. Repetir um fato não muda nada.
 3. `state_of()` calcula o estado, nesta ordem: todos os fatos existem, `COMPLETED`; falta algo antes, `LOCKED`; começa sozinho ou já foi começado, `ACTIVE`; senão, `AVAILABLE`.
 4. Se um estado mudou, emite `state_changed`.
 5. `load_state()` troca os fatos físicos e soma o conhecimento. Emite só `restored`, para a volta da morte não repetir conquistas.
+6. `hud.gd` junta as mudanças de um mesmo instante e mostra uma mensagem: o que foi feito e, entre os ativos, o de `priority` menor. Os detalhes somem depois de 12 s; o título fica.
 
 | Acontecimento | Signal | Fato | Depois da morte |
 |---|---|---|---|
@@ -302,7 +303,8 @@ Para criar um tipo de item: um `.tres` de `ItemData` em `resources/items/`, as c
 | `blocked` | Posture | Hud |
 | `crawl_denied` | Wading | Hud |
 | `target_changed(item)` | Interactor | Hud |
-| `state_changed(id, state)`, `learned(fact)`, `restored` | ObjectiveManager | Nenhum ainda; os testes os usam |
+| `state_changed(id, state)`, `restored` | ObjectiveManager | Hud |
+| `learned(fact)` | ObjectiveManager | Nenhum ainda; os testes o usam |
 | `reach_started(item, reach)` | Interactor | Body |
 | `grabbed(item)` | Interactor | Body |
 | `picked(data)` | Interactor | Player, Body, Hud |
@@ -389,7 +391,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
-| `test_objective_events.gd` | Cada ação do jogo vira um fato, uma vez só, e todo objetivo se conclui |
+| `test_objective_events.gd` | Cada ação do jogo vira um fato, uma vez só; todo objetivo se conclui; a mensagem na tela |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |
 | `test_inventory.gd` | Espaços, guardar ou comer, garrafa, mala, rádio, largar, tela da bolsa e ponto salvo |

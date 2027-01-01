@@ -6,12 +6,22 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
 ### Adicionado
 
-- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. Ainda não aparecem na tela.
+- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. O título do atual fica no canto da tela; os detalhes e o que acabou de ser feito aparecem por 12 s, e Tab ou a bolsa os trazem de volta.
 - `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Já acompanha a mala, o rádio, a água, a fogueira, o sono e os lugares achados.
 - Os objetivos entram no ponto salvo. Na morte, o que Arthur descobriu fica, e o que ele fez volta. Jogos salvos antes continuam abrindo.
+- **G** larga o item escolhido na roda, sob o cursor ou na bolsa aberta. Com a bolsa cheia diante de um item, G troca um pelo outro, e a tela explica como.
+- Relógio discreto no canto inferior direito: o sol cruza um arco durante o dia, fica laranja perto do anoitecer, e a lua faz o mesmo à noite.
+- Roupas da mala, vermelhas e brancas, espalhadas pela trilha: levam da clareira ao igarapé e ao abrigo.
+
+### Corrigido
+
+- Ao cuidar de um ferimento, a caixa do kit atravessava o corpo. Agora Arthur ergue o braço esquerdo e o enrola com uma faixa, sem o kit na mão. A faixa fica no braço enquanto o curativo valer.
+- Garrafa e kit enchiam os bolsos, e a mala parecia não abrir. Ao revistá-la, Arthur amarra dois tecidos em uma trouxa, e tudo cabe.
+- A dica do item escolhido não cobre mais as mensagens.
 
 ### Alterado
 
+- Os textos dos três objetivos principais dizem para onde ir.
 - Documentos: o jogo terá cinco capítulos em cinco regiões. A proposta de um jogo inteiro na região 1 foi retirada.
 
 ## 0.15.1 (31/12/2026)

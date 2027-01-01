@@ -117,14 +117,15 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 **Implementado (Fase 11):**
 
-- **Bolsos** com 4 espaços; a **trouxa**, feita na bolsa com 2 tecidos, leva a 8.
-- **E, toque curto,** guarda; **E, segurando,** come na hora. Bolsa cheia: o jogo avisa, e o item fica.
+- **Bolsos** com 4 espaços; a **trouxa**, feita com 2 tecidos, leva a 8. Ao revistar um lugar com tecidos, Arthur a amarra na hora; com tecidos achados soltos, ela é feita na bolsa.
+- **E, toque curto,** guarda; **E, segurando,** come na hora. Bolsa cheia: o item fica, e a tela explica a troca.
 - **Faixa de itens,** sempre na tela: a garrafa em **1**, o kit em **2** e o resto a partir de **3**. Rola para o lado quando passa do tamanho. Escolhida pelo Eduardo entre três propostas.
 
 | Comando | O que faz |
 |---|---|
 | Números | Usam o item direto; em **1**, segurar enche a garrafa |
 | Roda e **E** (ou clique esquerdo) | A roda escolhe; E usa, até 6 s depois. Uma frase sobre o item diz o que E fará. Usado, o item se solta, e E volta a servir para o mundo |
+| **G** | Larga todos os iguais do item escolhido na roda, sob o cursor ou na bolsa aberta. Diante de um item que não cabia, troca. Os itens de história não se largam. No controle, por enquanto, só pelo botão Largar da ficha |
 | **Tab,** segurando | Mostra o cursor, e Arthur continua andando. E ou o clique esquerdo usa o item sob o cursor; o direito abre a ficha, com encher, largar, trouxa e a carta |
 | **I** ou o controle | As setas percorrem os itens, com a ficha aberta, e E usa. Arthur fica parado, e um golpe fecha |
 
@@ -301,6 +302,7 @@ Os valores ficam em `resources/configuration/player_condition.tres`.
 | Tecido | Tira 40 de dor e acelera a recuperação por 4 min |
 | Kit, 3 usos | Com veneno, corta metade do que resta; sem, tira 60 de dor e acelera a recuperação |
 
+- Arthur enrola uma faixa no antebraço esquerdo, em pé, agachado ou deitado. Ela fica à vista enquanto o curativo valer ou houver veneno tratado.
 - Leva 4,5 s, parado. Um golpe interrompe, sem gastar nada; um golpe novo desfaz o curativo.
 - Sem ferimento, Arthur recusa. O tecido também serve para a trouxa: a escolha é do jogador.
 - O kit fica no chão, entre a clareira e a cabine, e ocupa 2 espaços. **2** é o atalho dele.

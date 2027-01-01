@@ -15,6 +15,7 @@ var _bag: Inventory
 var _camp: Camp
 var _clock: DayCycle
 var _manager: ObjectiveManager
+var _hud: Hud
 ## Mudanças de estado e descobertas, na ordem em que foram avisadas.
 var _changes: Array[String] = []
 var _learned: Array[StringName] = []
@@ -32,6 +33,7 @@ func _run() -> void:
 	await _test_water()
 	await _test_camp()
 	_test_sources()
+	_test_hud_end()
 	_main.free()
 	print("Resultado: %s" % ("APROVADO" if _failures == 0 else "%d falha(s)" % _failures))
 	OS.delay_msec(100)
@@ -48,12 +50,17 @@ func _test_scene() -> void:
 	_check(_manager.get_index() < _main.get_node("SaveGame").get_index(), "o gerenciador fica pronto antes do salvamento")
 	_check(_learned.is_empty() and _manager._facts.is_empty(), "no lugar da queda, nada foi descoberto ainda")
 	_check(_state(&"search_wreckage") == ObjectiveManager.State.ACTIVE, "começa por revistar os destroços")
+	# A abertura e o sono escondem a interface e a devolvem no fim.
+	_hud.visible = false
+	_hud.visible = true
+	_check(_shown() == ["Revistar a mala"], "quando a interface aparece, mostra o que fazer (%s)" % ", ".join(_shown()))
 
 
 ## Antes da mala, de propósito: o que se acha fora de ordem também vale.
 func _test_places() -> void:
 	await _place(SHELTER)
 	_check(_changes == ["find_shelter COMPLETED"] and _learned == [&"found_shelter"], "chegar ao abrigo conclui o objetivo, mesmo antes da mala")
+	_check(_shown() == ["Feito: Achar abrigo no paredão de pedra", "Revistar a mala"], "a tela conta o que foi feito e o que falta (%s)" % ", ".join(_shown()))
 	await _place(NONE)
 	await _place(SHELTER)
 	_check(_changes.size() == 1 and _learned.size() == 1, "voltar ao abrigo não avisa de novo")
@@ -65,6 +72,7 @@ func _test_places() -> void:
 func _test_wreckage() -> void:
 	_changes.clear()
 	# Com os bolsos cheios, revistar repete o aviso do jogo.
+	_bag.has_bundle = true
 	while _bag.used() < _bag.capacity():
 		_bag.add(ItemData.by_id("stone"))
 	var suitcase: Stash = _main.get_node("FirstArea/CrashSite/Suitcase/Stash")
@@ -73,6 +81,8 @@ func _test_wreckage() -> void:
 	await _search(suitcase)
 	await _search(suitcase)
 	_check(times[0] == 2 and _changes == ["find_water_source ACTIVE", "inspect_radio AVAILABLE", "search_wreckage COMPLETED"], "revistar a mala duas vezes conta uma (%s)" % ", ".join(_changes))
+	_check(_shown() == ["Feito: Revistar a mala", "Achar uma fonte de água"], "três mudanças de uma vez viram uma mensagem (%s)" % ", ".join(_shown()))
+	await _test_peek()
 	_changes.clear()
 	await _search(_main.get_node("FirstArea/CrashSite/Radio/Stash"))
 	_check(_changes == ["inspect_radio COMPLETED"] and _manager.knows(&"inspected_radio"), "examinar o rádio conclui, sem começar o objetivo nem ter espaço na bolsa")
@@ -144,6 +154,41 @@ func _test_sources() -> void:
 		_check(missing.is_empty() and _state(objective.id) == ObjectiveManager.State.COMPLETED, "%s se conclui jogando %s" % [objective.id, missing])
 
 
+## Os detalhes somem sozinhos, e Tab os traz de volta. O título fica.
+func _test_peek() -> void:
+	await _wait(Hud.OBJECTIVE_SECONDS + 1.0)
+	_check(_details() == 0.0 and _shown() == ["Achar uma fonte de água"], "depois de alguns segundos, só o título fica")
+	Input.action_press("show_cursor")
+	await _wait(0.3)
+	_check(_details() == 1.0 and _shown() == ["Achar uma fonte de água"], "com Tab, o objetivo volta, sem repetir o que já foi feito (%s)" % ", ".join(_shown()))
+	await _wait(Hud.OBJECTIVE_SECONDS + 1.0)
+	_check(_details() == 1.0, "e fica enquanto Tab estiver apertado")
+	Input.action_release("show_cursor")
+	await _wait(1.2)
+	_check(_details() == 0.0, "ao soltar, sobra o título")
+
+
+func _details() -> float:
+	return (_hud.get_node("%ObjectiveText") as Label).modulate.a
+
+
+func _test_hud_end() -> void:
+	_hud._show_objective()
+	_check(_shown().is_empty(), "com tudo feito, não sobra texto na tela")
+	_manager.load_state({})
+	_check(_shown() == ["Revistar a mala"], "ao voltar a um ponto, mostra o objetivo daquele momento (%s)" % ", ".join(_shown()))
+
+
+## O que se lê no canto da tela, sem a descrição.
+func _shown() -> Array[String]:
+	var texts: Array[String] = []
+	if (_hud.get_node("%Objective") as Control).modulate.a > 0.5:
+		for label: Label in [_hud.get_node("%ObjectiveDone"), _hud.get_node("%ObjectiveTitle")]:
+			if label.visible and label.modulate.a > 0.5:
+				texts.append(tr(label.text))
+	return texts
+
+
 func _open() -> void:
 	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
@@ -152,6 +197,7 @@ func _open() -> void:
 	_camp = _main.get_node("Camp")
 	_clock = _main.get_node("DayCycle")
 	_manager = _main.get_node("ObjectiveManager")
+	_hud = _main.get_node("Hud")
 	_manager.state_changed.connect(func(id: StringName, state: ObjectiveManager.State) -> void:
 		_changes.append("%s %s" % [id, ObjectiveManager.State.keys()[state]])
 		_changes.sort())

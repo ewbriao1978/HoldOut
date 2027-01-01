@@ -145,6 +145,19 @@ func _test_forest() -> void:
 	_check(worst < 0.02, "toda planta nasce no chão (erro máximo de %.1f cm)" % (worst * 100.0))
 	_check(hollow == 0, "todo tronco tem colisão")
 	_check(blocking == 0, "nenhum tronco fecha a trilha")
+	# As roupas espalhadas guiam da clareira ao abrigo.
+	var stray := 0
+	var gap := 0.0
+	var last := CLEARING
+	for clothes: Node3D in _main.get_node("FirstArea/Luggage").get_children():
+		var at := _flat(clothes.global_position)
+		var near := INF
+		for part in trail.size() - 1:
+			near = minf(near, Geometry2D.get_closest_point_to_segment(at, trail[part], trail[part + 1]).distance_to(at))
+		stray += int(near > 1.5)
+		gap = maxf(gap, at.distance_to(last))
+		last = at
+	_check(stray == 0 and gap < 22.0 and last.distance_to(SHELTER) < 20.0, "roupas da mala marcam a trilha até o abrigo, a no máximo %.0f m uma da outra" % gap)
 
 
 ## O jogo começa na clareira, com os destroços à vista e nada enterrado ou no ar.

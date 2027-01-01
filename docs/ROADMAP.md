@@ -199,9 +199,10 @@ Diz ao jogador o que fazer, nos cinco capítulos. Cada etapa precisa de autoriza
 | A2 | Definições dos objetivos do capítulo 1 | Concluída |
 | A3 | `ObjectiveManager`: estados e fatos, sem o jogo | Concluída |
 | A4 | Ligação com os Signals do jogo | Concluída |
-| A5 | Ponto salvo e morte | Implementada; aguarda aprovação |
-| A6 | Validação do conjunto | Não autorizada |
-| B a E | Interface, diário, dicas e mapa | Não autorizadas |
+| A5 | Ponto salvo e morte | Concluída |
+| B | Objetivo no canto da tela | Concluída |
+| A6 | Validação do conjunto | Testes e FPS conferidos; falta o Eduardo jogar |
+| C a E | Diário, dicas e mapa | Não autorizadas |
 
 As decisões estão em [T49 e T50](DECISIONS.md#t49-objetivos-em-duas-classes).
 

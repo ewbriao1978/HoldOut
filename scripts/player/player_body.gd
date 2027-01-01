@@ -26,8 +26,18 @@ const EAT_RAISE_TIME := 0.55
 const BOTTLE_REACH := 0.095
 ## O gargalo encosta no lábio de baixo, um pouco abaixo do centro da boca.
 const LIP_DROP := 0.015
-## Tempo para se abaixar até o ferimento e para se erguer, em segundos.
-const TREAT_BEND_TIME := 0.7
+## Tempo para se abaixar até o chão, ao construir, e para se erguer, em segundos.
+const WORK_BEND_TIME := 0.7
+const BANDAGE_MATERIAL := preload("res://resources/materials/bandage.tres")
+## Punho esquerdo em relação ao ombro, com o antebraço à frente do peito.
+const HELD_ARM := Vector3(-0.17, -0.25, 0.27)
+## Tempo para o braço esquerdo subir ou descer, em segundos.
+const HELD_ARM_TIME := 0.55
+## Partes do curativo em que a faixa começa e termina de ser enrolada.
+const WRAP_START := 0.18
+const WRAP_END := 0.8
+## Quanto a cabeça baixa para olhar o braço, em radianos.
+const LOOK_AT_ARM := 0.4
 ## Parte da animação de pegar em que a mão está mais baixa.
 const PICK_LOWEST := 0.45
 const PICK_ANIMATIONS: Dictionary[Interactor.Reach, StringName] = {
@@ -49,6 +59,10 @@ var _hand: BoneAttachment3D
 var _arm_ik: TwoBoneIK3D
 var _hand_target: Node3D
 var _arm_tween: Tween
+## O braço esquerdo, que se ergue para receber o curativo.
+var _left_ik: TwoBoneIK3D
+var _left_target: Node3D
+var _bandage: Bandage
 ## Item para o qual a mão se estende; nulo depois de pego.
 var _reaching_for: Interactable
 ## Algo da bolsa que aparece na mão enquanto é usado.
@@ -95,6 +109,8 @@ func _ready() -> void:
 	_hand_use.started.connect(_on_hand_use_started)
 	_hand_use.done.connect(_on_hand_use_done)
 	_hand_use.ended.connect(_on_hand_use_ended)
+	# Um golpe novo desfaz a faixa, mesmo que traga veneno.
+	(owner.get_node("Health") as Health).hurt.connect(func(_attack: Attack, _from: Vector3) -> void: _bandage.part = 0.0)
 	_drinking.started.connect(_on_drinking_started)
 	_drinking.gulped.connect(_gulp_sound.play)
 	_drinking.ended.connect(_on_drinking_ended)
@@ -115,6 +131,8 @@ func _process(delta: float) -> void:
 	if _is_eating:
 		_to_mouth = minf(_to_mouth + delta / EAT_RAISE_TIME, 1.0)
 	_update_animation()
+	_update_bandage()
+	_raise_left_arm(delta)
 	_aim_hand()
 	_aim_held()
 	_stir_water(delta)
@@ -161,7 +179,7 @@ func _update_animation() -> void:
 	elif _drinking.is_busy():
 		_hold_bent(_drinking.time, _drinking.duration(), _drinking.config.bend_time, _drinking.config.rise_time)
 	elif _is_bent() and not _posture.is_crawling():
-		_hold_bent(_hand_use.time, _hand_use.duration(), TREAT_BEND_TIME, TREAT_BEND_TIME)
+		_hold_bent(_hand_use.time, _hand_use.duration(), WORK_BEND_TIME, WORK_BEND_TIME)
 	elif _one_shot_left > 0.0:
 		return
 	elif _posture.is_crawling():
@@ -190,6 +208,8 @@ func _update_animation() -> void:
 ## Ao misturar duas animações, o pé pode descer abaixo do chão no caminho.
 ## O modelo sobe só o necessário, logo depois de a pose ser aplicada.
 func _keep_feet_above_ground() -> void:
+	if _left_ik.influence > 0.0:
+		_skeleton.set_bone_pose_rotation(_head, _skeleton.get_bone_pose_rotation(_head) * Quaternion(Vector3.RIGHT, LOOK_AT_ARM * _left_ik.influence))
 	var to_model := _model.global_transform.affine_inverse() * _skeleton.global_transform
 	var lowest := TOE_CLEARANCE
 	for toe in _toes:
@@ -225,23 +245,44 @@ func _build_arm() -> void:
 	palm.position = Vector3(0.0, PALM, 0.0)
 	_hand.add_child(palm)
 
-	_hand_target = Node3D.new()
-	_hand_target.top_level = true
-	add_child(_hand_target)
-	var pole := Node3D.new()
-	pole.position = Vector3(-1.2, 0.5, -0.4)
-	add_child(pole)
+	_hand_target = _new_target()
+	_arm_ik = _new_arm_ik("Right", _hand_target, Vector3(-1.2, 0.5, -0.4))
 
-	_arm_ik = TwoBoneIK3D.new()
-	_skeleton.add_child(_arm_ik)
-	_arm_ik.setting_count = 1
-	_arm_ik.set_root_bone_name(0, "RightUpperArm")
-	_arm_ik.set_middle_bone_name(0, "RightLowerArm")
-	_arm_ik.set_end_bone_name(0, "RightHand")
-	_arm_ik.set_target_node(0, _arm_ik.get_path_to(_hand_target))
-	_arm_ik.set_pole_node(0, _arm_ik.get_path_to(pole))
-	_arm_ik.influence = 0.0
-	_arm_ik.active = false
+	_left_target = _new_target()
+	_left_ik = _new_arm_ik("Left", _left_target, Vector3(1.0, 0.6, 0.1))
+	var forearm := BoneAttachment3D.new()
+	forearm.bone_name = "LeftLowerArm"
+	_skeleton.add_child(forearm)
+	_bandage = Bandage.new()
+	_bandage.name = "Bandage"
+	_bandage.layers = 2
+	_bandage.material_override = BANDAGE_MATERIAL
+	forearm.add_child(_bandage)
+
+
+func _new_target() -> Node3D:
+	var target := Node3D.new()
+	target.top_level = true
+	add_child(target)
+	return target
+
+
+## O cotovelo dobra para o lado de elbow, um ponto em relação ao corpo.
+func _new_arm_ik(side: String, target: Node3D, elbow: Vector3) -> TwoBoneIK3D:
+	var pole := Node3D.new()
+	pole.position = elbow
+	add_child(pole)
+	var ik := TwoBoneIK3D.new()
+	_skeleton.add_child(ik)
+	ik.setting_count = 1
+	ik.set_root_bone_name(0, side + "UpperArm")
+	ik.set_middle_bone_name(0, side + "LowerArm")
+	ik.set_end_bone_name(0, side + "Hand")
+	ik.set_target_node(0, ik.get_path_to(target))
+	ik.set_pole_node(0, ik.get_path_to(pole))
+	ik.influence = 0.0
+	ik.active = false
+	return ik
 
 
 func _on_reach_started(item: Interactable, reach: Interactor.Reach) -> void:
@@ -297,7 +338,9 @@ func _on_hand_use_started(stack: ItemStack, kind: HandUse.Kind) -> void:
 	_grab_point = Vector3(-0.2, 0.85, 0.2) if not _posture.is_low() else to_local(_hand.global_position)
 	if kind == HandUse.Kind.BUILD:
 		_work_sound.play()
-	_hold(stack.data)
+	# O curativo não mostra o item: só a faixa, que sai da mão.
+	if kind != HandUse.Kind.TREAT:
+		_hold(stack.data)
 	_aim_hand()
 	_arm_ik.active = true
 	_blend_arm(1.0, 0.25)
@@ -363,21 +406,50 @@ func _use_wrist() -> Vector3:
 		HandUse.Kind.CATCH_RAIN:
 			return _mouth() + forward() * 0.42 - global_basis.x * 0.12 + Vector3.DOWN * 0.12
 		HandUse.Kind.TREAT:
-			return _wound_wrist()
+			return _wrap_wrist()
 		HandUse.Kind.BUILD:
 			return _work_wrist()
 	return _mouth_wrist()
 
 
-## A mão dá voltas em torno do ferimento: a canela ou, deitado, o antebraço.
-func _wound_wrist() -> Vector3:
-	var limb := "LowerArm" if _posture.is_crawling() else "LowerLeg"
-	var end := "Hand" if _posture.is_crawling() else "Foot"
-	# Deitado, a mão direita só alcança o braço esquerdo.
-	var side := "Left" if _posture.is_crawling() or _wounds.side > 0.0 else "Right"
-	var place := _joint(side + limb).lerp(_joint(side + end), 0.45)
-	var turn := _hand_use.time * 5.0
-	return place + forward() * (0.09 + 0.03 * sin(turn)) + global_basis.x * 0.05 * cos(turn) + Vector3.UP * 0.05
+## A mão dá voltas em torno do antebraço esquerdo, levando a faixa.
+func _wrap_wrist() -> Vector3:
+	var place := _bandage.hand_place(_wrap_part())
+	if _posture.is_crawling():
+		# Com o braço no chão, a mão só passa por cima.
+		var arm := _bandage.global_position
+		place.y = maxf(place.y, arm.y + 0.06)
+	return place - _hand.global_basis.y.normalized() * PALM
+
+
+func _is_treating() -> bool:
+	return _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.TREAT
+
+
+## Quanto da faixa já foi enrolada, de 0 a 1.
+func _wrap_part() -> float:
+	return clampf(inverse_lerp(WRAP_START, WRAP_END, _hand_use.time / _hand_use.duration()), 0.0, 1.0)
+
+
+## A faixa cresce durante o gesto e fica no braço enquanto o cuidado valer.
+func _update_bandage() -> void:
+	if _is_treating():
+		var part := _wrap_part()
+		_bandage.show_part(part, (_hand.get_node("Palm") as Node3D).global_position if part < 1.0 else Vector3.INF)
+	elif _condition.bandage_left > 0.0 or _bandage.part >= 1.0 and _player.health.is_poisoned():
+		if not _bandage.visible or _bandage.part < 1.0:
+			_bandage.show_part(1.0)
+	else:
+		_bandage.visible = false
+		_bandage.part = 0.0
+
+
+## Deitado, o braço já está no chão, à frente: não se ergue.
+func _raise_left_arm(delta: float) -> void:
+	var is_raised := _is_treating() and not _posture.is_crawling() and _hand_use.time < _hand_use.duration() - HELD_ARM_TIME
+	_left_ik.influence = move_toward(_left_ik.influence, float(is_raised), delta / HELD_ARM_TIME)
+	_left_ik.active = _left_ik.influence > 0.0
+	_left_target.global_position = _joint("LeftUpperArm") + global_basis * HELD_ARM
 
 
 func _joint(bone_name: String) -> Vector3:
@@ -394,9 +466,9 @@ func _work_wrist() -> Vector3:
 	return to_global(Vector3(-0.12 + 0.1 * sin(turn), 0.22 + 0.05 * sin(turn * 1.7), 0.52 + 0.05 * cos(turn)))
 
 
-## Trabalha abaixado: cuida de um ferimento ou constrói.
+## Trabalha abaixado.
 func _is_bent() -> bool:
-	return _hand_use.is_busy() and _hand_use.kind in [HandUse.Kind.TREAT, HandUse.Kind.BUILD]
+	return _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.BUILD
 
 
 ## Cansaço, dor ou reserva baixa: ele não para mais com a postura inteira.

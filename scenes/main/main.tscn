@@ -38,8 +38,9 @@
 position = Vector3(-42, 2.98, 46)
 rotation_degrees = Vector3(0, 164, 0)
 
-[node name="Hud" parent="." node_paths=PackedStringArray("player", "save_game", "clock", "weather")]
+[node name="Hud" parent="." node_paths=PackedStringArray("player", "save_game", "clock", "weather", "objectives")]
 save_game = NodePath("../SaveGame")
+objectives = NodePath("../ObjectiveManager")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
 

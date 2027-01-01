@@ -288,7 +288,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T49. Objetivos em duas classes
 
-**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem, escutam o jogo e entram no ponto salvo; falta a tela.
+**Aprovado pelo Eduardo em 31/12/2026.** As duas classes existem, escutam o jogo e entram no ponto salvo e aparecem na tela.
 **Decisão:** `Objective` é um `Resource` que só descreve. `ObjectiveManager`, um nó da cena principal, calcula o estado: `LOCKED`, `AVAILABLE`, `ACTIVE` ou `COMPLETED`. Não há `FAILED`: o jogo nunca trava.
 **Regra:** um objetivo se conclui quando todos os seus fatos existem, mesmo sem ter sido iniciado. Assim, explorar fora de ordem não prende ninguém.
 **Identificadores:** descritivos e iguais ao nome do arquivo. Capítulo e tipo são campos, para o roteiro mudar sem trocar o id.
@@ -306,6 +306,13 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 **Limite:** fechar o jogo sem morrer perde o que foi descoberto depois do último ponto, como já ocorre com o resto.
 **Alternativa:** um arquivo à parte, que poderia discordar do ponto salvo.
 
+### T51. Um objetivo por vez, que some
+
+**Decisão:** o canto direito mostra o que foi feito e o próximo passo por 8 s. Com Tab ou a bolsa aberta, ele volta.
+**Motivo:** orienta sem virar uma lista de tarefas sobre a paisagem. Não há setas nem marcadores.
+**Limite:** com dois objetivos ativos, só o mais importante aparece. Os secundários só aparecem quando concluídos: não há ainda como começá-los pela tela.
+**Alternativa:** uma lista sempre visível, que diria mais e taparia a mata.
+
 ### T40. Os estados do corpo em um nó só
 
 **Motivo:** dor, temperatura, cansaço e reserva afetam uns aos outros, a vida e o fôlego. Em `Condition`, tudo passa por `advance(segundos)`, e a simulação testa as regras de verdade, não uma cópia.
@@ -320,6 +327,20 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 **Motivo:** servem a qualquer animação e crescem com a dor e o frio, sem gerar outras.
 **Alternativa:** animações próprias, a rever com o modelo definitivo.
+
+### T52. Largar com G, trouxa ao revistar e roupas na trilha
+
+- **Motivo:** o Eduardo jogou e ficou com a bolsa cheia, não achou como largar, não conseguiu a mala e não soube aonde ir. Garrafa e kit ocupam os 4 bolsos, e largar só existia dentro da ficha.
+- **Bolsa:** uma ação nova, `drop_item` (G), larga ou troca. Ao revistar, dois tecidos do lugar viram a trouxa antes de o resto entrar.
+- **Orientação:** o título do objetivo fica na tela (muda a T51, em que tudo sumia), os textos citam a trilha e o paredão, e 13 roupas marcam o caminho.
+- **Alternativas:** aumentar os bolsos (tiraria o sentido da trouxa); seta ou marcador (contra a regra de guiar pelo cenário).
+- **Limite:** o controle ainda não tem botão para largar direto; usa a ficha.
+
+### T53. Relógio de arco, sem números
+
+- **Motivo:** pedido do Eduardo, para perceber a noite chegando. O aviso de texto só vinha na hora da troca.
+- **Como:** `DayDial` desenha com `_draw()` e só refaz o desenho quando o astro anda. A hora continua em `DayCycle`.
+- **Alternativa:** horas em números, mais exatas, mas a tela ficaria mais técnica, e Arthur está perdido.
 
 ## Aprovadas em 30/12/2026
 

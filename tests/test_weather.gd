@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_weather()
 	await _open()
 	await _test_scene()
+	_test_dial()
 	_test_light()
 	await _test_rain()
 	await _test_warnings_heard()
@@ -53,6 +54,10 @@ func _test_clock() -> void:
 	for hour: float in [0.0, 3.5, 5.99, 6.0, 12.0, 17.99, 18.0, 23.5]:
 		clock.set_hour(hour)
 		_check(absf(clock.hour() - hour) < 0.001 and clock.day() == 2, "ir para as %.2f h funciona" % hour)
+	clock.set_hour(9.0)
+	_check(is_equal_approx(clock.part(), 0.25), "às 9 h, passou um quarto do dia")
+	clock.set_hour(0.0)
+	_check(is_equal_approx(clock.part(), 0.5), "à meia-noite, metade da noite")
 	clock.free()
 
 
@@ -117,6 +122,28 @@ func _test_scene() -> void:
 	await _wait(0.5)
 	_check(is_equal_approx(_clock.elapsed, before), "com o jogo pausado, o tempo para")
 	paused = false
+
+
+## O sol, e depois a lua, cruzam o arco da esquerda para a direita.
+func _test_dial() -> void:
+	var dial: DayDial = _main.get_node("Hud/%DayDial")
+	var middle := dial.size.x / 2.0
+	_check(dial.visible and dial.mouse_filter == Control.MOUSE_FILTER_IGNORE, "o relógio aparece e não prende o mouse")
+	for start: float in [6.0, 18.0]:
+		var places: Array[Vector2] = []
+		for hours: float in [0.1, 6.0, 11.9]:
+			_clock.set_hour(fposmod(start + hours, 24.0))
+			places.append(dial.disc_place())
+		_check(places[0].x < middle and absf(places[1].x - middle) < 0.5 and places[2].x > middle and places[1].y < places[0].y and places[1].y < places[2].y, "%s nasce à esquerda, sobe e desce à direita" % ("o sol" if start == 6.0 else "a lua"))
+	_clock.set_hour(14.0)
+	var day_color := dial.disc_color()
+	_clock.set_hour(17.5)
+	_check(day_color == dial.sun_color and dial.disc_color().g < day_color.g - 0.2, "perto da noite, o sol fica laranja")
+	_clock.set_hour(20.0)
+	_check(dial.disc_color() == dial.moon_color, "à noite, é a lua")
+	var hud := load("res://scenes/ui/hud.tscn").instantiate() as Hud
+	_check(hud.clock == null, "o HUD sozinho não tem relógio")
+	hud.free()
 
 
 func _test_light() -> void:

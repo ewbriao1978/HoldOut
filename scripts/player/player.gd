@@ -368,8 +368,31 @@ func can_fill_bottle() -> bool:
 	return drinking.can_fill or condition.rain >= inventory.config.rain_needed
 
 
-## Larga um item no chão à frente; se houver algo no caminho, aos pés.
-func drop(stack: ItemStack) -> void:
+## Larga todos os iguais de uma vez, para abrir espaço. Diante de um item que
+## não cabia, também o pega: é uma troca.
+func drop_all(stack: ItemStack) -> void:
+	if stack.data.is_story():
+		notice.emit("NOTICE_KEEP")
+		return
+	var wanted := swap_target(stack)
+	for i in stack.amount:
+		drop(stack, i * TAU / 5.0)
+	if wanted:
+		interactor.pick()
+
+
+## O item à frente que só caberia no lugar deste; nulo se não for o caso.
+func swap_target(stack: ItemStack) -> PickupItem:
+	if not is_instance_valid(interactor.target) or not interactor.target is PickupItem or stack.data.is_story():
+		return null
+	var item := interactor.target as PickupItem
+	var free := inventory.capacity() - inventory.used() + stack.data.spaces
+	return item if not inventory.can_add(item.data) and item.data.spaces <= free else null
+
+
+## Larga um item no chão à frente; se houver algo no caminho, aos pés. O giro
+## espalha um pouco os que caem juntos.
+func drop(stack: ItemStack, turn := 0.0) -> void:
 	if stack.data.is_story() or is_occupied() or not is_on_floor():
 		return
 	var chest := global_position + Vector3.UP * 0.35
@@ -377,6 +400,7 @@ func drop(stack: ItemStack) -> void:
 	var space := get_world_3d().direct_space_state
 	if space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, ahead + _body.forward() * 0.15, collision_mask, [get_rid()])):
 		ahead = chest
+	ahead += Vector3.FORWARD.rotated(Vector3.UP, turn) * (0.18 if turn > 0.0 else 0.0)
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 2.0, collision_mask, [get_rid()]))
 	var place: Vector3 = hit.position if hit else global_position
 	inventory.remove(stack)
@@ -496,6 +520,12 @@ func _update_interaction(delta: float) -> void:
 	if _pressed("use_kit") and inventory.kit():
 		use(inventory.kit())
 	_update_food_hold(delta)
+	if _pressed("drop_item") and can_use_hands():
+		if chosen:
+			drop_all(chosen)
+		else:
+			notice.emit("NOTICE_CHOOSE_DROP")
+		return
 	if chosen and _pressed("interact"):
 		use(chosen)
 		return

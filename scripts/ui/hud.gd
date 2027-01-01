@@ -10,6 +10,10 @@ const CRITICAL_COLOR := Color(0.84, 0.24, 0.17)
 const POISONED_COLOR := Color(0.66, 0.68, 0.22)
 const NEED_COLORS: Array[Color] = [NORMAL_COLOR, TIRED_COLOR, CRITICAL_COLOR, CRITICAL_COLOR]
 const WARNING_SECONDS := 2.0
+## Tempo dos detalhes do objetivo; o título fica sempre, mais apagado. Com Tab
+## ou a bolsa aberta, os detalhes ficam enquanto durar.
+const OBJECTIVE_SECONDS := 12.0
+const TITLE_REST := 0.7
 const CONDITION_NOTICES: Dictionary[Condition.Kind, String] = {
 	Condition.Kind.PAIN: "NOTICE_PAIN",
 	Condition.Kind.COLD: "NOTICE_COLD",
@@ -25,6 +29,7 @@ const PROMPT_LIFT := 0.22
 @export var save_game: SaveGame
 @export var clock: DayCycle
 @export var weather: Weather
+@export var objectives: ObjectiveManager
 
 var _pulse: Tween
 var _warning_fade: Tween
@@ -32,6 +37,11 @@ var _pain_fade: Tween
 var _pain_notice: Tween
 var _death_fade: Tween
 var _save_fade: Tween
+var _objective_fade: Tween
+## Títulos dos objetivos concluídos que ainda não foram mostrados.
+var _done: Array[String] = []
+var _is_objective_due := false
+var _is_peeking := false
 var _target: Interactable
 var _using_gamepad := false
 
@@ -45,6 +55,7 @@ var _using_gamepad := false
 @onready var _warning: Label = %Warning
 @onready var _prompt: Label = %Prompt
 @onready var _save_notice: Label = %SaveNotice
+@onready var _objective: Control = %Objective
 ## A reserva não tem ícone: aparece no corpo e, depois, no diário.
 @onready var _condition_icons: Dictionary[Condition.Kind, TextureRect] = {
 	Condition.Kind.PAIN: %PainIcon,
@@ -66,7 +77,8 @@ func _ready() -> void:
 	player.interactor.picked.connect(_on_picked)
 	player.searched.connect(_on_searched)
 	player.consumed.connect(_on_consumed)
-	player.bag_full.connect(_show_warning.bind("WARNING_BAG_FULL"))
+	player.bag_full.connect(_on_notice.bind("NOTICE_BAG_FULL"))
+	player.inventory.changed.connect(_update_prompt)
 	player.bottle_empty.connect(_show_warning.bind("WARNING_BOTTLE_EMPTY"))
 	player.notice.connect(_on_notice)
 	player.bottle_filled.connect(_show_warning.bind("NOTICE_BOTTLE_FULL"))
@@ -95,8 +107,16 @@ func _ready() -> void:
 		save_game.damage_found.connect(_show_save_notice.bind("NOTICE_SAVE_DAMAGED"))
 	if weather:
 		weather.rain_coming.connect(_show_warning.bind("NOTICE_RAIN_COMING"))
+	(%DayDial as DayDial).clock = clock
 	if clock:
 		clock.night_changed.connect(_on_night_changed)
+	if objectives:
+		objectives.state_changed.connect(_on_objective_changed)
+		objectives.restored.connect(_on_objectives_restored)
+		# Volta a aparecer depois do despertar e do sono.
+		visibility_changed.connect(func() -> void:
+			if visible:
+				_show_objective())
 	_pain.modulate.a = 0.0
 	_death.visible = false
 	_on_health_changed(player.health.value, player.health.config.maximum)
@@ -106,6 +126,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_peek_objective()
 	if not _prompt.visible:
 		return
 	var place := _target.global_position if _target else player.drinking.water_point
@@ -145,6 +166,8 @@ func _update_prompt() -> void:
 	elif _target and not _target is PickupItem:
 		lines.append(_prompt_line(_target.prompt_key(), "INTERACT"))
 	elif _target:
+		if not player.inventory.can_add(_target.data):
+			lines.append(tr("PROMPT_NO_ROOM"))
 		lines.append(_prompt_line("PROMPT_FOOD" if _target.data.is_food() else "PROMPT_PICK_UP", "INTERACT", _target.data.name_key))
 	else:
 		if player.drinking.is_available:
@@ -186,6 +209,8 @@ func _on_searched(stash: Stash, taken: Array[ItemData]) -> void:
 			names.append(text)
 	if not names.is_empty():
 		parts.append(tr("NOTICE_PICKED_UP").format({"item": ", ".join(names)}) + ".")
+	if stash.gave_bundle:
+		parts.append(tr("NOTICE_BUNDLE_TIED"))
 	if not stash.remaining.is_empty():
 		parts.append(tr("WARNING_BAG_FULL") + "." if taken.is_empty() else tr("NOTICE_LEFT_BEHIND"))
 	_show_warning(" ".join(parts), 5.0)
@@ -324,3 +349,85 @@ func _show_save_notice(key: String) -> void:
 	_save_fade = create_tween()
 	_save_fade.tween_interval(WARNING_SECONDS if key == "NOTICE_SAVED" else 6.0)
 	_save_fade.tween_property(_save_notice, "modulate:a", 0.0, 0.8)
+
+
+## Uma ação pode mudar vários objetivos de uma vez: espera todos e mostra só
+## uma mensagem.
+func _on_objective_changed(id: StringName, state: ObjectiveManager.State) -> void:
+	if state == ObjectiveManager.State.COMPLETED:
+		for objective in objectives.objectives:
+			if objective.id == id:
+				_done.append(objective.title_key)
+	if state in [ObjectiveManager.State.COMPLETED, ObjectiveManager.State.ACTIVE] and not _is_objective_due:
+		_is_objective_due = true
+		_tell_objective.call_deferred()
+
+
+## Escondida, a interface guarda a notícia para quando voltar.
+func _tell_objective() -> void:
+	_is_objective_due = false
+	if visible:
+		_show_objective()
+
+
+func _on_objectives_restored() -> void:
+	_done.clear()
+	_show_objective()
+
+
+func _show_objective() -> void:
+	_fill_objective()
+	_objective.modulate.a = 1.0
+	for label: Control in _objective.get_children():
+		label.modulate.a = 1.0
+	if not _is_peeking:
+		_fade_objective(OBJECTIVE_SECONDS)
+
+
+func _fade_objective(delay: float) -> void:
+	if _objective_fade:
+		_objective_fade.kill()
+	_objective_fade = create_tween()
+	_objective_fade.tween_interval(delay)
+	_objective_fade.tween_property(%ObjectiveDone, "modulate:a", 0.0, 0.8)
+	_objective_fade.parallel().tween_property(%ObjectiveText, "modulate:a", 0.0, 0.8)
+	_objective_fade.parallel().tween_property(%ObjectiveTitle, "modulate:a", TITLE_REST, 0.8)
+
+
+## Quem esqueceu o que fazer olha a bolsa.
+func _peek_objective() -> void:
+	var wants := objectives != null and (player.is_browsing or Input.is_action_pressed(&"show_cursor"))
+	if wants == _is_peeking:
+		return
+	_is_peeking = wants
+	if wants:
+		if _objective_fade:
+			_objective_fade.kill()
+		if (%ObjectiveText as Label).modulate.a < 1.0 or _objective.modulate.a < 1.0:
+			_show_objective()
+	else:
+		_fade_objective(0.0)
+
+
+## O que acabou de ser feito e o próximo passo.
+func _fill_objective() -> void:
+	var done: Label = %ObjectiveDone
+	var titles := _done.map(func(key: String) -> String: return tr("HUD_OBJECTIVE_DONE").format({"title": tr(key)}))
+	done.text = "\n".join(titles)
+	done.visible = not titles.is_empty()
+	_done.clear()
+	var current := _current_objective()
+	for label: Label in [%ObjectiveTitle, %ObjectiveText]:
+		label.visible = current != null
+	if current:
+		(%ObjectiveTitle as Label).text = current.title_key
+		(%ObjectiveText as Label).text = current.description_key
+
+
+## Entre os ativos, o de prioridade menor.
+func _current_objective() -> Objective:
+	var current: Objective = null
+	for objective in objectives.objectives:
+		if objectives.state_of(objective.id) == ObjectiveManager.State.ACTIVE and (current == null or objective.priority < current.priority):
+			current = objective
+	return current

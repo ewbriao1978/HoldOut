@@ -3,7 +3,7 @@ extends CanvasLayer
 ## A faixa de itens, sempre na tela, e a ficha do item escolhido.
 ##
 ## Três jeitos de usar, sem pausar o jogo:
-## - andando: os números usam direto; a roda escolhe, e E ou o clique usa;
+## - andando: os números usam direto; a roda escolhe, E ou o clique usa, e G larga;
 ## - segurando Tab: o cursor aparece. E ou o clique esquerdo usa, o direito abre a ficha;
 ## - com I (ou o controle): ele para, e as setas percorrem os itens.
 ## As regras continuam no jogador e no inventário.
@@ -104,6 +104,8 @@ func _input(event: InputEvent) -> void:
 		close()
 	elif is_open and event.is_action_pressed("interact") and _chosen:
 		_use_now(_chosen)
+	elif is_open and event.is_action_pressed("drop_item") and _chosen:
+		player.drop_all(_chosen)
 	elif event is InputEventMouseButton and event.pressed:
 		if not _press_mouse(event.button_index):
 			return
@@ -433,13 +435,16 @@ func _update_arrows() -> void:
 	_right.modulate.a = 1.0 if has_more else 0.0
 
 
-## Diz o que E faz, em cima do item sob o cursor ou escolhido na roda.
+## Diz o que E e G fazem, em cima do item sob o cursor ou escolhido na roda.
 func _update_tip() -> void:
 	var stack := _pointed()
 	_tip.visible = stack != null and not _card.visible
 	if not _tip.visible:
 		return
 	var text := "%s  ·  [%s] %s" % [tr(stack.data.name_key), tr("BUTTON_INTERACT_KEYBOARD"), tr(_verb(stack))]
+	if not stack.data.is_story():
+		var other := player.swap_target(stack)
+		text += "  ·  [%s] %s" % [tr("BUTTON_DROP_KEYBOARD"), tr("BAG_SWAP").format({"item": tr(other.data.name_key)}) if other else tr("BAG_DROP")]
 	if text != _tip_text.text:
 		_tip_text.text = text
 		_tip.reset_size()

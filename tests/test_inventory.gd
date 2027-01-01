@@ -31,6 +31,7 @@ func _run() -> void:
 	await _test_filling()
 	await _test_interruption()
 	await _test_drop()
+	await _test_swap()
 	await _test_stashes()
 	await _test_panel()
 	await _test_strip()
@@ -227,6 +228,51 @@ func _test_drop() -> void:
 	_check(_bag.bottle() != null and _bag.bottle().charge == 1 and _items.save_dropped().is_empty(), "e volta com a mesma água")
 
 
+## Bolsa cheia diante de um item: a roda escolhe o que sai, e G troca.
+func _test_swap() -> void:
+	var hud := _main.get_node("Hud") as Hud
+	var warning: Label = hud.get_node("%Warning")
+	var prompt: Label = hud.get_node("%Prompt")
+	_bag.clear()
+	_items.load_dropped([])
+	await _place(CLEARING)
+	_bag.add(_data("water_bottle"), 1)
+	_bag.add(_data("stone"))
+	for i in 3:
+		_bag.add(_data("dry_branch"))
+	_check(_bag.used() == _bag.capacity(), "a bolsa está cheia")
+	_items.drop(_data("palm_leaf"), -1, _ground(_player.global_position + (_player.get_node("Body") as PlayerBody).forward() * 0.6))
+	await _wait(0.4)
+	var wanted := _player.interactor.target as PickupItem
+	_check(wanted != null and wanted.data.id == &"palm_leaf" and prompt.text.begins_with("Bolsa cheia"), "diante de uma folha, a tela avisa que não cabe (%s)" % prompt.text.replace("\n", " / "))
+	await _tap(&"interact")
+	_check(warning.text == "NOTICE_BAG_FULL" and _bag.find("palm_leaf") == null, "E explica como trocar")
+	await _tap(&"drop_item")
+	_check(warning.text == "NOTICE_CHOOSE_DROP" and _bag.used() == 4, "G sem escolha não larga nada")
+	for tile in _panel._item_tiles():
+		if tile.get_meta("stack") == _bag.find("dry_branch"):
+			_panel._pick(tile)
+	await _wait(0.1)
+	var tip: String = (_panel.get_node("%TipText") as Label).text
+	_check(tip.ends_with("[G] Trocar por: Folha de palmeira"), "com os galhos escolhidos, a tela oferece a troca (%s)" % tip)
+	await _tap(&"drop_item")
+	await _wait(3.0)
+	_check(_bag.find("dry_branch") == null and _bag.find("palm_leaf") != null and _items.save_dropped().size() == 3, "G larga os três galhos e pega a folha")
+	_bag.add(_data("letter"))
+	for tile in _panel._item_tiles():
+		if tile.get_meta("stack") == _bag.find("letter"):
+			_panel._pick(tile)
+	await _wait(0.1)
+	await _tap(&"drop_item")
+	_check(_bag.find("letter") != null and warning.text == "NOTICE_KEEP", "a carta não se larga, e Arthur diz por quê")
+	_panel.open()
+	_panel._choose(_bag.find("stone"))
+	await _press(&"drop_item")
+	_check(_bag.find("stone") == null, "com a bolsa aberta, G também larga")
+	_panel.close()
+	_items.load_dropped([])
+
+
 ## Revista a mala e o rádio de vários lados, chegando a pé.
 func _test_stashes() -> void:
 	for id: String in ["suitcase", "radio"]:
@@ -247,10 +293,23 @@ func _test_stashes() -> void:
 				reached += 1
 		_check(reached >= 5, "%s: dá para revistar por %d de 8 lados" % [id, reached])
 	_check(_bag.find("radio_wire") != null and _bag.find("radio_plate") != null, "o rádio dá o fio e a chapa")
-	# Bolsos quase cheios: leva o que cabe; o resto espera.
+	# O começo do jogo: garrafa e kit enchem os bolsos antes da mala.
 	var case := _stash("suitcase")
 	case.reset()
 	_bag.clear()
+	_bag.add(_data("water_bottle"))
+	_bag.add(_data("first_aid_kit"))
+	_check(_bag.used() == _bag.capacity(), "garrafa e kit enchem os bolsos")
+	var all := case.search(_bag)
+	_check(_bag.has_bundle and case.gave_bundle and case.remaining.is_empty() and all.size() == 8, "mesmo assim, a mala dá a trouxa e tudo cabe (%d de %d)" % [_bag.used(), _bag.capacity()])
+	(_main.get_node("Hud") as Hud)._on_searched(case, all)
+	_check((_main.get_node("Hud/%Warning") as Label).text.ends_with("Amarrei dois tecidos em uma trouxa: agora cabe mais."), "e a tela conta")
+	# Quase cheia e já com a trouxa: leva o que cabe; o resto espera.
+	case.reset()
+	_bag.clear()
+	_bag.has_bundle = true
+	for i in 7:
+		_bag.stacks.append(ItemStack.new(_data("stone")))
 	_bag.add(_data("water_bottle"))
 	_bag.add(_data("stone"))
 	var taken := case.search(_bag)
@@ -265,11 +324,13 @@ func _test_stashes() -> void:
 	_player.searched.emit(radio, radio.search(_bag))
 	var said := (message.get_node("%Warning") as Label).text
 	_check(radio.remaining.size() == 2 and said == "O rádio não vai chamar ninguém. Mas tem peças. Não cabe na bolsa.", "com a bolsa cheia, o rádio ainda diz que está mudo (%s)" % said)
-	_bag.make_bundle()
-	_check(radio.search(_bag).size() == 2, "com a trouxa, as duas peças vêm")
+	for stack: ItemStack in _bag.stacks.duplicate():
+		if stack.data.id == &"stone":
+			_bag.remove(stack)
+	_check(radio.search(_bag).size() == 2, "com espaço, as duas peças vêm")
 	for id: String in ["radio_wire", "radio_plate"]:
 		_bag.remove(_bag.find(id))
-	_check(case.search(_bag).size() == 5 and case.collision_layer == 0, "com a trouxa, leva o resto, e a mala vazia se cala")
+	_check(case.search(_bag).size() == 5 and case.collision_layer == 0, "com espaço, leva o resto, e a mala vazia se cala")
 
 
 func _test_panel() -> void:
@@ -335,8 +396,10 @@ func _test_save() -> void:
 	await _place(CLEARING)
 	# Pega a garrafa do cenário, larga uma pedra e revista parte da mala.
 	_items.get_node("WaterBottle").free()
+	_bag.has_bundle = true
 	_bag.add(_data("water_bottle"), 2)
-	_bag.add(_data("stone"))
+	for i in 5:
+		_bag.stacks.append(ItemStack.new(_data("stone")))
 	_stash("suitcase").search(_bag)
 	_player.drop(_bag.find("stone"))
 	await _wait(0.2)
