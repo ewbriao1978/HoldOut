@@ -201,7 +201,8 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 - Cada galho dá 3 min de fogo, até 15. **E** põe mais um ou reacende.
 - O fogo seca e tira o frio a menos de 1,8 m, ajuda até 4,5 m e afasta cobras e aranhas. A chuva direta o apaga em 25 s; sob a pedra, ele resiste.
 - **Cama:** 4 folhas de palmeira, com E na folha ou pelo botão na ficha.
-- **Dormir:** com E na cama. À noite, sempre; de dia, só com sono (16 min acordado) ou em paz: sob um teto e com uma fogueira acesa a menos de 4,5 m. A noite passa em cerca de 8 s, e ele acorda às 6h30, descansado. Chuva, sede, fome ou um golpe acordam antes, e aí a noite não conta para o objetivo.
+- **Dormir:** com E na cama. À noite, sempre; de dia, só com sono (16 min acordado) ou sob um teto. Com uma fogueira acesa a menos de 4,5 m, um bicho por perto também não impede. A noite passa em cerca de 8 s, e ele acorda às 6h30, descansado. Chuva, sede, fome ou um golpe acordam antes, e aí a noite não conta para o objetivo.
+- **Lugares marcados:** no abrigo, um círculo e um retângulo riscados no chão mostram onde fazer a fogueira e a cama. Perto deles, E constrói; a marca some depois. Fora do abrigo, constrói-se onde couber.
 - **Lugar:** nada se constrói sobre o que já existe. Se não couber à frente, ele procura dos lados; sob um teto, prefere ficar sob ele.
 - Chuva, sede, fome ou um golpe o acordam antes. Ele não dorme envenenado, com perigo por perto, na chuva, nem sem água ou comida nenhuma.
 - Ao acordar em lugar coberto, o jogo salva. A morte devolve também a fogueira e a cama.

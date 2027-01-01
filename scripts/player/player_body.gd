@@ -366,7 +366,7 @@ func _aim_hand() -> void:
 		_hand_target.global_position = _grab_point.lerp(_mouth_wrist(), smoothstep(0.0, 1.0, _to_mouth))
 	elif _reaching_for:
 		var fingers := _hand.global_basis.y.normalized()
-		_hand_target.global_position = _reaching_for.global_position + Vector3.UP * _reaching_for.grip - fingers * PALM
+		_hand_target.global_position = _reaching_for.reach_point(_player.global_position) + Vector3.UP * _reaching_for.grip - fingers * PALM
 
 
 func _on_grabbed(item: PickupItem) -> void:

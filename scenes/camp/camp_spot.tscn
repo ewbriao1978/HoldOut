@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/camp/camp_spot.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/spot_fire.png" id="mark"]
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.5
+
+[node name="CampSpot" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Mark" type="Decal" parent="."]
+size = Vector3(0.95, 0.5, 0.95)
+texture_albedo = ExtResource("mark")
+cull_mask = 1
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 5.0

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Dormir em uma cama de folhas: a noite passa acelerada, e ele acorda.
 ##
 ## Enquanto ele dorme, uma câmera parada mostra a cama, a luz que muda e o
-## relógio girando. Ao lado do fogo e sob um teto, dorme a qualquer hora.
+## relógio girando. Sob um teto, dorme a qualquer hora.
 ##
 ## As horas dormidas são simuladas de segundo em segundo com as mesmas classes
 ## do jogo: relógio, tempo, fogo e corpo. Por isso, a chuva ou a sede acordam.
@@ -88,7 +88,7 @@ func refusal(bed: LeafBed) -> String:
 		return "NOTICE_SLEEP_RAIN"
 	if player.thirst.level == Need.Level.EMPTY or player.hunger.level == Need.Level.EMPTY:
 		return "NOTICE_SLEEP_NEED"
-	if not clock.is_night() and not is_peaceful(bed) and player.condition.awake_minutes < config.sleepy_after:
+	if not clock.is_night() and not exposure.rain.is_covered(bed.global_position) and player.condition.awake_minutes < config.sleepy_after:
 		return "NOTICE_NOT_SLEEPY"
 	return ""
 
@@ -152,7 +152,7 @@ func _begin() -> void:
 	player.condition.is_asleep = true
 	_thirst = player.thirst.level
 	_hunger = player.hunger.level
-	_until_dawn = clock.is_night() or is_peaceful(_bed)
+	_until_dawn = clock.is_night() or exposure.rain.is_covered(_bed.global_position)
 	_first_day = clock.day()
 	_reason = ""
 	_slept = 0

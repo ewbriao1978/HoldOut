@@ -30,6 +30,7 @@ func rain_at(point: Vector3) -> float:
 func build(kind: Buildable, place: Transform3D) -> Node3D:
 	var thing: Node3D = kind.scene.instantiate()
 	thing.set_meta("kind", String(kind.id))
+	thing.add_to_group(CampSpot.BUILT_GROUP)
 	add_child(thing)
 	thing.global_transform = place
 	if thing is Campfire:
@@ -58,26 +59,16 @@ func load_state(state: Array) -> void:
 		for kind in kinds:
 			if String(kind.id) == saved[0]:
 				var at: Array = saved[1]
-				var thing := build(kind, Transform3D(Basis(Vector3.UP, saved[2]), Vector3(at[0], at[1], at[2])))
+				var thing := build(kind, _settle(kind, Transform3D(Basis(Vector3.UP, saved[2]), Vector3(at[0], at[1], at[2]))))
 				if thing is Campfire:
 					thing.load_state(saved[3])
-	_part_fires_from_beds()
 
 
-## Jogos salvos antes de haver área reservada podem ter o fogo sobre a cama.
-## Ele passa para o lado dela que estiver mais livre.
-func _part_fires_from_beds() -> void:
-	for fire in get_children():
-		for bed in get_children():
-			if not (fire is Campfire and bed is LeafBed):
-				continue
-			var gap: Vector3 = bed.global_transform.affine_inverse() * fire.global_position
-			if absf(gap.x) > 0.95 or absf(gap.z) > 1.4:
-				continue
-			var from: Vector3 = bed.global_position + Vector3.UP * 0.5
-			var side: Vector3 = bed.global_basis.x.normalized() * 1.2
-			var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * 1.5, 1))
-			fire.global_position = bed.global_position + (side if hit.is_empty() else -side)
+## O que foi salvo antes dos lugares marcados vai para eles: a fogueira podia
+## estar sobre a cama.
+func _settle(kind: Buildable, place: Transform3D) -> Transform3D:
+	var spot := CampSpot.free_near(get_tree(), kind.id, place.origin)
+	return spot.global_transform if spot else place
 
 
 static func is_state(state: Variant) -> bool:

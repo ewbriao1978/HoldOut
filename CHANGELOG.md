@@ -14,17 +14,18 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Seis roupas da mala, vermelhas e brancas, a uns 20 m uma da outra: a próxima só se avista alguns passos depois da anterior.
 - Mochila de lona do Oswaldo, perto do avião: é o primeiro objetivo. Arthur a carrega nas costas, e o espaço passa de 4 para 10.
 - Objetivos do casaco (onde está o isqueiro), da fogueira e da primeira noite no abrigo, com o material e os comandos.
-- Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Ao lado do fogo e sob um teto, a qualquer hora.
+- Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
 - Ao amanhecer, uma nova missão: subir ao mirante. Depois dela, a tela avisa que a versão termina ali.
 - Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
+- Lugares marcados no abrigo, riscados no chão: a fogueira em um canto, a cama junto à parede. Ali, E constrói.
 - Gesto de construir: ele põe galho por galho, ou folha por folha, com as duas mãos, e risca o isqueiro no fim. Antes, a mão girava no ar.
 - Gesto de largar: ele se abaixa e põe o item no chão.
 
 ### Corrigido
 
 - Ao cuidar de um ferimento, a caixa do kit atravessava o corpo. Agora Arthur ergue o braço esquerdo e o enrola com uma faixa, sem o kit na mão. A faixa fica no braço enquanto o curativo valer.
-- A cama podia ser feita em cima da fogueira, ou a fogueira sobre a cama. Agora ficam lado a lado e, no abrigo, sob o teto. Um jogo salvo com as duas juntas se corrige ao abrir.
-- Dos pés da cama, o comando de dormir não aparecia.
+- A cama podia ser feita em cima da fogueira, ou a fogueira sobre a cama. Agora ficam lado a lado e, no abrigo, sob o teto. Em um jogo salvo, as do abrigo vão para os lugares marcados.
+- O comando de dormir piscava, sumia junto da parede ou terminava em "fora de alcance". Agora vale de qualquer lado e em cima da cama, mesmo com um item escolhido.
 - Garrafa e kit enchiam os bolsos, e a mala parecia não abrir. Agora a mochila vem antes, e sem ela a tela manda procurá-la.
 - A dica do item escolhido não cobre mais as mensagens.
 

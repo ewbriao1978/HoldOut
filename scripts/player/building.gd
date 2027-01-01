@@ -6,6 +6,9 @@ extends Node
 signal built(kind: Buildable, place: Transform3D)
 
 const WORLD_AND_WATER := 9
+## Até onde se constrói em um lugar marcado, e a folga da fogueira, em metros.
+const SPOT_REACH := 1.4
+const CLEAR_OF_FIRE := 0.75
 ## Áreas reservadas ("Footprint") do que já foi construído.
 const BUILT := 16
 ## Rumos em que procura lugar, a partir da frente, em radianos.
@@ -64,8 +67,8 @@ func start(kind: Buildable) -> void:
 	var problem := missing(kind)
 	if problem == "" and kind.needs_fire and _player.condition.rain > 0.05:
 		problem = "NOTICE_TOO_WET"
-	if problem == "" and not _find_place(kind):
-		problem = "NOTICE_NO_PLACE"
+	if problem == "":
+		problem = _choose_place(kind)
 	if problem:
 		if problem == "NOTICE_NEEDS_MORE":
 			problem = tr(problem).format({"item": tr(kind.item.name_key), "have": _bag.count(kind.item), "need": kind.amount})
@@ -77,6 +80,29 @@ func start(kind: Buildable) -> void:
 	var angle := _body.rotation.y + angle_difference(_body.rotation.y, atan2(to.x, to.z))
 	create_tween().tween_property(_body, "rotation:y", angle, 0.25)
 	_hand_use.build(_bag.find(String(kind.item.id)), kind.seconds)
+
+
+## No lugar marcado, se houver um livre por perto; senão, onde couber.
+func _choose_place(kind: Buildable) -> String:
+	var spot := CampSpot.free_near(get_tree(), kind.id, _player.global_position)
+	if spot == null:
+		return "" if _find_place(kind) else "NOTICE_NO_PLACE"
+	var to := spot.reach_point(_player.global_position) - _player.global_position
+	if Vector2(to.x, to.z).length() > SPOT_REACH:
+		return "NOTICE_USE_SPOT"
+	_place = spot.global_transform
+	_step_aside(kind)
+	return ""
+
+
+## Em cima do lugar da fogueira, recua: ela é sólida.
+func _step_aside(kind: Buildable) -> void:
+	var away := _player.global_position - _place.origin
+	away.y = 0.0
+	if kind.needs_fire and away.length() < CLEAR_OF_FIRE:
+		var way := away.normalized() if away.length() > 0.05 else _place.basis.z
+		var to := Vector3(_place.origin.x, _player.global_position.y, _place.origin.z) + way * CLEAR_OF_FIRE
+		_player.create_tween().tween_property(_player, "global_position", to, 0.3)
 
 
 ## O que está sendo feito agora, e onde. Quem move as mãos pergunta.

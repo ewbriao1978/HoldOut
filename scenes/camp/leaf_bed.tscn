@@ -18,7 +18,6 @@ monitoring = false
 script = ExtResource("script")
 highlight = ExtResource("highlight")
 grip = 0.1
-extra_reach = 0.7
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.15, 0)

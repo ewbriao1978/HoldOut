@@ -114,6 +114,11 @@ func approach_direction() -> Vector3:
 
 
 func _approach() -> void:
+	if not target.needs_approach():
+		_step = Step.REACHING
+		_time = 0.0
+		reach_started.emit(target, reach_for(target))
+		return
 	var lined_up := facing().dot(_body.forward()) > 0.97
 	if absf(_distance_error()) < config.tolerance and lined_up or _time > config.give_up_time:
 		# Um obstáculo pode ter impedido a aproximação: confere de novo.
@@ -182,9 +187,9 @@ func _choose() -> Interactable:
 	var best_score := INF
 	for hit in _space().intersect_shape(query, 32):
 		var item := hit.collider as Interactable
-		if item == null or not _is_reachable(item) or not _camera.is_position_in_frustum(item.global_position):
+		if item == null or not _is_reachable(item) or not _is_in_view(item):
 			continue
-		var look := (item.global_position - _camera.global_position).angle_to(-_camera.global_basis.z)
+		var look := (item.reach_point(_player.global_position) - _camera.global_position).angle_to(-_camera.global_basis.z)
 		var score := _flat_offset(item).length() / config.radius + look * config.look_weight
 		if item == target:
 			score -= config.keep_bonus
@@ -192,6 +197,12 @@ func _choose() -> Interactable:
 			best_score = score
 			best = item
 	return best
+
+
+## Um lugar vale mesmo fora da vista: junto de uma parede, a câmera se encosta
+## nele, e a opção piscaria.
+func _is_in_view(item: Interactable) -> bool:
+	return not item.needs_approach() or _camera.is_position_in_frustum(item.global_position)
 
 
 func reach_for(item: Interactable) -> Reach:
@@ -219,7 +230,7 @@ func _is_reachable(item: Interactable) -> bool:
 	# Em ladeira, o chão sob o item fica mais alto ou mais baixo que os pés.
 	var above_ground := height - _slope_rise(_flat_offset(item))
 	var measured := above_ground if _posture.is_crawling() else height
-	if measured > highest or above_ground < -0.3 or _flat_offset(item).length() > config.radius + item.extra_reach:
+	if measured > highest or above_ground < -0.3 or _flat_offset(item).length() > config.radius:
 		return false
 	return _is_path_clear(item, height)
 
@@ -235,7 +246,7 @@ func _is_path_clear(item: Interactable, height: float) -> bool:
 		shoulder = clampf(height + 0.15, top - 0.4, eyes)
 	for start: float in [eyes, shoulder]:
 		var from := _player.global_position + Vector3.UP * start
-		var ray := PhysicsRayQueryParameters3D.create(from, item.global_position, WORLD_MASK)
+		var ray := PhysicsRayQueryParameters3D.create(from, item.reach_point(_player.global_position), WORLD_MASK)
 		var hit := _space().intersect_ray(ray)
 		# A colisão do próprio alvo não esconde o alvo.
 		if hit and not item.is_ancestor_of(hit.collider):
@@ -257,7 +268,7 @@ func _distance_error() -> float:
 
 
 func _flat_offset(item: Interactable) -> Vector3:
-	var offset := item.global_position - _player.global_position
+	var offset := item.reach_point(_player.global_position) - _player.global_position
 	return Vector3(offset.x, 0.0, offset.z)
 
 

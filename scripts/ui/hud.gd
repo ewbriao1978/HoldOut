@@ -130,12 +130,17 @@ func _process(_delta: float) -> void:
 	_peek_objective()
 	if not _prompt.visible:
 		return
-	var place := _target.global_position if _target else player.drinking.water_point
+	var place := _target.global_position if is_instance_valid(_target) else player.drinking.water_point
 	var camera := get_viewport().get_camera_3d()
 	var point := camera.unproject_position(place + Vector3.UP * PROMPT_LIFT)
 	# Com um item escolhido, o botão de ação é dele.
-	_prompt.modulate.a = 0.0 if player.chosen else 1.0
-	_prompt.position = point - Vector2(_prompt.size.x / 2.0, _prompt.size.y)
+	_prompt.modulate.a = 0.0 if player.chosen and not _target is LeafBed else 1.0
+	# Um lugar fora da vista ainda vale: o texto fica na borda da tela.
+	var screen := get_viewport().get_visible_rect().size
+	if camera.is_position_behind(place):
+		point = screen * Vector2(0.5, 0.75)
+	var corner := point - Vector2(_prompt.size.x / 2.0, _prompt.size.y)
+	_prompt.position = corner.clamp(Vector2(24.0, 170.0), screen - _prompt.size - Vector2(24.0, 130.0))
 
 
 ## Mostra o botão do aparelho que o jogador está usando.
@@ -164,6 +169,9 @@ func _update_prompt() -> void:
 		_target = null
 	if _target is Stash:
 		lines.append(_prompt_line(_target.prompt_key(), "INTERACT", _target.name_key))
+	elif _target is CampSpot:
+		var kind := (_target as CampSpot).kind
+		lines.append(_prompt_line(_target.prompt_key(), "INTERACT").format({"have": mini(player.inventory.count(kind.item), kind.amount), "need": kind.amount}))
 	elif _target and not _target is PickupItem:
 		lines.append(_prompt_line(_target.prompt_key(), "INTERACT"))
 	elif _target:

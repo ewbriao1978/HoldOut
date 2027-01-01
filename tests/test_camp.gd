@@ -30,6 +30,7 @@ func _run() -> void:
 	await _test_lighter()
 	await _test_refusals()
 	await _test_wake_ups()
+	await _test_bed_reach()
 	await _test_animals()
 	_test_saves()
 	_main.free()
@@ -56,11 +57,20 @@ func _test_night() -> void:
 	_clock.set_hour(18.5)
 	await _place(SHELTER)
 	var notes := _bag.count(_data("money"))
+	_notices.clear()
 	_player.building.start(_kind("campfire"))
+	_check(_notices == ["NOTICE_USE_SPOT"] and not _player.hand_use.is_busy(), "longe do lugar marcado, diz para chegar mais perto")
+	var marks := _main.get_node("FirstArea/CampSpots")
+	_check(marks.get_node("Fire").visible and marks.get_node("Bed").visible, "os dois lugares estão marcados no chão")
+	await _place(Vector2(12.4, -66.5))
+	_check(_player.interactor.target == marks.get_node("Fire") and (_main.get_node("Hud/%Prompt") as Label).text == "[E] Fazer fogueira aqui (3 de 3 galhos)", "perto dele, a tela oferece a fogueira (%s)" % (_main.get_node("Hud/%Prompt") as Label).text)
+	await _interact()
 	_check(_player.hand_use.is_busy(), "começa a fogueira no abrigo de pedra")
 	await _watch_work("campfire")
 	var fire := _fire()
 	_check(fire != null and fire.is_lit and _bag.find("dry_branch") == null and _bag.count(_data("money")) == notes - 1, "gasta 3 galhos e 1 maço de dinheiro, e acende")
+	_check(not marks.get_node("Fire").visible and marks.get_node("Bed").visible, "feita a fogueira, só a marca da cama continua")
+	await _place(SHELTER)
 	var body: Node3D = _player.get_node("Body")
 	var facing := body.rotation.y
 	var ways := 0
@@ -103,12 +113,12 @@ func _test_night() -> void:
 		if _player.interactor.target == bed:
 			offers += 1
 			spot = bed.global_transform * side
-	_check(offers >= 2, "perto da cama, a tela oferece dormir (em %d de 4 lados)" % offers)
+	_check(offers == 4, "perto da cama, a tela oferece dormir (em %d de 4 lados)" % offers)
 	await _place(_flat(spot))
 	await _look_at(bed)
 	await _interact()
 	await _wait(2.0)
-	_check(_player.is_asleep, "E deita na cama")
+	_check(_player.is_asleep, "E deita na cama, mesmo fora da distância exata")
 	_player.health.take(preload("res://resources/fauna/goliath_bite.tres"), Vector3.ZERO)
 	await _wait(1.5)
 	_check(not _player.is_asleep and _sleep.stage == Sleep.Stage.AWAKE and not _sleep._watcher.current, "um golpe no meio do sono devolve a câmera e o comando")
@@ -117,7 +127,7 @@ func _test_night() -> void:
 	rig.pitch = look.y
 	await _place(SHELTER)
 	_check(_sleep.is_peaceful(bed), "teto e fogo aceso: dorme em paz")
-	_clock.set_hour(13.0)
+	_clock.set_hour(10.5)
 	_player.condition.awake_minutes = 1.0
 	_check(_sleep.refusal(bed) == "", "e, em paz, a qualquer hora")
 	_clock.set_hour(18.5)
@@ -202,6 +212,39 @@ func _watch_work(id: String) -> void:
 	_check(laid == range(1, _kind(id).amount + 1), "%s: as peças são postas uma a uma (%s)" % [id, laid])
 	_check(left.size.length() > 0.1, "%s: a mão esquerda também trabalha" % id)
 	_check(body._work.get_child_count() == 0 and not is_instance_valid(body._held), "%s: no fim, não sobra peça solta nem na mão" % id)
+
+
+## De todos os lados e em cima da cama: a opção não pisca e E sempre deita.
+func _test_bed_reach() -> void:
+	_dry()
+	_camp.clear()
+	_bag.clear()
+	_clock.set_hour(10.5)
+	_player.condition.reset()
+	var spot: CampSpot = _main.get_node("FirstArea/CampSpots/Bed")
+	var bed := _camp.build(_kind("leaf_bed"), spot.global_transform) as LeafBed
+	_bag.add(_data("stone"))
+	var gave := [0, 0]
+	var on_change := func(_item: Interactable) -> void: gave[1] += 1
+	_player.interactor.gave_up.connect(func() -> void: gave[0] += 1)
+	var slept := 0
+	for turn in 8:
+		var at := bed.global_position + Vector3(sin(turn * TAU / 8.0), 0.0, cos(turn * TAU / 8.0)) * (1.2 if turn % 2 else 0.1)
+		await _place(_flat(at))
+		_player.interactor.target_changed.connect(on_change)
+		await _wait(0.5)
+		_player.interactor.target_changed.disconnect(on_change)
+		# Um item escolhido na roda não pode roubar a tecla.
+		_player.chosen = _bag.find("stone")
+		await _interact()
+		await _wait(0.9)
+		slept += int(_player.is_asleep)
+		_sleep._interrupt()
+		await _wait(1.2)
+	_player.chosen = null
+	_check(slept == 8 and gave == [0, 0], "de 8 lugares, de manhã e sem fogo, E deita em %d; desistiu %d, piscou %d" % [slept, gave[0], gave[1]])
+	_bag.clear()
+	_camp.clear()
 
 
 func _look_at(thing: Node3D) -> void:

@@ -545,13 +545,16 @@ func _update_interaction(delta: float) -> void:
 		else:
 			notice.emit("NOTICE_CHOOSE_DROP")
 		return
-	if chosen and _pressed("interact"):
+	# Junto da cama, a ação é dormir, mesmo com um item escolhido.
+	if chosen and not interactor.target is LeafBed and _pressed("interact"):
 		use(chosen)
 		return
 	if not _pressed("interact") or not can_interact():
 		return
 	if interactor.target == null:
 		drinking.start()
+	elif interactor.target is CampSpot:
+		building.start((interactor.target as CampSpot).kind)
 	elif _aims_at_food():
 		_food_hold = 0.0
 	else:

@@ -130,7 +130,7 @@ NOTICE_SLEEP_VENOM,Não posso dormir com veneno no corpo.,I can't sleep with ven
 NOTICE_SLEEP_DANGER,Há um bicho perigoso por perto.,There is a dangerous animal nearby.
 NOTICE_SLEEP_RAIN,Não consigo dormir na chuva.,I can't sleep in the rain.
 NOTICE_SLEEP_NEED,Preciso beber e comer antes de dormir.,I need to drink and eat before sleeping.
-NOTICE_NOT_SLEEPY,"Ainda não estou com sono. Com uma fogueira acesa no abrigo, eu dormiria em paz.","I'm not sleepy yet. With a fire burning at the shelter, I could sleep in peace."
+NOTICE_NOT_SLEEPY,"Ainda não estou com sono. Em uma cama no abrigo, eu dormiria.","I'm not sleepy yet. In a bed at the shelter, I could sleep."
 SLEEP_HOUR,{hour} h,{hour}:00
 SLEEP_RESTED,Amanheceu. O corpo agradece.,Morning came. My body needed it.
 SLEEP_RAIN,A chuva me acordou.,The rain woke me.
@@ -160,11 +160,14 @@ OBJECTIVE_FIND_BACKPACK_DESCRIPTION,"Oswaldo levava uma mochila de lona. Deve te
 OBJECTIVE_SEARCH_PILOT_COAT,Revistar o casaco do Oswaldo,Search Oswaldo's coat
 OBJECTIVE_SEARCH_PILOT_COAT_DESCRIPTION,"Quem voa por estas matas anda com isqueiro. O casaco ficou no chão, ao lado da mala. Sem fogo, não passo a noite.","Anyone who flies over these forests carries a lighter. His coat is on the ground, next to the suitcase. Without fire, I will not last the night."
 OBJECTIVE_MAKE_CAMPFIRE,Acender uma fogueira no abrigo,Light a campfire at the shelter
-OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de algo que queime fácil: dinheiro serve. Com um galho escolhido na roda, [E] acende.","I need 3 dry branches, the lighter and something that burns easily: money will do. With a branch chosen on the wheel, [E] lights it."
+OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de algo que queime fácil: dinheiro serve. No canto do abrigo, há um círculo riscado no chão: ali, [E] faz a fogueira.","I need 3 dry branches, the lighter and something that burns easily: money will do. In the corner of the shelter there is a circle scratched on the ground: there, [E] makes the fire."
 OBJECTIVE_SPEND_FIRST_NIGHT,Passar a noite no abrigo,Spend the night at the shelter
-OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Faço a cama com 4 folhas de palmeira secas: escolho a folha na roda e aperto [E]. Ao lado do fogo, durmo em paz: chego perto da cama e aperto [E].","I make the bed with 4 dry palm leaves: I choose a leaf on the wheel and press [E]. By the fire I can sleep in peace: I go to the bed and press [E]."
+OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Com 4 folhas de palmeira secas, faço a cama no lugar riscado junto à parede: [E]. Depois, chego perto dela e aperto [E] para dormir.","With 4 dry palm leaves, I make the bed at the spot scratched by the wall: [E]. Then I go to it and press [E] to sleep."
 OBJECTIVE_END,Fim desta versão,End of this version
 OBJECTIVE_END_DESCRIPTION,"Você sobreviveu à primeira noite e viu a floresta do alto. A jornada de Arthur até Emanuelle continua no próximo capítulo.","You survived the first night and saw the forest from above. Arthur's journey to Emanuelle continues in the next chapter."
 OBJECTIVE_REACH_LOOKOUT,Subir ao mirante,Climb to the lookout
 OBJECTIVE_REACH_LOOKOUT_DESCRIPTION,"Ninguém veio me buscar. Do alto do morro posso entender onde estou. Ele fica a oeste, acima do lugar da queda.","Nobody came for me. From the top of the hill I can work out where I am. It lies to the west, above the crash site."
 HUD_NEW_OBJECTIVE,Nova missão:,New mission:
+PROMPT_SPOT_FIRE,[{button}] Fazer fogueira aqui ({have} de {need} galhos),[{button}] Build a fire here ({have} of {need} branches)
+PROMPT_SPOT_BED,[{button}] Fazer cama aqui ({have} de {need} folhas),[{button}] Make a bed here ({have} of {need} leaves)
+NOTICE_USE_SPOT,Há um lugar riscado no chão para isso. Chego mais perto.,There is a spot marked on the ground for this. I should get closer.

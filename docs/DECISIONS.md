@@ -373,6 +373,13 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 - **Como:** `tools/build_dial_texture.py` calcula um mapa de altura e o ilumina do alto à esquerda. O jogo só desenha a imagem pronta e o ponteiro.
 
+### T59. Lugares marcados e alcance da cama
+
+- **Motivo:** o Eduardo não conseguiu dormir. O alcance era medido até o centro da cama, que tem 2 m: junto da parede, o centro saía da câmera e a opção piscava; e, sem espaço para a distância exata, o gesto desistia.
+- **Como:** `Interactable.reach_point()` diz o ponto mais próximo, e `needs_approach()` dispensa a distância exata. Itens comuns não mudam.
+- **Marcas:** `CampSpot` é um `Interactable` com um `Decal`. Só oferece o lugar; quem constrói continua sendo `Building`. Substitui a correção de jogos salvos da T56.
+- **Limite:** no abrigo, só cabem uma fogueira e uma cama, nesses lugares.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
