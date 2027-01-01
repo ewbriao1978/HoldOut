@@ -1,35 +1,41 @@
 class_name CampSpot
-extends Interactable
-## Lugar próprio para uma construção. A marca no chão só aparece na hora do uso:
-## com todo o material na bolsa, por perto, e sem uma construção igual ali.
-## Quem oferece e constrói é Building.
+extends Node3D
+## Lugar próprio para uma construção, com uma marca de vidro no chão.
+##
+## A marca só aparece na hora do uso: com o item escolhido na roda e Arthur por
+## perto. Quem decide isso e constrói é Building.
 
 const GROUP := &"camp_spot"
 ## Tudo que Camp constrói entra neste grupo.
 const BUILT_GROUP := &"built"
 ## Uma construção igual a esta distância dispensa o lugar, em metros.
 const AROUND := 5.0
+## Folga da marca em volta da construção, em metros.
+const MARGIN := 0.16
+const FADE_SECONDS := 0.5
 
 @export var kind: Buildable
 
-## Building diz se o jogador já pode construir aqui.
+## Building diz se é hora de mostrar o lugar.
 var is_offered := false
 
-@onready var _layer := collision_layer
+var _strength := 0.0
+
+@onready var _glass: MeshInstance3D = $Glass
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_show_mark(false)
+	var size := Vector2(kind.size.x, kind.size.z) + Vector2.ONE * MARGIN * 2.0
+	_glass.scale = Vector3(size.x, 1.0, size.y)
+	_glass.set_instance_shader_parameter(&"radii", size / 2.0)
+	_glass.visible = false
 
 
-func _physics_process(_delta: float) -> void:
-	_show_mark(is_offered and not is_taken())
-
-
-func _show_mark(is_shown: bool) -> void:
-	visible = is_shown
-	collision_layer = _layer if is_shown else 0
+func _process(delta: float) -> void:
+	_strength = move_toward(_strength, float(is_offered), delta / FADE_SECONDS)
+	_glass.visible = _strength > 0.0
+	_glass.set_instance_shader_parameter(&"strength", _strength)
 
 
 func is_taken() -> bool:
@@ -48,18 +54,8 @@ static func free_near(tree: SceneTree, wanted: StringName, point: Vector3) -> Ca
 	return best
 
 
-func needs_approach() -> bool:
-	return false
-
-
-func prompt_key() -> String:
-	return "PROMPT_SPOT_FIRE" if kind.needs_fire else "PROMPT_SPOT_BED"
-
-
-## O ponto do lugar mais perto de quem chega: vale para a cama, comprida.
-func reach_point(from: Vector3) -> Vector3:
-	return nearest_on(self, Vector2(kind.size.x, kind.size.z), from)
-
-
-func set_highlighted(_enabled: bool) -> void:
-	pass
+## Do ponto até a beira mais próxima do lugar, na horizontal.
+func gap_from(from: Vector3) -> Vector3:
+	var size := Vector2.ZERO if kind.needs_fire else Vector2(kind.size.x, kind.size.z)
+	var gap := Interactable.nearest_on(self, size, from) - from
+	return Vector3(gap.x, 0.0, gap.z)

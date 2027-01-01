@@ -134,7 +134,7 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var point := camera.unproject_position(place + Vector3.UP * PROMPT_LIFT)
 	# Com um item escolhido, o botão de ação é dele.
-	_prompt.modulate.a = 0.0 if player.chosen and not _target is LeafBed else 1.0
+	_prompt.modulate.a = 0.0 if player.uses_chosen() else 1.0
 	# Um lugar fora da vista ainda vale: o texto fica na borda da tela.
 	var screen := get_viewport().get_visible_rect().size
 	if camera.is_position_behind(place):

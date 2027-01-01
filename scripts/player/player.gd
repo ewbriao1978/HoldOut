@@ -140,6 +140,9 @@ func _physics_process(delta: float) -> void:
 	if interactor.is_busy():
 		direction = interactor.approach_direction()
 		look = interactor.facing()
+	elif building.is_going():
+		direction = building.going_direction()
+		look = direction
 	elif drinking.is_busy():
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
@@ -271,6 +274,7 @@ func _on_hurt(_attack: Attack, _from: Vector3) -> void:
 	_windup_left = -1.0
 	drinking.cancel()
 	hand_use.cancel()
+	building.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
 
@@ -470,6 +474,7 @@ func _on_died(_cause_key: String) -> void:
 	_has_fallen = false
 	drinking.cancel()
 	hand_use.cancel()
+	building.cancel()
 	if interactor.is_busy():
 		interactor.cancel()
 	interactor.forget()
@@ -508,12 +513,12 @@ func _pressed(action: StringName) -> bool:
 
 ## Verdadeiro enquanto pega algo, bebe ou come.
 func is_occupied() -> bool:
-	return is_asleep or interactor.is_busy() or drinking.is_busy() or hand_use.is_busy()
+	return is_asleep or interactor.is_busy() or drinking.is_busy() or hand_use.is_busy() or building.is_going()
 
 
 ## Verdadeiro quando ele pode pegar algo do mundo ou beber da água.
 func can_interact() -> bool:
-	return not is_asleep and not is_browsing and _is_steady() and not drinking.is_busy() and not hand_use.is_busy()
+	return not is_asleep and not is_browsing and _is_steady() and not drinking.is_busy() and not hand_use.is_busy() and not building.is_going()
 
 
 ## Verdadeiro quando ele pode usar algo da bolsa, aberta ou não.
@@ -531,6 +536,7 @@ func _update_interaction(delta: float) -> void:
 		interactor.cancel()
 		drinking.cancel()
 		hand_use.cancel()
+		building.cancel()
 	interactor.step(delta)
 	hand_use.step(delta)
 	# Um item ao alcance tem preferência sobre a água.
@@ -545,20 +551,23 @@ func _update_interaction(delta: float) -> void:
 		else:
 			notice.emit("NOTICE_CHOOSE_DROP")
 		return
-	# Junto da cama, a ação é dormir, mesmo com um item escolhido.
-	if chosen and not interactor.target is LeafBed and _pressed("interact"):
+	if uses_chosen() and _pressed("interact"):
 		use(chosen)
 		return
 	if not _pressed("interact") or not can_interact():
 		return
 	if interactor.target == null:
 		drinking.start()
-	elif interactor.target is CampSpot:
-		building.start((interactor.target as CampSpot).kind)
 	elif _aims_at_food():
 		_food_hold = 0.0
 	else:
 		_store_target()
+
+
+## Junto da cama, a ação é dormir, mesmo com um item escolhido; mas a marca de
+## uma construção à vista vem antes.
+func uses_chosen() -> bool:
+	return chosen != null and (building.shows_spot or not interactor.target is LeafBed)
 
 
 func _aims_at_food() -> bool:

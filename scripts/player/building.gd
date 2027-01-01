@@ -6,9 +6,11 @@ extends Node
 signal built(kind: Buildable, place: Transform3D)
 
 const WORLD_AND_WATER := 9
-## Até onde se constrói em um lugar marcado, e a folga da fogueira, em metros.
-const SPOT_REACH := 1.4
-const CLEAR_OF_FIRE := 0.75
+## Até onde a marca aparece, e entre que distâncias ele trabalha, em metros.
+const SPOT_REACH := 2.0
+const NEAREST := 0.7
+const FARTHEST := 0.9
+const GIVE_UP_TIME := 2.5
 ## Áreas reservadas ("Footprint") do que já foi construído.
 const BUILT := 16
 ## Rumos em que procura lugar, a partir da frente, em radianos.
@@ -18,8 +20,15 @@ const STEEPEST := 0.35
 
 @export var kinds: Array[Buildable]
 
+## Há uma marca à vista: a escolha na roda espera.
+var shows_spot := false
+
 var _kind: Buildable
 var _place := Transform3D.IDENTITY
+var _spot: CampSpot
+## Andando até o lugar marcado, antes de se abaixar.
+var _is_going := false
+var _going_time := 0.0
 
 @onready var _player: Player = owner
 @onready var _bag: Inventory = owner.get_node("Inventory")
@@ -27,10 +36,44 @@ var _place := Transform3D.IDENTITY
 @onready var _body: PlayerBody = owner.get_node("Body")
 
 
-## Mostra os lugares próprios para o que já dá para construir.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_offer_spots()
+	if _is_going:
+		_going_time += delta
+		# Se algo o segurar no caminho, constrói dali mesmo.
+		if going_direction() == Vector3.ZERO or _going_time > GIVE_UP_TIME:
+			_is_going = false
+			_begin()
+
+
+## A marca aparece com o item escolhido na roda e a dois metros, no máximo.
+func _offer_spots() -> void:
+	var wanted := kind_using(_player.chosen.data) if _player.chosen and not _player.is_occupied() else null
+	shows_spot = false
 	for spot: CampSpot in get_tree().get_nodes_in_group(CampSpot.GROUP):
-		spot.is_offered = missing(spot.kind) == "" and spot.global_position.distance_to(_player.global_position) < CampSpot.AROUND
+		spot.is_offered = spot.kind == wanted and spot.gap_from(_player.global_position).length() <= SPOT_REACH and not spot.is_taken()
+		shows_spot = shows_spot or spot.is_offered
+
+
+func is_going() -> bool:
+	return _is_going
+
+
+## Para onde andar até a distância de trabalho; nula quando já está lá.
+func going_direction() -> Vector3:
+	if not _is_going or not is_instance_valid(_spot):
+		return Vector3.ZERO
+	var gap := _spot.gap_from(_player.global_position)
+	if gap.length() > FARTHEST:
+		return gap.normalized()
+	# A fogueira é sólida: não pode nascer em cima dele.
+	if _kind.needs_fire and gap.length() < NEAREST:
+		return -gap.normalized() if gap.length() > 0.05 else _spot.global_basis.z
+	return Vector3.ZERO
+
+
+func cancel() -> void:
+	_is_going = false
 
 
 ## O que se constrói com este item; nulo se nada.
@@ -81,34 +124,30 @@ func start(kind: Buildable) -> void:
 		_player.notice.emit(problem)
 		return
 	_kind = kind
+	_is_going = _spot != null
+	_going_time = 0.0
+	if going_direction() == Vector3.ZERO:
+		_is_going = false
+		_begin()
+
+
+func _begin() -> void:
 	# Vira-se para o lugar escolhido, que pode estar ao lado.
 	var to := _place.origin - _player.global_position
 	var angle := _body.rotation.y + angle_difference(_body.rotation.y, atan2(to.x, to.z))
 	create_tween().tween_property(_body, "rotation:y", angle, 0.25)
-	_hand_use.build(_bag.find(String(kind.item.id)), kind.seconds)
+	_hand_use.build(_bag.find(String(_kind.item.id)), _kind.seconds)
 
 
 ## No lugar marcado, se houver um livre por perto; senão, onde couber.
 func _choose_place(kind: Buildable) -> String:
-	var spot := CampSpot.free_near(get_tree(), kind.id, _player.global_position)
-	if spot == null:
+	_spot = CampSpot.free_near(get_tree(), kind.id, _player.global_position)
+	if _spot == null:
 		return "" if _find_place(kind) else "NOTICE_NO_PLACE"
-	var to := spot.reach_point(_player.global_position) - _player.global_position
-	if Vector2(to.x, to.z).length() > SPOT_REACH:
+	if _spot.gap_from(_player.global_position).length() > SPOT_REACH:
 		return "NOTICE_USE_SPOT"
-	_place = spot.global_transform
-	_step_aside(kind)
+	_place = _spot.global_transform
 	return ""
-
-
-## Em cima do lugar da fogueira, recua: ela é sólida.
-func _step_aside(kind: Buildable) -> void:
-	var away := _player.global_position - _place.origin
-	away.y = 0.0
-	if kind.needs_fire and away.length() < CLEAR_OF_FIRE:
-		var way := away.normalized() if away.length() > 0.05 else _place.basis.z
-		var to := Vector3(_place.origin.x, _player.global_position.y, _place.origin.z) + way * CLEAR_OF_FIRE
-		_player.create_tween().tween_property(_player, "global_position", to, 0.3)
 
 
 ## O que está sendo feito agora, e onde. Quem move as mãos pergunta.

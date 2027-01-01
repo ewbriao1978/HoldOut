@@ -77,7 +77,9 @@ func _notification(what: int) -> void:
 
 ## O estado dos botões depende do lugar e do que as mãos estão fazendo.
 func _process(delta: float) -> void:
-	_pick_left = maxf(_pick_left - delta, 0.0)
+	# Com a marca do lugar à vista, a escolha espera por ele.
+	if not player.building.shows_spot:
+		_pick_left = maxf(_pick_left - delta, 0.0)
 	player.chosen = _pointed()
 	_mark_tiles()
 	_update_arrows()

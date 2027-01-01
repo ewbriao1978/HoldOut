@@ -61,22 +61,31 @@ func _test_night() -> void:
 	_player.building.start(_kind("campfire"))
 	_check(_notices == ["NOTICE_USE_SPOT"] and not _player.hand_use.is_busy(), "longe do lugar marcado, diz para chegar mais perto")
 	var marks := _main.get_node("FirstArea/CampSpots")
-	_check(marks.get_node("Fire").visible and marks.get_node("Bed").visible, "com todo o material no abrigo, os dois lugares aparecem no chão")
-	var branch := _bag.find("dry_branch")
-	branch.amount = 2
-	await _wait(0.1)
-	_check(not marks.get_node("Fire").visible and marks.get_node("Bed").visible and marks.get_node("Fire").collision_layer == 0, "com um galho a menos, a marca da fogueira some")
-	branch.amount = 3
-	await _place(OPEN)
-	_check(not marks.get_node("Fire").visible and not marks.get_node("Bed").visible, "longe do abrigo, nada fica marcado")
-	await _place(Vector2(12.4, -66.5))
-	_check(_player.interactor.target == marks.get_node("Fire") and (_main.get_node("Hud/%Prompt") as Label).text == "[E] Fazer fogueira aqui", "perto dele, a tela oferece a fogueira (%s)" % (_main.get_node("Hud/%Prompt") as Label).text)
+	await _place(Vector2(11.9, -66.4))
+	_check(_shown(marks) == "", "perto dos dois lugares, sem nada escolhido na roda, o chão fica limpo")
+	await _choose("lighter")
+	_check(_shown(marks) == "Fire", "com o isqueiro escolhido, aparece só o lugar da fogueira (%s)" % _shown(marks))
+	await _wait(BagPanel.PICK_SECONDS + 1.0)
+	_check(_shown(marks) == "Fire" and _player.chosen == _bag.find("lighter"), "a escolha espera enquanto a marca está à vista")
+	await _choose("palm_leaf")
+	_check(_shown(marks) == "Bed", "com a folha escolhida, aparece só o lugar da cama (%s)" % _shown(marks))
+	await _place(Vector2(12.0, -64.6))
+	await _choose("lighter")
+	_check(_shown(marks) == "", "a mais de dois metros, a marca some")
+	await _place(Vector2(12.0, -65.9))
+	await _choose("lighter")
+	_check(_shown(marks) == "Fire", "a menos de dois metros, ela aparece")
 	await _interact()
+	_check(_player.building.is_going(), "E o leva até a fogueira")
+	await _wait(1.5)
+	var gap_to_fire := _flat(_player.global_position).distance_to(_flat(marks.get_node("Fire").global_position))
+	_check(gap_to_fire > 0.55 and gap_to_fire < 1.0, "ele para à distância de trabalho (%.2f m)" % gap_to_fire)
 	_check(_player.hand_use.is_busy(), "começa a fogueira no abrigo de pedra")
 	await _watch_work("campfire")
 	var fire := _fire()
 	_check(fire != null and fire.is_lit and _bag.find("dry_branch") == null and _bag.count(_data("money")) == notes - 1, "gasta 3 galhos e 1 maço de dinheiro, e acende")
-	_check(not marks.get_node("Fire").visible and marks.get_node("Bed").visible, "feita a fogueira, só a marca da cama continua")
+	await _choose("lighter")
+	_check(_shown(marks) == "", "feita a fogueira, o isqueiro não marca mais nada")
 	await _place(SHELTER)
 	var body: Node3D = _player.get_node("Body")
 	var facing := body.rotation.y
@@ -89,7 +98,11 @@ func _test_night() -> void:
 		body.rotation.y = facing + turn * TAU / 12.0
 		if _player.building._find_place(_kind("leaf_bed")):
 			break
-	_player.building.start(_kind("leaf_bed"))
+	await _place(Vector2(12.2, -66.0))
+	await _choose("palm_leaf")
+	await _interact()
+	while _player.building.is_going():
+		await physics_frame
 	await _watch_work("leaf_bed")
 	var bed := _bed()
 	if bed == null:
@@ -242,16 +255,30 @@ func _test_bed_reach() -> void:
 		await _wait(0.5)
 		_player.interactor.target_changed.disconnect(on_change)
 		# Um item escolhido na roda não pode roubar a tecla.
-		_player.chosen = _bag.find("stone")
+		await _choose("stone")
 		await _interact()
 		await _wait(0.9)
 		slept += int(_player.is_asleep)
 		_sleep._interrupt()
 		await _wait(1.2)
-	_player.chosen = null
 	_check(slept == 8 and gave == [0, 0], "de 8 lugares, de manhã e sem fogo, E deita em %d; desistiu %d, piscou %d" % [slept, gave[0], gave[1]])
 	_bag.clear()
 	_camp.clear()
+
+
+## Escolhe o item como a roda do mouse faz.
+func _choose(id: String) -> void:
+	var panel: BagPanel = _main.get_node("BagPanel")
+	for tile in panel._item_tiles():
+		if (tile.get_meta("stack") as ItemStack).data.id == id:
+			panel._pick(tile)
+	await _wait(CampSpot.FADE_SECONDS + 0.2)
+
+
+## Os lugares com a marca à vista.
+func _shown(marks: Node) -> String:
+	var names := marks.get_children().filter(func(spot: CampSpot) -> bool: return (spot.get_node("Glass") as Node3D).visible)
+	return " ".join(names.map(func(spot: Node) -> String: return spot.name))
 
 
 func _look_at(thing: Node3D) -> void:

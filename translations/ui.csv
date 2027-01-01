@@ -160,14 +160,12 @@ OBJECTIVE_FIND_BACKPACK_DESCRIPTION,"Oswaldo levava uma mochila de lona. Deve te
 OBJECTIVE_SEARCH_PILOT_COAT,Revistar o casaco do Oswaldo,Search Oswaldo's coat
 OBJECTIVE_SEARCH_PILOT_COAT_DESCRIPTION,"Quem voa por estas matas anda com isqueiro. O casaco ficou no chão, ao lado da mala. Sem fogo, não passo a noite.","Anyone who flies over these forests carries a lighter. His coat is on the ground, next to the suitcase. Without fire, I will not last the night."
 OBJECTIVE_MAKE_CAMPFIRE,Acender uma fogueira no abrigo,Light a campfire at the shelter
-OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de algo que queime fácil: dinheiro serve. Com tudo isso no abrigo, escolho o canto e aperto [E].","I need 3 dry branches, the lighter and something that burns easily: money will do. With all that at the shelter, I pick the corner and press [E]."
+OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de algo que queime fácil: dinheiro serve. No abrigo, com o isqueiro escolhido na roda, chego perto do canto e aperto [E].","I need 3 dry branches, the lighter and something that burns easily: money will do. At the shelter, with the lighter chosen on the wheel, I go to the corner and press [E]."
 OBJECTIVE_SPEND_FIRST_NIGHT,Passar a noite no abrigo,Spend the night at the shelter
-OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Com 4 folhas de palmeira secas no abrigo, faço a cama junto à parede: [E]. Depois, chego perto dela e aperto [E] para dormir.","With 4 dry palm leaves at the shelter, I make the bed by the wall: [E]. Then I go to it and press [E] to sleep."
+OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Com 4 folhas de palmeira secas, faço a cama: escolho a folha na roda, chego perto da parede do abrigo e aperto [E]. Depois, [E] na cama para dormir.","With 4 dry palm leaves I make the bed: I choose a leaf on the wheel, go near the shelter wall and press [E]. Then [E] at the bed to sleep."
 OBJECTIVE_END,Fim desta versão,End of this version
 OBJECTIVE_END_DESCRIPTION,"Você sobreviveu à primeira noite e viu a floresta do alto. A jornada de Arthur até Emanuelle continua no próximo capítulo.","You survived the first night and saw the forest from above. Arthur's journey to Emanuelle continues in the next chapter."
 OBJECTIVE_REACH_LOOKOUT,Subir ao mirante,Climb to the lookout
 OBJECTIVE_REACH_LOOKOUT_DESCRIPTION,"Ninguém veio me buscar. Do alto do morro posso entender onde estou. Ele fica a oeste, acima do lugar da queda.","Nobody came for me. From the top of the hill I can work out where I am. It lies to the west, above the crash site."
 HUD_NEW_OBJECTIVE,Nova missão:,New mission:
-PROMPT_SPOT_FIRE,[{button}] Fazer fogueira aqui,[{button}] Build a fire here
-PROMPT_SPOT_BED,[{button}] Fazer cama aqui,[{button}] Make a bed here
-NOTICE_USE_SPOT,Há um lugar riscado no chão para isso. Chego mais perto.,There is a spot marked on the ground for this. I should get closer.
+NOTICE_USE_SPOT,"Dentro do abrigo há um lugar melhor para isso, perto da parede.","Inside the shelter there is a better place for this, near the wall."
