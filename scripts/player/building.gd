@@ -27,6 +27,12 @@ var _place := Transform3D.IDENTITY
 @onready var _body: PlayerBody = owner.get_node("Body")
 
 
+## Mostra os lugares próprios para o que já dá para construir.
+func _physics_process(_delta: float) -> void:
+	for spot: CampSpot in get_tree().get_nodes_in_group(CampSpot.GROUP):
+		spot.is_offered = missing(spot.kind) == "" and spot.global_position.distance_to(_player.global_position) < CampSpot.AROUND
+
+
 ## O que se constrói com este item; nulo se nada.
 func kind_for(data: ItemData) -> Buildable:
 	for kind in kinds:

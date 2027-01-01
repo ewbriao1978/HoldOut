@@ -1,7 +1,8 @@
 class_name CampSpot
 extends Interactable
-## Lugar marcado no chão, próprio para uma construção. Fica à vista enquanto
-## não houver uma igual por perto; quem constrói é Building.
+## Lugar próprio para uma construção. A marca no chão só aparece na hora do uso:
+## com todo o material na bolsa, por perto, e sem uma construção igual ali.
+## Quem oferece e constrói é Building.
 
 const GROUP := &"camp_spot"
 ## Tudo que Camp constrói entra neste grupo.
@@ -11,17 +12,24 @@ const AROUND := 5.0
 
 @export var kind: Buildable
 
+## Building diz se o jogador já pode construir aqui.
+var is_offered := false
+
 @onready var _layer := collision_layer
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_show_mark(false)
 
 
 func _physics_process(_delta: float) -> void:
-	var is_free := not is_taken()
-	visible = is_free
-	collision_layer = _layer if is_free else 0
+	_show_mark(is_offered and not is_taken())
+
+
+func _show_mark(is_shown: bool) -> void:
+	visible = is_shown
+	collision_layer = _layer if is_shown else 0
 
 
 func is_taken() -> bool:

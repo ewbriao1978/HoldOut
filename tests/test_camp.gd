@@ -61,9 +61,16 @@ func _test_night() -> void:
 	_player.building.start(_kind("campfire"))
 	_check(_notices == ["NOTICE_USE_SPOT"] and not _player.hand_use.is_busy(), "longe do lugar marcado, diz para chegar mais perto")
 	var marks := _main.get_node("FirstArea/CampSpots")
-	_check(marks.get_node("Fire").visible and marks.get_node("Bed").visible, "os dois lugares estão marcados no chão")
+	_check(marks.get_node("Fire").visible and marks.get_node("Bed").visible, "com todo o material no abrigo, os dois lugares aparecem no chão")
+	var branch := _bag.find("dry_branch")
+	branch.amount = 2
+	await _wait(0.1)
+	_check(not marks.get_node("Fire").visible and marks.get_node("Bed").visible and marks.get_node("Fire").collision_layer == 0, "com um galho a menos, a marca da fogueira some")
+	branch.amount = 3
+	await _place(OPEN)
+	_check(not marks.get_node("Fire").visible and not marks.get_node("Bed").visible, "longe do abrigo, nada fica marcado")
 	await _place(Vector2(12.4, -66.5))
-	_check(_player.interactor.target == marks.get_node("Fire") and (_main.get_node("Hud/%Prompt") as Label).text == "[E] Fazer fogueira aqui (3 de 3 galhos)", "perto dele, a tela oferece a fogueira (%s)" % (_main.get_node("Hud/%Prompt") as Label).text)
+	_check(_player.interactor.target == marks.get_node("Fire") and (_main.get_node("Hud/%Prompt") as Label).text == "[E] Fazer fogueira aqui", "perto dele, a tela oferece a fogueira (%s)" % (_main.get_node("Hud/%Prompt") as Label).text)
 	await _interact()
 	_check(_player.hand_use.is_busy(), "começa a fogueira no abrigo de pedra")
 	await _watch_work("campfire")

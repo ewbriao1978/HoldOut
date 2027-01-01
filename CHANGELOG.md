@@ -17,7 +17,7 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
 - Ao amanhecer, uma nova missão: subir ao mirante. Depois dela, a tela avisa que a versão termina ali.
 - Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
-- Lugares marcados no abrigo, riscados no chão: a fogueira em um canto, a cama junto à parede. Ali, E constrói.
+- Lugares próprios no abrigo: a fogueira em um canto, a cama junto à parede. A marca só aparece no chão com todo o material na bolsa, e ali E constrói.
 - Gesto de construir: ele põe galho por galho, ou folha por folha, com as duas mãos, e risca o isqueiro no fim. Antes, a mão girava no ar.
 - Gesto de largar: ele se abaixa e põe o item no chão.
 

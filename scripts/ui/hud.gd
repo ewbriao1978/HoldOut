@@ -169,9 +169,6 @@ func _update_prompt() -> void:
 		_target = null
 	if _target is Stash:
 		lines.append(_prompt_line(_target.prompt_key(), "INTERACT", _target.name_key))
-	elif _target is CampSpot:
-		var kind := (_target as CampSpot).kind
-		lines.append(_prompt_line(_target.prompt_key(), "INTERACT").format({"have": mini(player.inventory.count(kind.item), kind.amount), "need": kind.amount}))
 	elif _target and not _target is PickupItem:
 		lines.append(_prompt_line(_target.prompt_key(), "INTERACT"))
 	elif _target:
