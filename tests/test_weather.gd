@@ -124,23 +124,19 @@ func _test_scene() -> void:
 	paused = false
 
 
-## O sol, e depois a lua, cruzam o arco da esquerda para a direita.
+## Um ponteiro só: de dia na metade do sol, de noite na da lua.
 func _test_dial() -> void:
 	var dial: DayDial = _main.get_node("Hud/%DayDial")
-	var middle := dial.size.x / 2.0
 	_check(dial.visible and dial.mouse_filter == Control.MOUSE_FILTER_IGNORE, "o relógio aparece e não prende o mouse")
-	for start: float in [6.0, 18.0]:
-		var places: Array[Vector2] = []
-		for hours: float in [0.1, 6.0, 11.9]:
-			_clock.set_hour(fposmod(start + hours, 24.0))
-			places.append(dial.disc_place())
-		_check(places[0].x < middle and absf(places[1].x - middle) < 0.5 and places[2].x > middle and places[1].y < places[0].y and places[1].y < places[2].y, "%s nasce à esquerda, sobe e desce à direita" % ("o sol" if start == 6.0 else "a lua"))
-	_clock.set_hour(14.0)
-	var day_color := dial.disc_color()
-	_clock.set_hour(17.5)
-	_check(day_color == dial.sun_color and dial.disc_color().g < day_color.g - 0.2, "perto da noite, o sol fica laranja")
-	_clock.set_hour(20.0)
-	_check(dial.disc_color() == dial.moon_color, "à noite, é a lua")
+	for case: Array in [[6.0, Vector2.LEFT, "ao nascer do sol, à esquerda"], [12.0, Vector2.UP, "ao meio-dia, para cima"],
+			[18.0, Vector2.RIGHT, "ao pôr do sol, à direita"], [0.0, Vector2.DOWN, "à meia-noite, para baixo"]]:
+		_clock.set_hour(case[0])
+		_check(Vector2.from_angle(dial.hand_angle()).distance_to(case[1]) < 0.01, "o ponteiro aponta: %s" % case[2])
+	var wrong := 0
+	for quarter in 96:
+		_clock.set_hour(quarter / 4.0 + 0.1)
+		wrong += int((Vector2.from_angle(dial.hand_angle()).y > 0.0) != _clock.is_night())
+	_check(wrong == 0, "durante o dia todo, ele fica na metade certa")
 	var hud := load("res://scenes/ui/hud.tscn").instantiate() as Hud
 	_check(hud.clock == null, "o HUD sozinho não tem relógio")
 	hud.free()

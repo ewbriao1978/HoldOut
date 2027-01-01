@@ -1,12 +1,12 @@
 class_name HandUse
 extends Node
 ## Usar com a mão algo da bolsa: comer, beber da garrafa,
-## enchê-la na chuva, cuidar de um ferimento ou construir.
+## enchê-la na chuva, cuidar de um ferimento, construir ou largar.
 ##
 ## Só conta o tempo e avisa. O jogador aplica o efeito quando a mão chega ao
 ## fim do gesto; interrompido antes disso, nada é gasto.
 
-enum Kind { EAT, SIP, CATCH_RAIN, TREAT, BUILD }
+enum Kind { EAT, SIP, CATCH_RAIN, TREAT, BUILD, DROP }
 
 signal started(stack: ItemStack, kind: Kind)
 ## Emitido no instante do efeito.
@@ -88,6 +88,8 @@ func duration() -> float:
 			return config.treat_time
 		Kind.BUILD:
 			return _build_seconds
+		Kind.DROP:
+			return config.drop_time
 	return config.rain_time
 
 

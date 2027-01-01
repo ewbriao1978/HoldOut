@@ -28,6 +28,11 @@
 [ext_resource type="Resource" path="res://resources/objectives/search_wreckage.tres" id="search_wreckage"]
 [ext_resource type="Resource" path="res://resources/objectives/find_water_source.tres" id="find_water_source"]
 [ext_resource type="Resource" path="res://resources/objectives/find_shelter.tres" id="find_shelter"]
+[ext_resource type="Resource" path="res://resources/objectives/find_backpack.tres" id="find_backpack"]
+[ext_resource type="Resource" path="res://resources/objectives/search_pilot_coat.tres" id="search_pilot_coat"]
+[ext_resource type="Resource" path="res://resources/objectives/make_campfire.tres" id="make_campfire"]
+[ext_resource type="Resource" path="res://resources/objectives/spend_first_night.tres" id="spend_first_night"]
+[ext_resource type="Resource" path="res://resources/objectives/reach_lookout.tres" id="reach_lookout"]
 [ext_resource type="Resource" path="res://resources/objectives/inspect_radio.tres" id="inspect_radio"]
 
 [node name="Main" instance=ExtResource("level")]
@@ -91,7 +96,7 @@ kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("l
 
 [node name="ObjectiveManager" type="Node" parent="." node_paths=PackedStringArray("clock", "player", "sleep", "region")]
 script = ExtResource("objective_manager")
-objectives = Array[ExtResource("objective")]([ExtResource("search_wreckage"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio")])
+objectives = Array[ExtResource("objective")]([ExtResource("find_backpack"), ExtResource("search_wreckage"), ExtResource("search_pilot_coat"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio"), ExtResource("make_campfire"), ExtResource("spend_first_night"), ExtResource("reach_lookout")])
 clock = NodePath("../DayCycle")
 player = NodePath("../Player")
 sleep = NodePath("../Sleep")

@@ -57,10 +57,8 @@ NOTICE_RADIO_DEAD,O rádio não vai chamar ninguém. Mas tem peças.,The radio w
 NOTICE_LEFT_BEHIND,O resto não coube.,The rest did not fit.
 NOTICE_DRANK,Bebeu da garrafa. Goles: {left},Drank from the bottle. Sips left: {left}
 NOTICE_BOTTLE_FULL,A garrafa está cheia,The bottle is full
-NOTICE_BUNDLE_MADE,A trouxa está pronta: agora cabe mais,The bundle is ready: it holds more now
 UI_AMOUNT,{item} ({count}),{item} ({count})
 BAG_POCKETS,Bolsos,Pockets
-BAG_BUNDLE,Bolsos e trouxa,Pockets and bundle
 BAG_SPACES,{used} de {total} espaços,{used} of {total} spaces
 BAG_HEAVY,Quase cheio: correr cansa mais,Nearly full: running is more tiring
 BAG_MEMENTOS,Guardados com carinho,Kept close
@@ -69,7 +67,6 @@ BAG_SIPS,Goles: {left} de {total},Sips: {left} of {total}
 BAG_EAT,Comer,Eat
 BAG_DRINK,Beber,Drink
 BAG_FILL,Encher,Fill
-BAG_MAKE_BUNDLE,Fazer uma trouxa (2 tecidos),Make a bundle (2 cloths)
 BAG_DROP,Largar,Drop
 BAG_CLOSE,Fechar,Close
 ITEM_CLOTH,Tecido,Cloth
@@ -82,7 +79,7 @@ ITEM_STONE_DESCRIPTION,"Uma pedra do igarapé, lisa de um lado e com quina do ou
 ITEM_DRY_BRANCH_DESCRIPTION,"Seco e leve. Deve queimar bem.","Dry and light. It should burn well."
 ITEM_TAPEREBA_DESCRIPTION,"Fruta azeda e cheirosa. Mata um pouco da fome e da sede.","A sour, fragrant fruit. Eases some hunger and thirst."
 ITEM_WATER_BOTTLE_DESCRIPTION,"Plástico comum. Aqui, vale mais do que a mala. Enche no igarapé ou na chuva, a céu aberto.","Plain plastic. Out here, worth more than the suitcase. Fill it in the creek or in the rain, under open sky."
-ITEM_CLOTH_DESCRIPTION,"Uma camisa cara, rasgada na queda. Serve de curativo; duas dão uma trouxa.","An expensive shirt, torn in the crash. Works as a bandage; two make a bundle."
+ITEM_CLOTH_DESCRIPTION,"Uma camisa cara, rasgada na queda. Serve de curativo.","An expensive shirt, torn in the crash. Works as a bandage."
 ITEM_MONEY_DESCRIPTION,"Ninguém aqui para receber. É só papel seco.","No one here to take it. It is just dry paper."
 ITEM_LETTER_DESCRIPTION,"“Pai, recebi a transferência. Devolvi.” A folha está rasgada. O resto se perdeu na queda.","“Dad, I got the transfer. I sent it back.” The page is torn. The rest was lost in the crash."
 ITEM_APARTMENT_KEY_DESCRIPTION,"O presente para Emanuelle: um apartamento que ela não pediu.","The gift for Emanuelle: an apartment she never asked for."
@@ -113,9 +110,9 @@ PROLOGUE_NOTICE,Obra de ficção. Não use este jogo como guia de sobrevivência
 ITEM_PALM_LEAF,Folha de palmeira,Palm leaf
 ITEM_PALM_LEAF_DESCRIPTION,"Seca e comprida. Quatro fazem uma cama, e uma ajuda a começar o fogo.","Dry and long. Four make a bed, and one helps start a fire."
 ITEM_LIGHTER,Isqueiro,Lighter
-ITEM_LIGHTER_DESCRIPTION,"Era de Oswaldo. Ainda funciona. Com três galhos e algo seco, acende uma fogueira.","It was Oswaldo's. It still works. With three branches and something dry, it lights a fire."
+ITEM_LIGHTER_DESCRIPTION,"Era do Oswaldo. Ainda funciona. Com três galhos e algo seco, acende uma fogueira.","It was Oswaldo's. It still works. With three branches and something dry, it lights a fire."
 PLACE_COAT,Casaco do piloto,Pilot's coat
-NOTICE_COAT,"O casaco de Oswaldo.","Oswaldo's coat."
+NOTICE_COAT,"O casaco do Oswaldo.","Oswaldo's coat."
 PROMPT_FEED_FIRE,[{button}] Pôr um galho no fogo,[{button}] Add a branch to the fire
 PROMPT_LIGHT_FIRE,[{button}] Acender com um galho,[{button}] Light with a branch
 PROMPT_SLEEP,[{button}] Dormir,[{button}] Sleep
@@ -133,18 +130,18 @@ NOTICE_SLEEP_VENOM,Não posso dormir com veneno no corpo.,I can't sleep with ven
 NOTICE_SLEEP_DANGER,Há um bicho perigoso por perto.,There is a dangerous animal nearby.
 NOTICE_SLEEP_RAIN,Não consigo dormir na chuva.,I can't sleep in the rain.
 NOTICE_SLEEP_NEED,Preciso beber e comer antes de dormir.,I need to drink and eat before sleeping.
-NOTICE_NOT_SLEEPY,Ainda não estou com sono.,I'm not sleepy yet.
+NOTICE_NOT_SLEEPY,"Ainda não estou com sono. Com uma fogueira acesa no abrigo, eu dormiria em paz.","I'm not sleepy yet. With a fire burning at the shelter, I could sleep in peace."
 SLEEP_HOUR,{hour} h,{hour}:00
-SLEEP_RESTED,Dormi. O corpo agradece.,I slept. My body needed it.
+SLEEP_RESTED,Amanheceu. O corpo agradece.,Morning came. My body needed it.
 SLEEP_RAIN,A chuva me acordou.,The rain woke me.
 SLEEP_THIRST,Acordei com sede.,I woke up thirsty.
 SLEEP_HUNGER,Acordei com fome.,I woke up hungry.
 OBJECTIVE_SEARCH_WRECKAGE,Revistar a mala,Search the suitcase
 OBJECTIVE_SEARCH_WRECKAGE_DESCRIPTION,"Minha mala está aberta, perto do avião. Preciso ver o que sobrou.","My suitcase is lying open near the plane. I need to see what is left."
 OBJECTIVE_FIND_WATER_SOURCE,Achar uma fonte de água,Find a water source
-OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION,"Minhas roupas caíram por uma trilha de bicho que sai da clareira. Bicho sempre vai aonde tem água.","My clothes fell along an animal trail that leaves the clearing. Animals always go where there is water."
+OBJECTIVE_FIND_WATER_SOURCE_DESCRIPTION,"Uma trilha de bicho sai da clareira e desce para a mata. Bicho sempre sabe onde tem água.","An animal trail leaves the clearing and goes down into the forest. Animals always know where the water is."
 OBJECTIVE_FIND_SHELTER,Achar abrigo no paredão de pedra,Find shelter at the rock wall
-OBJECTIVE_FIND_SHELTER_DESCRIPTION,"Antes da queda, vi um paredão de pedra depois do igarapé. A trilha segue para lá. Debaixo da pedra, não chove.","Before the crash, I saw a rock wall beyond the stream. The trail goes that way. Under the rock, there is no rain."
+OBJECTIVE_FIND_SHELTER_DESCRIPTION,"Antes da queda, vi um paredão de pedra. Minhas roupas caíram naquela direção, passando o igarapé. Debaixo da pedra, não chove.","Before the crash, I saw a rock wall. My clothes fell in that direction, past the stream. Under the rock, there is no rain."
 OBJECTIVE_INSPECT_RADIO,Examinar o rádio,Inspect the radio
 OBJECTIVE_INSPECT_RADIO_DESCRIPTION,O rádio do avião ficou entre os destroços. Talvez ainda sirva para alguma coisa.,The plane's radio is among the wreckage. It may still be good for something.
 BUTTON_DROP_KEYBOARD,G,G
@@ -153,4 +150,21 @@ PROMPT_NO_ROOM,Bolsa cheia,Bag full
 NOTICE_BAG_FULL,"Bolsa cheia. Gire a roda para escolher um item e aperte G para trocar.","Bag full. Turn the wheel to choose an item and press G to swap."
 NOTICE_CHOOSE_DROP,Gire a roda para escolher o que largar.,Turn the wheel to choose what to drop.
 NOTICE_KEEP,Isso eu não largo.,I will not leave this behind.
-NOTICE_BUNDLE_TIED,"Amarrei dois tecidos em uma trouxa: agora cabe mais.","I tied two cloths into a bundle: now I can carry more."
+ITEM_BACKPACK,Mochila,Backpack
+ITEM_BACKPACK_DESCRIPTION,"A mochila de lona do Oswaldo. Velha, firme, com cheiro de querosene.","Oswaldo's canvas backpack. Old, sturdy, smelling of jet fuel."
+NOTICE_BACKPACK,"A mochila do Oswaldo. Agora tenho onde guardar as coisas.","Oswaldo's backpack. Now I have somewhere to keep things."
+NOTICE_NEED_BACKPACK,Preciso achar a mochila.,I need to find the backpack.
+NOTICE_POCKETS_FULL,"Os bolsos estão cheios. Preciso achar a mochila, perto do avião.","My pockets are full. I need to find the backpack, near the plane."
+OBJECTIVE_FIND_BACKPACK,Achar a mochila,Find the backpack
+OBJECTIVE_FIND_BACKPACK_DESCRIPTION,"Oswaldo levava uma mochila de lona. Deve ter caído perto do avião. Sem ela, só tenho os bolsos.","Oswaldo carried a canvas backpack. It must have fallen near the plane. Without it, all I have is my pockets."
+OBJECTIVE_SEARCH_PILOT_COAT,Revistar o casaco do Oswaldo,Search Oswaldo's coat
+OBJECTIVE_SEARCH_PILOT_COAT_DESCRIPTION,"Quem voa por estas matas anda com isqueiro. O casaco ficou no chão, ao lado da mala. Sem fogo, não passo a noite.","Anyone who flies over these forests carries a lighter. His coat is on the ground, next to the suitcase. Without fire, I will not last the night."
+OBJECTIVE_MAKE_CAMPFIRE,Acender uma fogueira no abrigo,Light a campfire at the shelter
+OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de algo que queime fácil: dinheiro serve. Com um galho escolhido na roda, [E] acende.","I need 3 dry branches, the lighter and something that burns easily: money will do. With a branch chosen on the wheel, [E] lights it."
+OBJECTIVE_SPEND_FIRST_NIGHT,Passar a noite no abrigo,Spend the night at the shelter
+OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Faço a cama com 4 folhas de palmeira secas: escolho a folha na roda e aperto [E]. Ao lado do fogo, durmo em paz: chego perto da cama e aperto [E].","I make the bed with 4 dry palm leaves: I choose a leaf on the wheel and press [E]. By the fire I can sleep in peace: I go to the bed and press [E]."
+OBJECTIVE_END,Fim desta versão,End of this version
+OBJECTIVE_END_DESCRIPTION,"Você sobreviveu à primeira noite e viu a floresta do alto. A jornada de Arthur até Emanuelle continua no próximo capítulo.","You survived the first night and saw the forest from above. Arthur's journey to Emanuelle continues in the next chapter."
+OBJECTIVE_REACH_LOOKOUT,Subir ao mirante,Climb to the lookout
+OBJECTIVE_REACH_LOOKOUT_DESCRIPTION,"Ninguém veio me buscar. Do alto do morro posso entender onde estou. Ele fica a oeste, acima do lugar da queda.","Nobody came for me. From the top of the hill I can work out where I am. It lies to the west, above the crash site."
+HUD_NEW_OBJECTIVE,Nova missão:,New mission:

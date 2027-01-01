@@ -117,7 +117,7 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 
 **Implementado (Fase 11):**
 
-- **Bolsos** com 4 espaços; a **trouxa**, feita com 2 tecidos, leva a 8. Ao revistar um lugar com tecidos, Arthur a amarra na hora; com tecidos achados soltos, ela é feita na bolsa.
+- **Bolsos** com 4 espaços; a **mochila** do Oswaldo, achada perto do avião, leva a 10. Ela fica nas costas, não ocupa espaço nem se larga.
 - **E, toque curto,** guarda; **E, segurando,** come na hora. Bolsa cheia: o item fica, e a tela explica a troca.
 - **Faixa de itens,** sempre na tela: a garrafa em **1**, o kit em **2** e o resto a partir de **3**. Rola para o lado quando passa do tamanho. Escolhida pelo Eduardo entre três propostas.
 
@@ -125,11 +125,11 @@ Os valores ficam em `resources/configuration/player_interaction.tres`.
 |---|---|
 | Números | Usam o item direto; em **1**, segurar enche a garrafa |
 | Roda e **E** (ou clique esquerdo) | A roda escolhe; E usa, até 6 s depois. Uma frase sobre o item diz o que E fará. Usado, o item se solta, e E volta a servir para o mundo |
-| **G** | Larga todos os iguais do item escolhido na roda, sob o cursor ou na bolsa aberta. Diante de um item que não cabia, troca. Os itens de história não se largam. No controle, por enquanto, só pelo botão Largar da ficha |
-| **Tab,** segurando | Mostra o cursor, e Arthur continua andando. E ou o clique esquerdo usa o item sob o cursor; o direito abre a ficha, com encher, largar, trouxa e a carta |
+| **G** | Abaixa-se e larga todos os iguais do item escolhido na roda, sob o cursor ou na bolsa aberta. Diante de um item que não cabia, troca. Os itens de história não se largam. No controle, por enquanto, só pelo botão Largar da ficha |
+| **Tab,** segurando | Mostra o cursor, e Arthur continua andando. E ou o clique esquerdo usa o item sob o cursor; o direito abre a ficha, com encher, largar e a carta |
 | **I** ou o controle | As setas percorrem os itens, com a ficha aberta, e E usa. Arthur fica parado, e um golpe fecha |
 
-**Todo item responde.** Comida, garrafa, tecido e kit têm o uso de sempre; com a saúde em dia, dois tecidos viram a trouxa. Isqueiro, galho e dinheiro acendem a fogueira, e a folha faz a cama. Os demais, Arthur só examina.
+**Todo item responde.** Comida, garrafa, tecido e kit têm o uso de sempre. Isqueiro, galho e dinheiro acendem a fogueira, e a folha faz a cama. Os demais, Arthur só examina.
 
 - **1** bebe um gole da garrafa, até andando. **Segurar 1** enche: no igarapé, em 4 s; na chuva, a céu aberto, em 7 s, parado.
 - A garrafa fica perto dos destroços, com 2 dos 3 goles.
@@ -153,8 +153,8 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 | Capacidade | Espaços | Capítulo |
 |---|---|---|
 | Bolsos | 4 | 1 |
-| Trouxa de camisa | 8 | 1 |
-| Mochila pequena | 12 | 3 |
+| Mochila do Oswaldo | 10 | 1 |
+| Mochila reforçada (a rever) | 12 | 3 |
 | Mochila e bolsa de fibras | 16 | 4 |
 | Guardados no abrigo | 20, à parte | — |
 
@@ -175,11 +175,10 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 
 ## Fabricação
 
-**Planejado.** **Fora do jogo por enquanto,** salvo trouxa, curativo, fogueira e cama, que já existem. São dez objetos, e só dez. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
+**Planejado.** **Fora do jogo por enquanto,** salvo curativo, fogueira e cama, que já existem. São nove objetos, e só nove. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
 
 | Objeto | Feito com | O que abre |
 |---|---|---|
-| Trouxa | 2 tecidos | Carregar mais |
 | Curativo | 1 tecido | Aliviar a dor e ajudar a recuperação |
 | Lasca de pedra | 2 pedras | Cortar cipó e tecido, 10 vezes |
 | Fogueira | 3 galhos, algo seco e uma chama | Ferver, assar, secar, afastar bichos |
@@ -202,7 +201,8 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 - Cada galho dá 3 min de fogo, até 15. **E** põe mais um ou reacende.
 - O fogo seca e tira o frio a menos de 1,8 m, ajuda até 4,5 m e afasta cobras e aranhas. A chuva direta o apaga em 25 s; sob a pedra, ele resiste.
 - **Cama:** 4 folhas de palmeira, com E na folha ou pelo botão na ficha.
-- **Dormir:** à noite, sempre; de dia, só com sono (16 min acordado). Ele acorda ao amanhecer, descansado, com 13 pontos a menos de água.
+- **Dormir:** com E na cama. À noite, sempre; de dia, só com sono (16 min acordado) ou em paz: sob um teto e com uma fogueira acesa a menos de 4,5 m. A noite passa em cerca de 8 s, e ele acorda às 6h30, descansado. Chuva, sede, fome ou um golpe acordam antes, e aí a noite não conta para o objetivo.
+- **Lugar:** nada se constrói sobre o que já existe. Se não couber à frente, ele procura dos lados; sob um teto, prefere ficar sob ele.
 - Chuva, sede, fome ou um golpe o acordam antes. Ele não dorme envenenado, com perigo por perto, na chuva, nem sem água ou comida nenhuma.
 - Ao acordar em lugar coberto, o jogo salva. A morte devolve também a fogueira e a cama.
 
@@ -304,7 +304,7 @@ Os valores ficam em `resources/configuration/player_condition.tres`.
 
 - Arthur enrola uma faixa no antebraço esquerdo, em pé, agachado ou deitado. Ela fica à vista enquanto o curativo valer ou houver veneno tratado.
 - Leva 4,5 s, parado. Um golpe interrompe, sem gastar nada; um golpe novo desfaz o curativo.
-- Sem ferimento, Arthur recusa. O tecido também serve para a trouxa: a escolha é do jogador.
+- Sem ferimento, Arthur recusa.
 - O kit fica no chão, entre a clareira e a cabine, e ocupa 2 espaços. **2** é o atalho dele.
 
 ### Simulação

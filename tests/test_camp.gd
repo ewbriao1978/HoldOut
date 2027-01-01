@@ -43,7 +43,7 @@ func _run() -> void:
 func _test_night() -> void:
 	_dry()
 	await _search("CrashSite/Suitcase/Stash")
-	_bag.make_bundle()
+	_bag.add(_data("backpack"))
 	await _search("CrashSite/PilotCoat/Stash")
 	_check(_bag.find("lighter") != null, "o isqueiro está no casaco do piloto")
 	await _pick("WaterBottle")
@@ -52,13 +52,13 @@ func _test_night() -> void:
 		await _pick(item)
 	for item in _nearest("palm_leaf", 4):
 		await _pick(item)
-	_check(_bag.count(_data("dry_branch")) == 3 and _bag.count(_data("palm_leaf")) == 4 and _bag.used() <= _bag.capacity(), "garrafa, kit e o material de uma noite cabem na trouxa (%d de %d)" % [_bag.used(), _bag.capacity()])
+	_check(_bag.count(_data("dry_branch")) == 3 and _bag.count(_data("palm_leaf")) == 4 and _bag.used() <= _bag.capacity(), "garrafa, kit e o material de uma noite cabem na mochila (%d de %d)" % [_bag.used(), _bag.capacity()])
 	_clock.set_hour(18.5)
 	await _place(SHELTER)
 	var notes := _bag.count(_data("money"))
 	_player.building.start(_kind("campfire"))
 	_check(_player.hand_use.is_busy(), "começa a fogueira no abrigo de pedra")
-	await _wait(_kind("campfire").seconds + 0.5)
+	await _watch_work("campfire")
 	var fire := _fire()
 	_check(fire != null and fire.is_lit and _bag.find("dry_branch") == null and _bag.count(_data("money")) == notes - 1, "gasta 3 galhos e 1 maço de dinheiro, e acende")
 	var body: Node3D = _player.get_node("Body")
@@ -67,26 +67,70 @@ func _test_night() -> void:
 	for turn in 12:
 		body.rotation.y = facing + turn * TAU / 12.0
 		ways += int(_player.building._find_place(_kind("leaf_bed")))
-	_check(ways >= 6, "com a fogueira acesa, a cama cabe em %d de 12 direções" % ways)
+	_check(ways == 12, "com a fogueira acesa, a cama cabe ao lado em %d de 12 direções" % ways)
 	for turn in 12:
 		body.rotation.y = facing + turn * TAU / 12.0
 		if _player.building._find_place(_kind("leaf_bed")):
 			break
 	_player.building.start(_kind("leaf_bed"))
-	await _wait(_kind("leaf_bed").seconds + 0.5)
+	await _watch_work("leaf_bed")
 	var bed := _bed()
 	if bed == null:
 		print("       avisos: ", _notices)
 	_check(bed != null and _bag.find("palm_leaf") == null, "4 folhas viram uma cama")
 	if fire == null or bed == null:
 		return
+	var gap := bed.global_transform.affine_inverse() * fire.global_position
+	_check((absf(gap.x) > 0.85 or absf(gap.z) > 1.4) and absf(gap.y) < 0.25, "a fogueira fica ao lado da cama, no mesmo chão (%.1f m)" % Vector2(gap.x, gap.z).length())
+	var over := 0
+	for turn in 12:
+		body.rotation.y = turn * TAU / 12.0
+		if _player.building._find_place(_kind("campfire")):
+			var near := bed.global_transform.affine_inverse() * _player.building._place.origin
+			over += int(absf(near.x) < 0.8 and absf(near.z) < 1.2)
+	_check(_main.get_node("Rain").is_covered(bed.global_position + bed.global_basis.z) and _main.get_node("Rain").is_covered(bed.global_position - bed.global_basis.z), "a cama inteira fica sob o teto")
+	_check(over == 0, "outra fogueira também não cai sobre a cama")
+	# O comando na cama, com a tecla do jogo.
+	_clock.set_hour(18.5)
+	var rig := _player.get_node("CameraRig") as CameraRig
+	var look := Vector2(rig.yaw, rig.pitch)
+	var spot := Vector3.INF
+	# Dos lados e dos pés: uma parede ou o fogo podem ocupar alguns.
+	var offers := 0
+	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1.6), Vector3(0, 0, -1.6)]:
+		await _place(_flat(bed.global_transform * side))
+		await _look_at(bed)
+		if _player.interactor.target == bed:
+			offers += 1
+			spot = bed.global_transform * side
+	_check(offers >= 2, "perto da cama, a tela oferece dormir (em %d de 4 lados)" % offers)
+	await _place(_flat(spot))
+	await _look_at(bed)
+	await _interact()
+	await _wait(2.0)
+	_check(_player.is_asleep, "E deita na cama")
+	_player.health.take(preload("res://resources/fauna/goliath_bite.tres"), Vector3.ZERO)
+	await _wait(1.5)
+	_check(not _player.is_asleep and _sleep.stage == Sleep.Stage.AWAKE and not _sleep._watcher.current, "um golpe no meio do sono devolve a câmera e o comando")
+	_player.health.revive()
+	rig.yaw = look.x
+	rig.pitch = look.y
+	await _place(SHELTER)
+	_check(_sleep.is_peaceful(bed), "teto e fogo aceso: dorme em paz")
+	_clock.set_hour(13.0)
+	_player.condition.awake_minutes = 1.0
+	_check(_sleep.refusal(bed) == "", "e, em paz, a qualquer hora")
+	_clock.set_hour(18.5)
 	_player.condition.awake_minutes = 40.0
 	_player.condition.wetness = 0.8
 	var before := [_player.thirst.value, _player.hunger.value, _player.condition.reserve, _clock.day()]
 	_game.open(FOLDER)
 	_sleep.start(bed)
 	_check(_player.is_asleep and not _player.can_use_hands(), "deita-se, e os comandos param")
-	await _wait(8.0)
+	await _wait(Sleep.CLOSE_SECONDS + Sleep.PASS_SECONDS / 2.0)
+	var hour := _clock.hour()
+	_check(_clock.is_night() and hour < 6.0 and _sleep._watcher.current and _sleep._dial.visible, "no meio do sono, a câmera mostra a noite passando (%.1f h)" % hour)
+	await _sleep_over()
 	print("       acordou às %.1f h; água %.0f → %.0f, comida %.0f → %.0f" % [_clock.hour(), before[0], _player.thirst.value, before[1], _player.hunger.value])
 	_check(not _player.is_asleep and _clock.day() == before[3] + 1 and _clock.hour() < 7.0, "acorda ao amanhecer")
 	_check(_player.condition.awake_minutes < 1.0 and _player.condition.wetness < 0.05, "descansado e seco")
@@ -141,6 +185,46 @@ func _test_lighter() -> void:
 	_camp.clear()
 
 
+## As peças vão ao lugar uma a uma, e as duas mãos trabalham.
+func _watch_work(id: String) -> void:
+	var body := _player.get_node("Body") as PlayerBody
+	var laid: Array[int] = []
+	var stops := 0
+	var left := AABB(body.to_local(body._work.left_palm), Vector3.ZERO)
+	while _player.hand_use.is_busy():
+		if body._work._laid > 0 and not laid.has(body._work._laid):
+			laid.append(body._work._laid)
+		if _player.hand_use.time > 1.0 and _player.hand_use.time < 4.0:
+			left = left.expand(body.to_local(body._work.left_palm)) if stops else AABB(body.to_local(body._work.left_palm), Vector3.ZERO)
+			stops += 1
+		await physics_frame
+	await _wait(0.5)
+	_check(laid == range(1, _kind(id).amount + 1), "%s: as peças são postas uma a uma (%s)" % [id, laid])
+	_check(left.size.length() > 0.1, "%s: a mão esquerda também trabalha" % id)
+	_check(body._work.get_child_count() == 0 and not is_instance_valid(body._held), "%s: no fim, não sobra peça solta nem na mão" % id)
+
+
+func _look_at(thing: Node3D) -> void:
+	var to := thing.global_position - _player.global_position
+	var rig := _player.get_node("CameraRig") as CameraRig
+	rig.yaw = atan2(-to.x, -to.z)
+	rig.pitch = -0.6
+	await _wait(0.4)
+
+
+func _flat(point: Vector3) -> Vector2:
+	return Vector2(point.x, point.z)
+
+
+## Espera o sono acabar, com um limite.
+func _sleep_over() -> void:
+	for i in 1500:
+		if _sleep.stage == Sleep.Stage.AWAKE:
+			break
+		await physics_frame
+	await _wait(0.1)
+
+
 func _interact() -> void:
 	Input.action_press("interact")
 	await _wait(0.05)
@@ -177,6 +261,7 @@ func _test_fire() -> void:
 	_player.health.take(preload("res://resources/fauna/goliath_bite.tres"), _player.global_position)
 	await _wait(0.2)
 	_check(not _player.hand_use.is_busy() and _bag.count(_data("dry_branch")) == 3 and _fire() == null, "um golpe interrompe sem gastar nada")
+	_check((_player.get_node("Body") as PlayerBody)._work.get_child_count() == 0, "e as peças já postas somem")
 	_player.health.revive()
 	await _wait(1.0)
 	_notices.clear()
@@ -248,14 +333,14 @@ func _test_wake_ups() -> void:
 	var reasons: Array[String] = []
 	_sleep.woke.connect(func(reason: String) -> void: reasons.append(reason))
 	_sleep.start(bed)
-	await _wait(8.0)
+	await _sleep_over()
 	_check(reasons == ["SLEEP_RAIN"] and _clock.is_night() and _game._pending != Sleep.POINT, "a chuva acorda quem dorme sem teto, e o jogo não salva ali")
 	_dry()
 	await _wait(0.2)
 	_player.thirst._set_value(20.0)
 	reasons.clear()
 	_sleep.start(bed)
-	await _wait(8.0)
+	await _sleep_over()
 	_check(reasons == ["SLEEP_THIRST"] and not _player.health.is_dead and _player.thirst.value > 5.0, "a sede acorda antes de fazer mal")
 	_player.thirst.reset()
 	_sleep.start(bed)
@@ -301,6 +386,11 @@ func _test_saves() -> void:
 	_game._current = old
 	_game.restore()
 	_check(_camp.get_child_count() == 0, "e volta sem acampamento")
+	# O jogo salvo do Eduardo: a fogueira a 46 cm do centro da cama.
+	_camp.load_state([["leaf_bed", [12.16, 6.55, -67.27], 2.96, []], ["campfire", [11.93, 6.54, -66.87], 3.08, [500.0, true]]])
+	var gap := _bed().global_transform.affine_inverse() * _fire().global_position
+	_check(absf(gap.x) > 1.0 and _fire().global_position.x > 10.3 and _fire().global_position.x < 13.8, "em um jogo antigo, a fogueira sai de cima da cama e fica dentro do abrigo")
+	_camp.clear()
 
 
 func _open() -> void:
@@ -368,7 +458,7 @@ func _place(at: Vector2) -> void:
 	var space := _player.get_world_3d().direct_space_state
 	var from := 40.0
 	# Dentro do abrigo, o raio parte de baixo da pedra.
-	if at == SHELTER:
+	if at.distance_to(SHELTER) < 4.0:
 		from = 8.4
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, from, at.y), Vector3(at.x, -10, at.y), 1, [_player.get_rid()]))
 	_player.return_to(Transform3D(Basis.IDENTITY, hit.position + Vector3.UP * 0.05))

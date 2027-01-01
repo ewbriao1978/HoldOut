@@ -4,7 +4,7 @@ Uso, na pasta do projeto:
     blender --background --python tools/build_camp_models.py
 
 Cada malha tem o nome do material que recebe na cena: Wood, Rock, Leaves
-ou Cloth.
+Cloth, Leather ou Metal.
 """
 import math
 import os
@@ -12,12 +12,12 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.abspath("tools"))
 import build_provisional_environment as environment  # noqa: E402
-from build_crash_models import garment  # noqa: E402
+from build_crash_models import box, cushion, garment  # noqa: E402
 from build_provisional_environment import UP, MeshBuilder, export, tube  # noqa: E402
 
 environment.OUTPUT = os.path.abspath("assets/models/camp")
@@ -101,15 +101,16 @@ def campfire():
 
 
 def leaf_bed():
+    """Cama de 0,9 m por 2 m, com as folhas atravessadas e um apoio para a cabeça."""
     rng, leaves = random.Random(12), MeshBuilder()
-    for layer in range(4):
-        for k in range(9):
-            y = -0.85 + 1.7 * k / 8 + rng.uniform(-0.06, 0.06)
-            way = 1 if (k + layer) % 2 else -1
-            turn = rng.uniform(-0.45, 0.45)
-            along = Vector((way * math.cos(turn), math.sin(turn), 0))
-            start = Vector((-way * 0.5, y, 0.025 + layer * 0.022 + rng.uniform(0, 0.012)))
-            leaf(leaves, start, along, UP + Vector((rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), 0)), rng.uniform(0.95, 1.1), 0.2, 0.05, shade(DRY if layer < 3 else FRESH, rng))
+    rows = [(-0.86 + 1.72 * k / 12, layer) for layer in range(4) for k in range(13)]
+    rows += [(0.78 + 0.05 * k, 4 + k) for k in range(4)]
+    for k, (y, layer) in enumerate(rows):
+        way = 1 if (k + layer) % 2 else -1
+        turn = rng.uniform(-0.16, 0.16)
+        along = Vector((way * math.cos(turn), math.sin(turn), 0))
+        start = Vector((-way * 0.44, y + rng.uniform(-0.03, 0.03), 0.02 + layer * 0.02 + rng.uniform(0, 0.01)))
+        leaf(leaves, start, along, UP + Vector((rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), 0)), rng.uniform(0.84, 0.92), 0.13, 0.03, shade(DRY if layer != 3 else FRESH, rng))
     export("leaf_bed", leaves.build("Leaves"))
 
 
@@ -125,6 +126,50 @@ def pilot_coat():
     export("pilot_coat", cloth.build("Cloth"))
 
 
+
+def band(builder, points, width, thick, color):
+    """Correia chata por uma linha curva. Cada ponto traz o lado de fora."""
+    line = []
+    for i in range(len(points) - 1):
+        around = [Vector(points[min(max(k, 0), len(points) - 1)][0]) for k in range(i - 1, i + 3)]
+        for step in range(6):
+            t = step / 6
+            a, b, c, d = around
+            place = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            line.append((place, Vector(points[i][1]).lerp(Vector(points[i + 1][1]), t)))
+    line.append((Vector(points[-1][0]), Vector(points[-1][1])))
+    rows = []
+    for i, (place, out) in enumerate(line):
+        along = (line[min(i + 1, len(line) - 1)][0] - line[max(i - 1, 0)][0]).normalized()
+        across = along.cross(out).normalized()
+        out = across.cross(along).normalized()
+        rows.append([builder.add(place + across * width * x / 2 + out * thick * z, (x, i * 0.1), out * (1 if z else -1), color) for x, z in ((-1, 1), (1, 1), (1, 0), (-1, 0))])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(4):
+            builder.faces.append((a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]))
+
+
+def backpack():
+    """Mochila de lona. Nas costas, a origem fica 1,04 m acima do chão e 20 cm atrás do corpo; +Y é para trás."""
+    cloth, leather, metal = MeshBuilder(), MeshBuilder(), MeshBuilder()
+    canvas, dark, hide = (0.30, 0.27, 0.15), (0.24, 0.215, 0.12), (0.20, 0.115, 0.06)
+    flat = Matrix.Identity(3)
+    cushion(cloth, (0, 0, 0.20), (0.30, 0.17, 0.40), canvas, flat)
+    cushion(cloth, (0, 0.005, 0.37), (0.315, 0.19, 0.12), dark, flat)
+    cushion(cloth, (0, 0.085, 0.135), (0.20, 0.075, 0.19), dark, flat)
+    for side in (-1, 1):
+        cushion(cloth, (side * 0.145, 0.005, 0.12), (0.06, 0.12, 0.17), dark, flat)
+        # Fechos da tampa, na frente da mochila.
+        band(leather, [((side * 0.065, 0.02, 0.432), (0, 0, 1)), ((side * 0.065, 0.085, 0.405), (0, 0.8, 0.6)), ((side * 0.065, 0.103, 0.35), (0, 1, 0)), ((side * 0.065, 0.098, 0.29), (0, 1, 0)), ((side * 0.065, 0.118, 0.23), (0, 1, 0.2))], 0.022, 0.004, hide)
+        box(metal, (side * 0.065, 0.108, 0.305), (0.03, 0.006, 0.024), (0.7, 0.62, 0.45), flat)
+        # Alça: por cima do ombro, pela frente do peito e por baixo do braço.
+        band(leather, [((side * 0.07, -0.07, 0.40), (0, 0, 1)), ((side * 0.088, -0.135, 0.462), (0, 0.3, 1)), ((side * 0.098, -0.195, 0.476), (0, 0, 1)), ((side * 0.103, -0.262, 0.435), (0, -0.7, 0.7)),
+            ((side * 0.106, -0.306, 0.36), (0, -1, 0.2)), ((side * 0.110, -0.317, 0.26), (0.1 * side, -1, 0)), ((side * 0.128, -0.302, 0.16), (0.4 * side, -1, 0)), ((side * 0.168, -0.235, 0.09), (side, -0.4, 0)),
+            ((side * 0.168, -0.15, 0.06), (side, 0.2, 0)), ((side * 0.125, -0.06, 0.05), (side, 0.3, 0))], 0.042, 0.009, hide)
+    band(leather, [((-0.04, -0.03, 0.425), (0, 0, 1)), ((-0.03, -0.04, 0.462), (-0.5, 0, 1)), ((0.03, -0.04, 0.462), (0.5, 0, 1)), ((0.04, -0.03, 0.425), (0, 0, 1))], 0.02, 0.006, hide)
+    export("backpack", cloth.build("Cloth"), leather.build("Leather"), metal.build("Metal"))
+
+
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(environment.OUTPUT, exist_ok=True)
@@ -132,3 +177,4 @@ if __name__ == "__main__":
     campfire()
     leaf_bed()
     pilot_coat()
+    backpack()

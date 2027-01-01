@@ -336,11 +336,42 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Alternativas:** aumentar os bolsos (tiraria o sentido da trouxa); seta ou marcador (contra a regra de guiar pelo cenário).
 - **Limite:** o controle ainda não tem botão para largar direto; usa a ficha.
 
-### T53. Relógio de arco, sem números
+### T53. Relógio de um ponteiro, sem números
 
 - **Motivo:** pedido do Eduardo, para perceber a noite chegando. O aviso de texto só vinha na hora da troca.
-- **Como:** `DayDial` desenha com `_draw()` e só refaz o desenho quando o astro anda. A hora continua em `DayCycle`.
+- **Como:** `DayDial` desenha com `_draw()` e só refaz o desenho quando o ponteiro anda. Uma volta é um dia: metade sol, metade lua, a pedido do Eduardo. A primeira versão era um arco. A hora continua em `DayCycle`.
 - **Alternativa:** horas em números, mais exatas, mas a tela ficaria mais técnica, e Arthur está perdido.
+
+### T54. Mochila no lugar da trouxa
+
+- **Motivo:** pedido do Eduardo. A mochila é o primeiro objetivo e explica de onde vem o espaço. Substitui a trouxa da T52.
+- **Como:** é um `PickupItem` comum; `Inventory` guarda só `has_backpack`. A mesma cena aparece no chão e, presa ao osso do peito, nas costas.
+- **Alternativa:** manter as duas. Seriam dois modos de ganhar espaço no mesmo lugar, sem benefício.
+- **Jogos salvos:** a chave continua `bundle`; quem tinha a trouxa tem a mochila.
+
+### T55. O que fazer no abrigo
+
+- **Motivo:** o Eduardo chegou ao abrigo, e o jogo se calou. O jogo salvo mostrou que o casaco, com o isqueiro, não tinha sido revistado.
+- **Como:** quatro objetivos novos, sem classe nova: mochila, casaco, fogueira e primeira noite. Os dois últimos são do capítulo 2, como já decidido.
+- **Limite:** o casaco fica longe do abrigo; por isso o objetivo dele vem antes da trilha.
+
+### T56. Lugar reservado e sono acelerado
+
+- **Motivo:** o Eduardo achou a fogueira sobre a cama. A cama não é sólida, e nada impedia.
+- **Como:** `Footprint`, uma `Area3D` em camada própria (`built`), marca o lugar do que foi construído; `Building` a consulta. Uma esfera acompanha a câmera do sono, para ela não entrar em um vão da pedra.
+- **Sono:** `Sleep` simula as horas aos poucos, a cada quadro, em vez de todas no escuro. Por isso a luz e o relógio mudam à vista.
+- **Abrigo:** cresceu para a frente, porque atrás dele o paredão sobe.
+- **Limite:** quem já visitou o mirante antes da primeira noite não recebe a missão nova; vai direto ao aviso de fim.
+
+### T57. Construir peça por peça
+
+- **Motivo:** a mão dava voltas no ar durante toda a construção, e não parecia um trabalho.
+- **Como:** `BuildWork` diz onde cada palma deve estar: busca a peça ao lado, leva em arco, para no contato e volta vazia. A cinemática inversa dos dois braços, já existente, segue esses pontos. As peças postas são só imagem e somem quando a fogueira ou a cama aparece.
+- **Alternativa:** animações prontas no Blender. Ficariam presas a uma distância e a um número de peças.
+
+### T58. Relógio em relevo
+
+- **Como:** `tools/build_dial_texture.py` calcula um mapa de altura e o ilumina do alto à esquerda. O jogo só desenha a imagem pronta e o ponteiro.
 
 ## Aprovadas em 30/12/2026
 

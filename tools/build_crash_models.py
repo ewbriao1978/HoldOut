@@ -749,10 +749,10 @@ def shelter():
         colliders.append(solid(name, *points))
 
     # A entrada fica em -Y, voltada para o sul no jogo.
-    block("Left", (-3.0, 0.3, 1.0), (1.9, 3.8, 3.2), (0.0, 0.08, 0.1), 3)
-    block("Right", (3.0, 0.5, 0.9), (1.7, 3.4, 3.1), (0.05, -0.1, -0.15), 8)
+    block("Left", (-3.0, -0.2, 1.0), (1.9, 4.8, 3.2), (0.0, 0.08, 0.1), 3)
+    block("Right", (3.0, 0.0, 0.9), (1.7, 4.4, 3.1), (0.05, -0.1, -0.15), 8)
     block("Back", (0.2, 2.6, 1.0), (4.6, 1.5, 3.4), (0.1, 0.0, 0.05), 14)
-    block("Roof", (0.0, 0.5, 3.15), (8.2, 5.8, 1.25), (0.10, 0.05, 0.12), 20)
+    block("Roof", (0.0, 0.0, 3.2), (8.2, 6.8, 1.25), (0.10, 0.05, 0.12), 20)
     export("rock_shelter", weld(rock.build("Rock")), *colliders)
 
 

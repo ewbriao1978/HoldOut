@@ -8,6 +8,8 @@ extends Area3D
 
 ## Altura, em metros, em que a mão o toca.
 @export var grip := 0.0
+## Alcance a mais, em metros, para algo comprido: a distância é até o centro.
+@export var extra_reach := 0.0
 
 
 func set_highlighted(enabled: bool) -> void:

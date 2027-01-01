@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/tapereba.tscn" id="tapereba"]
 [ext_resource type="PackedScene" path="res://scenes/items/first_aid_kit.tscn" id="first_aid_kit"]
 
+[ext_resource type="PackedScene" path="res://scenes/items/backpack.tscn" id="backpack"]
 [ext_resource type="PackedScene" path="res://assets/models/camp/pilot_coat.glb" id="clothes"]
 [ext_resource type="Material" path="res://resources/materials/luggage_red.tres" id="luggage_red"]
 [ext_resource type="Material" path="res://resources/materials/luggage_white.tres" id="luggage_white"]
@@ -96,81 +97,39 @@ shape = SubResource("SavePointShape")
 [node name="Luggage" type="Node3D" parent="."]
 
 [node name="Clothes1" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.6552, 0.0515, 1.1217, 0.0348, 1.2989, -0.0393, -1.1223, 0.0102, -0.6560, -38.599, 2.897, 42.900)
+transform = Transform3D(-0.4039, 0.0918, 1.1184, 0.0001, 1.2956, -0.1063, -0.6906, -0.0536, -0.6541, -33.499, 2.910, 37.599)
 
 [node name="Cloth" parent="Luggage/Clothes1" index="0"]
-material_override = ExtResource("luggage_red")
+material_override = ExtResource("luggage_white")
 
 [node name="Clothes2" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.6369, 0.0239, -1.1330, 0.0328, 1.2996, 0.0090, 1.1328, -0.0242, -0.6373, -34.999, 3.059, 39.599)
+transform = Transform3D(-0.3913, 0.1115, -1.1284, 0.0110, 1.2945, 0.1178, 0.6977, 0.0420, -0.6347, -16.798, 2.873, 25.801)
 
 [node name="Cloth" parent="Luggage/Clothes2" index="0"]
-material_override = ExtResource("luggage_white")
+material_override = ExtResource("luggage_red")
 
 [node name="Clothes3" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(1.2828, 0.2094, 0.0218, -0.2104, 1.2798, 0.0888, -0.0072, -0.0912, 1.2968, -30.995, 2.532, 35.998)
+transform = Transform3D(0.7998, -0.0150, 0.0219, 0.0093, 1.2999, -0.0029, -0.0134, 0.0031, 1.2998, -0.500, 3.183, 13.400)
 
 [node name="Cloth" parent="Luggage/Clothes3" index="0"]
-material_override = ExtResource("luggage_red")
+material_override = ExtResource("luggage_white")
 
 [node name="Clothes4" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.6763, -0.0614, 1.1085, 0.0231, 1.2969, 0.0860, -1.1100, 0.0644, -0.6736, -25.501, 2.813, 31.501)
+transform = Transform3D(-0.3966, 0.2223, 1.1069, 0.1528, 1.2713, -0.1108, -0.6778, 0.1564, -0.6726, 8.103, 4.932, -4.598)
 
 [node name="Cloth" parent="Luggage/Clothes4" index="0"]
-material_override = ExtResource("luggage_white")
+material_override = ExtResource("luggage_red")
 
 [node name="Clothes5" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.6205, 0.0097, -1.1423, -0.0943, 1.2951, 0.0623, 1.1384, 0.1125, -0.6175, -20.000, 2.751, 27.003)
+transform = Transform3D(-0.3795, 0.1721, -1.1314, 0.0072, 1.2861, 0.1892, 0.7042, 0.0796, -0.6116, 3.703, 5.984, -24.699)
 
 [node name="Cloth" parent="Luggage/Clothes5" index="0"]
-material_override = ExtResource("luggage_red")
+material_override = ExtResource("luggage_white")
 
 [node name="Clothes6" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(1.2648, 0.2974, 0.0437, -0.2969, 1.2655, -0.0194, -0.0470, 0.0089, 1.2991, -14.793, 2.796, 24.200)
+transform = Transform3D(0.7975, -0.0926, 0.0437, 0.0571, 1.2967, -0.0010, -0.0268, 0.0041, 1.2993, 9.899, 6.251, -43.900)
 
 [node name="Cloth" parent="Luggage/Clothes6" index="0"]
-material_override = ExtResource("luggage_white")
-
-[node name="Clothes7" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.6934, -0.0523, 1.0984, -0.0077, 1.2987, 0.0569, -1.0996, 0.0239, -0.6930, -3.001, 3.040, 16.101)
-
-[node name="Cloth" parent="Luggage/Clothes7" index="0"]
-material_override = ExtResource("luggage_red")
-
-[node name="Clothes8" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.5930, -0.0843, -1.1538, -0.1631, 1.2897, -0.0103, 1.1453, 0.1401, -0.5989, 2.498, 3.072, 10.503)
-
-[node name="Cloth" parent="Luggage/Clothes8" index="0"]
-material_override = ExtResource("luggage_white")
-
-[node name="Clothes9" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(1.2844, 0.1901, 0.0642, -0.1735, 1.2610, -0.2642, -0.1009, 0.2524, 1.2713, 6.304, 4.349, 1.006)
-
-[node name="Cloth" parent="Luggage/Clothes9" index="0"]
-material_override = ExtResource("luggage_red")
-
-[node name="Clothes10" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.7120, -0.0286, 1.0873, -0.0012, 1.2996, 0.0334, -1.0877, 0.0173, -0.7118, 6.599, 5.503, -12.000)
-
-[node name="Cloth" parent="Luggage/Clothes10" index="0"]
-material_override = ExtResource("luggage_white")
-
-[node name="Clothes11" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.5763, 0.1319, -1.1578, 0.0325, 1.2930, 0.1312, 1.1648, 0.0292, -0.5764, 4.303, 5.918, -23.999)
-
-[node name="Cloth" parent="Luggage/Clothes11" index="0"]
-material_override = ExtResource("luggage_red")
-
-[node name="Clothes12" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(1.2796, 0.2122, 0.0873, -0.2155, 1.2812, 0.0446, -0.0788, -0.0584, 1.2963, 7.005, 6.696, -36.001)
-
-[node name="Cloth" parent="Luggage/Clothes12" index="0"]
-material_override = ExtResource("luggage_white")
-
-[node name="Clothes13" parent="Luggage" instance=ExtResource("clothes")]
-transform = Transform3D(-0.7278, -0.0694, 1.0749, -0.0606, 1.2979, 0.0427, -1.0755, -0.0262, -0.7298, 9.998, 6.033, -47.001)
-
-[node name="Cloth" parent="Luggage/Clothes13" index="0"]
 material_override = ExtResource("luggage_red")
 
 [node name="Items" type="Node3D" parent="."]
@@ -188,6 +147,10 @@ position = Vector3(13.0, 6.712, -61.0)
 [node name="FirstAidKit" parent="Items" instance=ExtResource("first_aid_kit")]
 position = Vector3(-43.4, 3.04, 51.8)
 rotation_degrees = Vector3(0, 115, 0)
+
+[node name="Backpack" parent="Items" instance=ExtResource("backpack")]
+position = Vector3(-44.5, 2.97, 48.6)
+rotation_degrees = Vector3(0, 20, 0)
 
 [node name="WaterBottle" parent="Items" instance=ExtResource("water_bottle")]
 position = Vector3(-43.4, 2.982, 47.6)
@@ -328,7 +291,7 @@ position = Vector3(13.94, 6.689, -57.22)
 rotation_degrees = Vector3(0, 123, 0)
 
 [node name="DryBranch20" parent="Items" instance=ExtResource("dry_branch")]
-position = Vector3(14.32, 6.677, -63.68)
+position = Vector3(14.6, 6.74, -62.2)
 rotation_degrees = Vector3(0, 334, 0)
 
 [node name="DryBranch21" parent="Items" instance=ExtResource("dry_branch")]
@@ -361,10 +324,3 @@ rotation_degrees = Vector3(0, 240, 0)
 [editable path="Luggage/Clothes4"]
 [editable path="Luggage/Clothes5"]
 [editable path="Luggage/Clothes6"]
-[editable path="Luggage/Clothes7"]
-[editable path="Luggage/Clothes8"]
-[editable path="Luggage/Clothes9"]
-[editable path="Luggage/Clothes10"]
-[editable path="Luggage/Clothes11"]
-[editable path="Luggage/Clothes12"]
-[editable path="Luggage/Clothes13"]

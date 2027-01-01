@@ -46,6 +46,12 @@ func load_state(taken: Array) -> void:
 			add_child(node)
 
 
+## Tira do mundo um item do cenário, se ainda estiver lá.
+func take_away(item: String) -> void:
+	if has_node(item):
+		_discard(get_node(item))
+
+
 ## Dos nomes dados, só os de comida. Em pontos gravados antes de a bolsa
 ## existir, o resto foi pego sem ir a lugar nenhum e precisa voltar.
 func only_food(taken: Array) -> Array:

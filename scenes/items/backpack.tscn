@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/pickup_item.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/items/backpack.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/models/camp/backpack.glb" id="model"]
+[ext_resource type="Material" path="res://resources/materials/fabric.tres" id="fabric"]
+[ext_resource type="Material" path="res://resources/materials/leather.tres" id="leather"]
+[ext_resource type="Material" path="res://resources/materials/worn_metal.tres" id="metal"]
+
+[sub_resource type="SphereShape3D" id="Shape"]
+radius = 0.22
+
+[node name="Backpack" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("script")
+data = ExtResource("data")
+grip = 0.2
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("Shape")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Cloth" parent="Model" index="0"]
+material_override = ExtResource("fabric")
+
+[node name="Leather" parent="Model" index="1"]
+material_override = ExtResource("leather")
+
+[node name="Metal" parent="Model" index="2"]
+material_override = ExtResource("metal")
+
+[editable path="Model"]

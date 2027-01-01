@@ -54,6 +54,11 @@ const REST_DELAY := 3.0
 
 @export var config: MovementConfig
 
+## Onde a mão põe o que está sendo largado.
+var drop_place := Vector3.ZERO
+var _drop_amount := 0
+var _has_dropped := false
+var _swapping_for: PickupItem
 var is_running := false
 var is_asleep := false
 ## O item escolhido na faixa: enquanto houver um, o botão de ação o usa.
@@ -110,6 +115,7 @@ func _ready() -> void:
 	interactor.picked.connect(_on_picked)
 	interactor.touched.connect(_on_touched)
 	hand_use.done.connect(_on_hand_use_done)
+	hand_use.ended.connect(_on_hand_use_ended)
 	drinking.filled.connect(_fill_bottle)
 
 
@@ -137,7 +143,7 @@ func _physics_process(delta: float) -> void:
 	elif drinking.is_busy():
 		direction = Vector3.ZERO
 		look = Vector3.ZERO
-	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind in [HandUse.Kind.CATCH_RAIN, HandUse.Kind.TREAT, HandUse.Kind.BUILD]):
+	elif hand_use.is_busy() and (posture.is_crawling() or hand_use.kind in [HandUse.Kind.CATCH_RAIN, HandUse.Kind.TREAT, HandUse.Kind.BUILD, HandUse.Kind.DROP]):
 		# Anda enquanto come, mas não com a mão no chão, aparando a chuva,
 		# cuidando de um ferimento ou construindo.
 		direction = Vector3.ZERO
@@ -194,12 +200,14 @@ func lie_on(bed: Node3D) -> void:
 	global_position = bed.global_position + Vector3.UP * 0.05
 	velocity = Vector3.ZERO
 	_body.rotation = Vector3(0.0, bed.global_rotation.y, 0.0)
+	_body.is_sleeping = true
 	posture.change_to(Posture.Kind.CRAWLING, _body.basis)
 	reset_physics_interpolation()
 	_camera_rig.snap()
 
 
 func stand_up() -> void:
+	_body.is_sleeping = false
 	posture.rise(_body.basis)
 
 
@@ -306,8 +314,8 @@ func _consume(data: ItemData, left := 0) -> void:
 	consumed.emit(data, left)
 
 
-## Usa algo da bolsa: come, bebe, cuida de um ferimento, faz uma trouxa, a
-## fogueira ou a cama. O que ainda não tem uso, ele só examina.
+## Usa algo da bolsa: come, bebe, cuida de um ferimento, faz
+## a fogueira ou a cama. O que ainda não tem uso, ele só examina.
 func use(stack: ItemStack) -> void:
 	if not can_use_hands():
 		return
@@ -324,10 +332,7 @@ func use(stack: ItemStack) -> void:
 		else:
 			hand_use.start(stack, HandUse.Kind.SIP)
 	elif stack.data.is_remedy():
-		if stack == inventory.find(Inventory.CLOTH) and makes_bundle():
-			inventory.make_bundle()
-			notice.emit("NOTICE_BUNDLE_MADE")
-		elif can_treat(stack.data):
+		if can_treat(stack.data):
 			hand_use.start(stack, HandUse.Kind.TREAT)
 		else:
 			not_wounded.emit()
@@ -339,11 +344,6 @@ func use(stack: ItemStack) -> void:
 			building.start(kind)
 	else:
 		notice.emit(stack.data.description_key)
-
-
-## Sem ferimento para cobrir, dois tecidos viram uma trouxa.
-func makes_bundle() -> bool:
-	return inventory.can_make_bundle() and not condition.needs_bandage()
 
 
 ## O curativo pede um ferimento; o kit também serve contra o veneno.
@@ -371,14 +371,7 @@ func can_fill_bottle() -> bool:
 ## Larga todos os iguais de uma vez, para abrir espaço. Diante de um item que
 ## não cabia, também o pega: é uma troca.
 func drop_all(stack: ItemStack) -> void:
-	if stack.data.is_story():
-		notice.emit("NOTICE_KEEP")
-		return
-	var wanted := swap_target(stack)
-	for i in stack.amount:
-		drop(stack, i * TAU / 5.0)
-	if wanted:
-		interactor.pick()
+	drop(stack, stack.amount)
 
 
 ## O item à frente que só caberia no lugar deste; nulo se não for o caso.
@@ -390,11 +383,22 @@ func swap_target(stack: ItemStack) -> PickupItem:
 	return item if not inventory.can_add(item.data) and item.data.spaces <= free else null
 
 
-## Larga um item no chão à frente; se houver algo no caminho, aos pés. O giro
-## espalha um pouco os que caem juntos.
-func drop(stack: ItemStack, turn := 0.0) -> void:
-	if stack.data.is_story() or is_occupied() or not is_on_floor():
+## Abaixa-se e põe no chão, à frente. Um golpe interrompe, e nada é largado.
+func drop(stack: ItemStack, amount := 1) -> void:
+	if stack.data.is_story():
+		notice.emit("NOTICE_KEEP")
 		return
+	if not can_use_hands():
+		return
+	_swapping_for = swap_target(stack) if amount == stack.amount else null
+	_drop_amount = amount
+	drop_place = _ground_ahead(0.0)
+	hand_use.start(stack, HandUse.Kind.DROP)
+
+
+## O chão à frente; se houver algo no caminho, aos pés. O giro espalha um
+## pouco os que caem juntos.
+func _ground_ahead(turn: float) -> Vector3:
 	var chest := global_position + Vector3.UP * 0.35
 	var ahead := chest + _body.forward() * 0.6
 	var space := get_world_3d().direct_space_state
@@ -402,9 +406,22 @@ func drop(stack: ItemStack, turn := 0.0) -> void:
 		ahead = chest
 	ahead += Vector3.FORWARD.rotated(Vector3.UP, turn) * (0.18 if turn > 0.0 else 0.0)
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 2.0, collision_mask, [get_rid()]))
-	var place: Vector3 = hit.position if hit else global_position
-	inventory.remove(stack)
-	item_dropped.emit(stack.data, stack.charge, place + Vector3.UP * 0.05)
+	return hit.position if hit else global_position
+
+
+func _leave_on_ground(stack: ItemStack) -> void:
+	for i in _drop_amount:
+		inventory.remove(stack)
+		item_dropped.emit(stack.data, stack.charge, _ground_ahead(i * TAU / 5.0) + Vector3.UP * 0.05)
+	_has_dropped = true
+
+
+## Largado o que ocupava o lugar, pega o outro.
+func _on_hand_use_ended() -> void:
+	if _has_dropped and is_instance_valid(_swapping_for):
+		interactor.pick_item(_swapping_for)
+	_has_dropped = false
+	_swapping_for = null
 
 
 func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
@@ -417,6 +434,8 @@ func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
 			_consume(stack.data, stack.charge)
 		HandUse.Kind.CATCH_RAIN:
 			_fill_bottle()
+		HandUse.Kind.DROP:
+			_leave_on_ground(stack)
 		HandUse.Kind.TREAT:
 			_treat(stack)
 		HandUse.Kind.BUILD:

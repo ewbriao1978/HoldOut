@@ -3,7 +3,7 @@ extends SceneTree
 ## Uso: godot --headless --path . --script res://tests/test_objectives.gd
 
 const FOLDER := "res://resources/objectives"
-const FIRST_CHAPTER: Array[StringName] = [&"find_shelter", &"find_water_source", &"inspect_radio", &"search_wreckage"]
+const FIRST_CHAPTER: Array[StringName] = [&"find_backpack", &"find_shelter", &"find_water_source", &"inspect_radio", &"search_pilot_coat", &"search_wreckage"]
 
 var _failures := 0
 
@@ -87,7 +87,7 @@ func _test_first_chapter(objectives: Array[Objective]) -> void:
 	var chapter := objectives.filter(func(objective: Objective) -> bool: return objective.chapter == 1)
 	var ids := chapter.map(func(objective: Objective) -> StringName: return objective.id)
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	_check(ids == Array(FIRST_CHAPTER), "o capítulo 1 tem os quatro objetivos aprovados %s" % [ids])
+	_check(ids == Array(FIRST_CHAPTER), "o capítulo 1 tem os seis objetivos aprovados %s" % [ids])
 	for objective: Objective in chapter:
 		var words := " ".join([objective.id] + objective.goal_facts + objective.unlock_facts)
 		_check(not ("fire" in words), "%s não pede fogueira, que é do capítulo 2" % objective.id)
@@ -101,12 +101,12 @@ func _test_states(objectives: Array[Objective]) -> void:
 	manager.state_changed.connect(func(id: StringName, state: ObjectiveManager.State) -> void:
 		changes.append("%s %s" % [id, ObjectiveManager.State.keys()[state]]))
 	manager.learned.connect(func(fact: StringName) -> void: known.append(fact))
-	_check(_names(manager) == "find_shelter LOCKED, find_water_source LOCKED, inspect_radio LOCKED, search_wreckage ACTIVE", "no começo, só revistar os destroços está ativo")
+	_check(_names(manager) == "find_backpack ACTIVE, find_shelter LOCKED, find_water_source LOCKED, inspect_radio LOCKED, make_campfire LOCKED, reach_lookout LOCKED, search_pilot_coat LOCKED, search_wreckage ACTIVE, spend_first_night LOCKED", "no começo, só a mochila e a mala estão ativas")
 	_check(not manager.start(&"inspect_radio") and not manager.start(&"lost"), "não começa um objetivo bloqueado nem um que não existe")
 
 	manager.record(&"searched_suitcase")
-	_check(_names(manager) == "find_shelter ACTIVE, find_water_source ACTIVE, inspect_radio AVAILABLE, search_wreckage COMPLETED", "revistada a mala, água e abrigo começam, e o rádio fica disponível")
-	_check(changes.size() == 4, "cada mudança é avisada uma vez (%s)" % ", ".join(changes))
+	_check(_names(manager) == "find_backpack ACTIVE, find_shelter ACTIVE, find_water_source ACTIVE, inspect_radio AVAILABLE, make_campfire LOCKED, reach_lookout LOCKED, search_pilot_coat ACTIVE, search_wreckage COMPLETED, spend_first_night LOCKED", "revistada a mala, água e abrigo começam, e o rádio fica disponível")
+	_check(changes.size() == 5, "cada mudança é avisada uma vez (%s)" % ", ".join(changes))
 	changes.clear()
 	manager.record(&"searched_suitcase")
 	_check(changes.is_empty(), "repetir um fato físico não avisa de novo")
@@ -116,9 +116,9 @@ func _test_states(objectives: Array[Objective]) -> void:
 	changes.clear()
 	manager.learn(&"found_shelter")
 	manager.learn(&"found_shelter")
-	_check(changes == ["find_shelter COMPLETED"] and known == [&"found_shelter"], "achar o abrigo duas vezes conclui e avisa uma só")
+	_check(changes == ["find_shelter COMPLETED", "make_campfire ACTIVE"] and known == [&"found_shelter"], "achar o abrigo duas vezes conclui uma vez, e a fogueira passa a ser o próximo passo")
 	manager.learn(&"saw_morpho")
-	_check(changes.size() == 1 and known.size() == 2 and manager.knows(&"saw_morpho"), "uma descoberta sem objetivo também fica guardada")
+	_check(changes.size() == 2 and known.size() == 2 and manager.knows(&"saw_morpho"), "uma descoberta sem objetivo também fica guardada")
 	manager.learn(&"")
 	manager.record(&"")
 	_check(known.size() == 2 and not manager.has_fact(&""), "um fato sem nome é ignorado")
@@ -134,11 +134,14 @@ func _test_out_of_order(objectives: Array[Objective]) -> void:
 	_check(manager.state_of(&"inspect_radio") == ObjectiveManager.State.COMPLETED, "o rádio examinado sem começar o objetivo já vale")
 	_check(manager.state_of(&"find_water_source") == ObjectiveManager.State.LOCKED, "os outros continuam bloqueados")
 	manager.free()
-	# Todas as ordens possíveis dos quatro fatos levam ao mesmo fim.
+	# Todas as ordens possíveis destes fatos levam ao mesmo fim.
 	var stuck := 0
-	var orders := _orders([&"searched_suitcase", &"found_stream", &"found_shelter", &"inspected_radio"])
+	var orders := _orders([&"searched_suitcase", &"found_stream", &"found_shelter", &"inspected_radio", &"built_campfire", &"slept_in_shelter"])
 	for order: Array in orders:
 		manager = _manager(objectives)
+		manager.record(&"took_backpack")
+		manager.record(&"searched_pilot_coat")
+		manager.learn(&"found_lookout")
 		for fact: StringName in order:
 			if fact == &"searched_suitcase":
 				manager.record(fact)
@@ -146,7 +149,7 @@ func _test_out_of_order(objectives: Array[Objective]) -> void:
 				manager.learn(fact)
 		stuck += int(objectives.any(func(objective: Objective) -> bool: return manager.state_of(objective.id) != ObjectiveManager.State.COMPLETED))
 		manager.free()
-	_check(orders.size() == 24 and stuck == 0, "nas %d ordens possíveis, nenhum objetivo trava" % orders.size())
+	_check(orders.size() == 720 and stuck == 0, "nas %d ordens possíveis, nenhum objetivo trava" % orders.size())
 
 
 func _test_conditions() -> void:
@@ -198,7 +201,7 @@ func _test_death(objectives: Array[Objective]) -> void:
 	_check(manager.save_state().knowledge == {"found_stream": 100.0, "found_shelter": 100.0}, "nenhuma descoberta fica no futuro do relógio")
 	manager.record(&"searched_suitcase")
 	_check(manager.state_of(&"inspect_radio") == ObjectiveManager.State.ACTIVE, "a escolha de começar o rádio não se perdeu")
-	_check(signals == ["restored", "inspect_radio", "search_wreckage"], "refazer o que se perdeu avisa só o que mudou (%s)" % ", ".join(signals))
+	_check(signals == ["restored", "inspect_radio", "search_pilot_coat", "search_wreckage"], "refazer o que se perdeu avisa só o que mudou (%s)" % ", ".join(signals))
 	manager.free()
 	clock.free()
 

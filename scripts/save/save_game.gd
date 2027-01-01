@@ -96,6 +96,9 @@ func restore() -> void:
 	# Pontos gravados antes de a bolsa existir só sabem o que sumiu do mapa.
 	var has_bag := _current.has("bag")
 	items.load_state(_current.taken if has_bag else items.only_food(_current.taken))
+	# Quem já tem a mochila não acha outra: antes dela havia uma trouxa.
+	if has_bag and _current.bag.bundle:
+		items.take_away("Backpack")
 	items.load_dropped(_current.dropped if has_bag else [])
 	if has_bag:
 		player.inventory.load_state(_current.bag)

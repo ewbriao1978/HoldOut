@@ -4,10 +4,8 @@ extends Resource
 
 @export_group("Espaços")
 @export var pockets := 4
-## Total com a trouxa de camisa, já contando os bolsos.
-@export var bundle := 8
-## Tecidos gastos para fazer a trouxa.
-@export var bundle_cloths := 2
+## Total com a mochila, já contando os bolsos.
+@export var backpack := 10
 
 @export_group("Peso")
 ## Acima desta parte ocupada, correr cansa mais.
@@ -20,6 +18,8 @@ extends Resource
 @export var eat_time := 1.8
 @export var sip_time := 2.0
 @export var treat_time := 4.5
+## Abaixar-se, pôr algo no chão e se erguer.
+@export var drop_time := 1.3
 ## Tempo com a garrafa aberta na chuva até enchê-la.
 @export var rain_time := 7.0
 ## Chuva mais fraca do que isto não enche a garrafa.

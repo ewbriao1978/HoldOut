@@ -6,6 +6,10 @@ extends Node
 signal built(kind: Buildable, place: Transform3D)
 
 const WORLD_AND_WATER := 9
+## Áreas reservadas ("Footprint") do que já foi construído.
+const BUILT := 16
+## Rumos em que procura lugar, a partir da frente, em radianos.
+const WAYS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]
 ## Inclinação máxima do chão, em radianos.
 const STEEPEST := 0.35
 
@@ -68,7 +72,20 @@ func start(kind: Buildable) -> void:
 		_player.notice.emit(problem)
 		return
 	_kind = kind
+	# Vira-se para o lugar escolhido, que pode estar ao lado.
+	var to := _place.origin - _player.global_position
+	var angle := _body.rotation.y + angle_difference(_body.rotation.y, atan2(to.x, to.z))
+	create_tween().tween_property(_body, "rotation:y", angle, 0.25)
 	_hand_use.build(_bag.find(String(kind.item.id)), kind.seconds)
+
+
+## O que está sendo feito agora, e onde. Quem move as mãos pergunta.
+func current() -> Buildable:
+	return _kind
+
+
+func site() -> Transform3D:
+	return _place
 
 
 ## Chamado quando as mãos terminam.
@@ -81,18 +98,35 @@ func finish() -> void:
 	built.emit(_kind, _place)
 
 
-## Procura chão quase plano, seco e livre: à frente, depois mais perto ou mais
-## longe, e também atravessado. Assim, um canto apertado ainda serve.
+## Procura chão quase plano, seco e livre: à frente e, se não couber, para os
+## lados. Em cada rumo, tenta mais perto, mais longe e também atravessado. Quem
+## está sob um teto quer construir sob ele: o lugar aberto é o último recurso.
 func _find_place(kind: Buildable) -> bool:
-	for turn: float in [0.0, PI / 2.0]:
-		for part: float in [1.0, 0.75, 1.3]:
-			if _fits(kind, kind.ahead * part, turn):
-				return true
+	if _player.condition.is_covered and _search(kind, true):
+		return true
+	return _search(kind, false)
+
+
+func _search(kind: Buildable, needs_roof: bool) -> bool:
+	for way in WAYS:
+		for turn: float in [0.0, PI / 2.0]:
+			for part: float in [1.0, 0.75, 1.3]:
+				if _fits(kind, _body.forward().rotated(Vector3.UP, way), kind.ahead * part, turn) and (not needs_roof or _has_roof(kind)):
+					return true
 	return false
 
 
-func _fits(kind: Buildable, ahead: float, turn: float) -> bool:
-	var forward := _body.forward()
+## O teto precisa cobrir o lugar de ponta a ponta.
+func _has_roof(kind: Buildable) -> bool:
+	for side: float in [-0.5, 0.5]:
+		var from := _place * Vector3(0.0, 0.3, kind.size.z * side)
+		var up := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 12.0, 1, [_player.get_rid()])
+		if _player.get_world_3d().direct_space_state.intersect_ray(up).is_empty():
+			return false
+	return true
+
+
+func _fits(kind: Buildable, forward: Vector3, ahead: float, turn: float) -> bool:
 	var space := _player.get_world_3d().direct_space_state
 	var center := _player.global_position + forward * ahead
 	var query := PhysicsRayQueryParameters3D.create(center + Vector3.UP * 0.9, center + Vector3.DOWN * 0.9, WORLD_AND_WATER, [_player.get_rid()])
@@ -108,7 +142,9 @@ func _fits(kind: Buildable, ahead: float, turn: float) -> bool:
 	room.shape = box
 	# Um pouco acima do chão, para as ondulações não contarem como obstáculo.
 	room.transform = Transform3D(basis, hit.position + hit.normal * (kind.size.y / 2.0 + 0.2))
-	room.collision_mask = 1
+	# A cama não é sólida: só a área reservada impede a fogueira em cima dela.
+	room.collision_mask = 1 | BUILT
+	room.collide_with_areas = true
 	room.exclude = [_player.get_rid()]
 	if not space.intersect_shape(room, 1).is_empty():
 		return false

@@ -157,7 +157,7 @@ func _test_forest() -> void:
 		stray += int(near > 1.5)
 		gap = maxf(gap, at.distance_to(last))
 		last = at
-	_check(stray == 0 and gap < 22.0 and last.distance_to(SHELTER) < 20.0, "roupas da mala marcam a trilha até o abrigo, a no máximo %.0f m uma da outra" % gap)
+	_check(stray == 0 and gap < 23.0 and last.distance_to(SHELTER) < 20.0, "roupas da mala marcam a trilha até o abrigo, a no máximo %.0f m uma da outra" % gap)
 
 
 ## O jogo começa na clareira, com os destroços à vista e nada enterrado ou no ar.

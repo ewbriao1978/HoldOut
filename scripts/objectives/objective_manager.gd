@@ -50,6 +50,7 @@ func _ready() -> void:
 		player.bottle_filled.connect(record.bind(&"filled_bottle"))
 		player.drinking.gulped.connect(record.bind(&"drank_water"))
 		player.building.built.connect(_on_built)
+		player.interactor.picked.connect(_on_picked)
 	if sleep:
 		sleep.woke.connect(_on_woke)
 	if region:
@@ -133,6 +134,9 @@ func load_state(state: Dictionary) -> void:
 		# Um objetivo que deixou de existir é ignorado.
 		if _find(id) and StringName(id) not in _started:
 			_started.append(StringName(id))
+	# Pontos gravados antes de a mochila ser um objetivo.
+	if player and player.inventory.has_backpack and not _facts.has(&"took_backpack"):
+		_facts[&"took_backpack"] = _now()
 	if clock:
 		# O relógio voltou: nada pode ter sido descoberto no futuro.
 		for fact in _knowledge:
@@ -192,12 +196,19 @@ func _on_consumed(data: ItemData, _left: int) -> void:
 		record(&"drank_water")
 
 
+func _on_picked(data: ItemData) -> void:
+	if data.id == Inventory.BACKPACK:
+		record(&"took_backpack")
+
+
 func _on_built(kind: Buildable, _place: Transform3D) -> void:
 	record(StringName("built_%s" % kind.id))
 
 
-## Só chega aqui quem dormiu de verdade: uma cama recusada não conta.
-func _on_woke(_reason: String) -> void:
+## Só conta a noite inteira: quem acordou antes, com sede ou chuva, dorme de novo.
+func _on_woke(reason: String) -> void:
+	if reason != Sleep.RESTED:
+		return
 	for place in _places:
 		if place.overlaps_body(player):
 			record(StringName("slept_in_" + _name_of(place)))

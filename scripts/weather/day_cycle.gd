@@ -57,6 +57,11 @@ func part() -> float:
 	return today / light if today < light else (today - light) / (config.night_minutes * 60.0)
 
 
+## Segundos reais até a próxima vez em que der esta hora.
+func seconds_to(wanted: float) -> float:
+	return fposmod(_seconds_at(wanted) - elapsed, _day_seconds())
+
+
 ## Vai para uma hora do dia atual. Usado por testes e pelo benchmark.
 func set_hour(new_hour: float) -> void:
 	elapsed = (day() - 1) * _day_seconds() + _seconds_at(new_hour)

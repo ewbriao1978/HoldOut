@@ -61,6 +61,23 @@ func load_state(state: Array) -> void:
 				var thing := build(kind, Transform3D(Basis(Vector3.UP, saved[2]), Vector3(at[0], at[1], at[2])))
 				if thing is Campfire:
 					thing.load_state(saved[3])
+	_part_fires_from_beds()
+
+
+## Jogos salvos antes de haver área reservada podem ter o fogo sobre a cama.
+## Ele passa para o lado dela que estiver mais livre.
+func _part_fires_from_beds() -> void:
+	for fire in get_children():
+		for bed in get_children():
+			if not (fire is Campfire and bed is LeafBed):
+				continue
+			var gap: Vector3 = bed.global_transform.affine_inverse() * fire.global_position
+			if absf(gap.x) > 0.95 or absf(gap.z) > 1.4:
+				continue
+			var from: Vector3 = bed.global_position + Vector3.UP * 0.5
+			var side: Vector3 = bed.global_basis.x.normalized() * 1.2
+			var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * 1.5, 1))
+			fire.global_position = bed.global_position + (side if hit.is_empty() else -side)
 
 
 static func is_state(state: Variant) -> bool:

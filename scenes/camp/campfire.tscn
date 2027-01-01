@@ -72,6 +72,10 @@ height = 0.09
 radial_segments = 14
 rings = 6
 
+[sub_resource type="CylinderShape3D" id="Footprint"]
+height = 2.0
+radius = 0.55
+
 [node name="Campfire" type="Area3D"]
 collision_layer = 4
 collision_mask = 0
@@ -128,5 +132,14 @@ max_distance = 18.0
 stream = ExtResource("hiss")
 volume_db = -4.0
 max_distance = 18.0
+
+[node name="Footprint" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="Footprint"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Footprint")
 
 [editable path="Model"]

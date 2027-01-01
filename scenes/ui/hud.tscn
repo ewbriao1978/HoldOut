@@ -192,17 +192,18 @@ show_percentage = false
 
 [node name="DayDial" type="Control" parent="."]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.85)
+modulate = Color(1, 1, 1, 0.92)
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -90.0
-offset_top = -78.0
-offset_right = -14.0
-offset_bottom = -30.0
+offset_left = -96.0
+offset_top = -98.0
+offset_right = -12.0
+offset_bottom = -14.0
 mouse_filter = 2
+texture_filter = 4
 script = ExtResource("day_dial")
 
 [node name="Warning" type="Label" parent="."]

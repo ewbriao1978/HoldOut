@@ -28,6 +28,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _open()
 	_test_scene()
+	await _test_backpack()
 	await _test_places()
 	await _test_wreckage()
 	await _test_water()
@@ -53,26 +54,44 @@ func _test_scene() -> void:
 	# A abertura e o sono escondem a interface e a devolvem no fim.
 	_hud.visible = false
 	_hud.visible = true
-	_check(_shown() == ["Revistar a mala"], "quando a interface aparece, mostra o que fazer (%s)" % ", ".join(_shown()))
+	_check(_shown() == ["Achar a mochila"], "quando a interface aparece, mostra o que fazer (%s)" % ", ".join(_shown()))
+
+
+func _test_backpack() -> void:
+	var pack: PickupItem = _main.get_node("FirstArea/Items/Backpack")
+	var back := (_player.get_node("Body") as PlayerBody)._backpack
+	_check(not back.visible, "no começo, não há mochila nas costas")
+	var at := Vector2(pack.global_position.x, pack.global_position.z)
+	await _place(at + Vector2(0.3, -0.85))
+	var rig: CameraRig = _player.get_node("CameraRig")
+	rig.yaw = PI
+	rig.pitch = -0.4
+	await _wait(0.4)
+	_check(_player.interactor.target == pack, "a mochila está ao alcance, perto do avião")
+	_player.interactor.pick()
+	await _wait(3.0)
+	_check(_bag.has_backpack and _bag.capacity() == 10 and back.visible, "pegá-la dá espaço, e ela vai para as costas")
+	_check(_changes == ["find_backpack COMPLETED"] and _shown() == ["Feito: Achar a mochila", "Revistar a mala"], "o próximo passo é a mala (%s)" % ", ".join(_shown()))
+	_changes.clear()
 
 
 ## Antes da mala, de propósito: o que se acha fora de ordem também vale.
 func _test_places() -> void:
 	await _place(SHELTER)
-	_check(_changes == ["find_shelter COMPLETED"] and _learned == [&"found_shelter"], "chegar ao abrigo conclui o objetivo, mesmo antes da mala")
+	_check(_changes == ["find_shelter COMPLETED", "make_campfire ACTIVE"] and _learned == [&"found_shelter"], "chegar ao abrigo conclui o objetivo, mesmo antes da mala")
 	_check(_shown() == ["Feito: Achar abrigo no paredão de pedra", "Revistar a mala"], "a tela conta o que foi feito e o que falta (%s)" % ", ".join(_shown()))
 	await _place(NONE)
 	await _place(SHELTER)
-	_check(_changes.size() == 1 and _learned.size() == 1, "voltar ao abrigo não avisa de novo")
+	_check(_changes.size() == 2 and _learned.size() == 1, "voltar ao abrigo não avisa de novo")
 	await _place(LOOKOUT)
-	_check(_manager.knows(&"found_lookout") and _changes.size() == 1, "o mirante fica conhecido, sem objetivo")
+	_check(_manager.knows(&"found_lookout") and _changes.size() == 3, "o mirante, visto antes da hora, já vale")
 	_check(_state(&"find_water_source") == ObjectiveManager.State.LOCKED, "a água ainda espera a mala")
 
 
 func _test_wreckage() -> void:
 	_changes.clear()
 	# Com os bolsos cheios, revistar repete o aviso do jogo.
-	_bag.has_bundle = true
+	_bag.has_backpack = true
 	while _bag.used() < _bag.capacity():
 		_bag.add(ItemData.by_id("stone"))
 	var suitcase: Stash = _main.get_node("FirstArea/CrashSite/Suitcase/Stash")
@@ -80,14 +99,15 @@ func _test_wreckage() -> void:
 	_player.searched.connect(func(_stash: Stash, _taken: Array[ItemData]) -> void: times[0] += 1)
 	await _search(suitcase)
 	await _search(suitcase)
-	_check(times[0] == 2 and _changes == ["find_water_source ACTIVE", "inspect_radio AVAILABLE", "search_wreckage COMPLETED"], "revistar a mala duas vezes conta uma (%s)" % ", ".join(_changes))
-	_check(_shown() == ["Feito: Revistar a mala", "Achar uma fonte de água"], "três mudanças de uma vez viram uma mensagem (%s)" % ", ".join(_shown()))
+	_check(times[0] == 2 and _changes == ["find_water_source ACTIVE", "inspect_radio AVAILABLE", "search_pilot_coat ACTIVE", "search_wreckage COMPLETED"], "revistar a mala duas vezes conta uma (%s)" % ", ".join(_changes))
+	_check(_shown() == ["Feito: Revistar a mala", "Revistar o casaco do Oswaldo"], "várias mudanças de uma vez viram uma mensagem (%s)" % ", ".join(_shown()))
 	await _test_peek()
 	_changes.clear()
 	await _search(_main.get_node("FirstArea/CrashSite/Radio/Stash"))
 	_check(_changes == ["inspect_radio COMPLETED"] and _manager.knows(&"inspected_radio"), "examinar o rádio conclui, sem começar o objetivo nem ter espaço na bolsa")
 	await _search(_main.get_node("FirstArea/CrashSite/PilotCoat/Stash"))
 	_check(_manager.has_fact(&"searched_pilot_coat") and not _manager.knows(&"searched_pilot_coat"), "o casaco do piloto é um fato físico")
+	_check(_shown() == ["Feito: Revistar o casaco do Oswaldo", "Achar uma fonte de água"], "com o isqueiro, falta a água (%s)" % ", ".join(_shown()))
 	_bag.clear()
 
 
@@ -113,6 +133,7 @@ func _test_water() -> void:
 	await _place(STREAM)
 	_check(_changes == ["find_water_source COMPLETED"], "chegar ao igarapé conclui a fonte de água")
 	_check(not _manager.has_fact(&"drank_water") and not _manager.has_fact(&"filled_bottle"), "achar água não é beber nem encher")
+	_check(_shown().back() == "Acender uma fogueira no abrigo", "já no abrigo e com água, a tela diz o que fazer lá (%s)" % ", ".join(_shown()))
 	await _face_water()
 	_player.drinking.start()
 	await _wait(_player.drinking.duration() + 0.3)
@@ -137,6 +158,7 @@ func _test_camp() -> void:
 	_player.building.start(fire)
 	await _wait(fire.seconds + 0.5)
 	_check(_manager.has_fact(&"built_campfire") and not _manager.knows(&"built_campfire"), "fazer a fogueira é um fato físico")
+	_check(_shown().back() == "Passar a noite no abrigo", "depois do fogo, a noite (%s)" % ", ".join(_shown()))
 	_camp.clear()
 
 	await _bed_at(OPEN, false)
@@ -157,10 +179,10 @@ func _test_sources() -> void:
 ## Os detalhes somem sozinhos, e Tab os traz de volta. O título fica.
 func _test_peek() -> void:
 	await _wait(Hud.OBJECTIVE_SECONDS + 1.0)
-	_check(_details() == 0.0 and _shown() == ["Achar uma fonte de água"], "depois de alguns segundos, só o título fica")
+	_check(_details() == 0.0 and _shown() == ["Revistar o casaco do Oswaldo"], "depois de alguns segundos, só o título fica")
 	Input.action_press("show_cursor")
 	await _wait(0.3)
-	_check(_details() == 1.0 and _shown() == ["Achar uma fonte de água"], "com Tab, o objetivo volta, sem repetir o que já foi feito (%s)" % ", ".join(_shown()))
+	_check(_details() == 1.0 and _shown() == ["Revistar o casaco do Oswaldo"], "com Tab, o objetivo volta, sem repetir o que já foi feito (%s)" % ", ".join(_shown()))
 	await _wait(Hud.OBJECTIVE_SECONDS + 1.0)
 	_check(_details() == 1.0, "e fica enquanto Tab estiver apertado")
 	Input.action_release("show_cursor")
@@ -174,9 +196,9 @@ func _details() -> float:
 
 func _test_hud_end() -> void:
 	_hud._show_objective()
-	_check(_shown().is_empty(), "com tudo feito, não sobra texto na tela")
+	_check(_shown() == ["Fim desta versão"], "com tudo feito, a tela diz que a versão termina ali (%s)" % ", ".join(_shown()))
 	_manager.load_state({})
-	_check(_shown() == ["Revistar a mala"], "ao voltar a um ponto, mostra o objetivo daquele momento (%s)" % ", ".join(_shown()))
+	_check(_shown() == ["Achar a mochila"], "ao voltar a um ponto, mostra o objetivo daquele momento (%s)" % ", ".join(_shown()))
 
 
 ## O que se lê no canto da tela, sem a descrição.
@@ -185,7 +207,7 @@ func _shown() -> Array[String]:
 	if (_hud.get_node("%Objective") as Control).modulate.a > 0.5:
 		for label: Label in [_hud.get_node("%ObjectiveDone"), _hud.get_node("%ObjectiveTitle")]:
 			if label.visible and label.modulate.a > 0.5:
-				texts.append(tr(label.text))
+				texts.append(tr(label.text).replace("\n" + tr("HUD_NEW_OBJECTIVE"), ""))
 	return texts
 
 
@@ -226,7 +248,11 @@ func _bed_at(at: Vector2, is_sleepy: bool) -> void:
 	var woke: Array[String] = []
 	sleep.woke.connect(func(reason: String) -> void: woke.append(reason), CONNECT_ONE_SHOT)
 	_player.bed_used.emit(bed)
-	await _wait(8.0)
+	for i in 1500:
+		if sleep.stage == Sleep.Stage.AWAKE:
+			break
+		await physics_frame
+	await _wait(0.1)
 	_check(woke.size() == int(is_sleepy) and not _player.is_asleep, "dormiu" if is_sleepy else "não dormiu")
 	_camp.clear()
 

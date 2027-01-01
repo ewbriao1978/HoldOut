@@ -77,7 +77,8 @@ func _ready() -> void:
 	player.interactor.picked.connect(_on_picked)
 	player.searched.connect(_on_searched)
 	player.consumed.connect(_on_consumed)
-	player.bag_full.connect(_on_notice.bind("NOTICE_BAG_FULL"))
+	player.bag_full.connect(func() -> void:
+		_on_notice("NOTICE_BAG_FULL" if player.inventory.has_backpack else "NOTICE_POCKETS_FULL"))
 	player.inventory.changed.connect(_update_prompt)
 	player.bottle_empty.connect(_show_warning.bind("WARNING_BOTTLE_EMPTY"))
 	player.notice.connect(_on_notice)
@@ -188,7 +189,9 @@ func _prompt_line(key: String, button: String, name_key := "") -> String:
 
 
 func _on_picked(data: ItemData) -> void:
-	if not player.interactor.is_eating:
+	if data.id == Inventory.BACKPACK:
+		_on_notice("NOTICE_BACKPACK")
+	elif not player.interactor.is_eating:
 		_show_warning(tr("NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
 
 
@@ -209,10 +212,10 @@ func _on_searched(stash: Stash, taken: Array[ItemData]) -> void:
 			names.append(text)
 	if not names.is_empty():
 		parts.append(tr("NOTICE_PICKED_UP").format({"item": ", ".join(names)}) + ".")
-	if stash.gave_bundle:
-		parts.append(tr("NOTICE_BUNDLE_TIED"))
 	if not stash.remaining.is_empty():
 		parts.append(tr("WARNING_BAG_FULL") + "." if taken.is_empty() else tr("NOTICE_LEFT_BEHIND"))
+		if not player.inventory.has_backpack:
+			parts.append(tr("NOTICE_NEED_BACKPACK"))
 	_show_warning(" ".join(parts), 5.0)
 
 
@@ -396,7 +399,8 @@ func _fade_objective(delay: float) -> void:
 
 ## Quem esqueceu o que fazer olha a bolsa.
 func _peek_objective() -> void:
-	var wants := objectives != null and (player.is_browsing or Input.is_action_pressed(&"show_cursor"))
+	# Escondida, como no sono, não conta: ao voltar, a notícia dura o tempo todo.
+	var wants := visible and objectives != null and (player.is_browsing or Input.is_action_pressed(&"show_cursor"))
 	if wants == _is_peeking:
 		return
 	_is_peeking = wants
@@ -413,15 +417,26 @@ func _peek_objective() -> void:
 func _fill_objective() -> void:
 	var done: Label = %ObjectiveDone
 	var titles := _done.map(func(key: String) -> String: return tr("HUD_OBJECTIVE_DONE").format({"title": tr(key)}))
+	var current := _current_objective()
+	if current and not titles.is_empty():
+		titles.append(tr("HUD_NEW_OBJECTIVE"))
 	done.text = "\n".join(titles)
 	done.visible = not titles.is_empty()
 	_done.clear()
-	var current := _current_objective()
 	for label: Label in [%ObjectiveTitle, %ObjectiveText]:
-		label.visible = current != null
-	if current:
+		label.visible = current != null or _is_finished()
+	if current == null:
+		(%ObjectiveTitle as Label).text = "OBJECTIVE_END"
+		(%ObjectiveText as Label).text = "OBJECTIVE_END_DESCRIPTION"
+	else:
 		(%ObjectiveTitle as Label).text = current.title_key
 		(%ObjectiveText as Label).text = current.description_key
+
+
+## Verdadeiro quando não resta nenhum objetivo principal: a versão acaba ali.
+func _is_finished() -> bool:
+	return objectives.objectives.all(func(objective: Objective) -> bool:
+		return objective.category == Objective.Category.SIDE or objectives.state_of(objective.id) == ObjectiveManager.State.COMPLETED)
 
 
 ## Entre os ativos, o de prioridade menor.

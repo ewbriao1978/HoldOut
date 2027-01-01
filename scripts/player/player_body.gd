@@ -15,6 +15,9 @@ const BLEND := 0.18
 ## Passagem entre em pé e agachado, em segundos.
 const CROUCH_BLEND := 0.3
 ## Altura mínima da junta dos dedos do pé, em metros.
+## Comprimento de Arthur na cama, e a altura das costas sobre as folhas.
+const SLEEPER_LENGTH := 1.75
+const SLEEPER_HEIGHT := 0.17
 const TOE_CLEARANCE := 0.015
 ## Distância entre o punho e o centro da palma, em metros.
 const PALM := 0.10
@@ -27,7 +30,14 @@ const BOTTLE_REACH := 0.095
 ## O gargalo encosta no lábio de baixo, um pouco abaixo do centro da boca.
 const LIP_DROP := 0.015
 ## Tempo para se abaixar até o chão, ao construir, e para se erguer, em segundos.
-const WORK_BEND_TIME := 0.7
+const WORK_BEND_TIME := BuildWork.BEND
+## Quanto o tronco acompanha as mãos ao construir, em radianos.
+const WORK_LEAN := 0.14
+const WORK_TWIST := 0.16
+## Tempo para se abaixar ao largar algo, e para se erguer.
+const DROP_BEND_TIME := 0.5
+## Lugar da mochila em relação ao osso do peito, com o corpo em pé.
+const BACKPACK_PLACE := Vector3(0.0, -0.245, -0.2)
 const BANDAGE_MATERIAL := preload("res://resources/materials/bandage.tres")
 ## Punho esquerdo em relação ao ombro, com o antebraço à frente do peito.
 const HELD_ARM := Vector3(-0.17, -0.25, 0.27)
@@ -63,6 +73,8 @@ var _arm_tween: Tween
 var _left_ik: TwoBoneIK3D
 var _left_target: Node3D
 var _bandage: Bandage
+var _backpack: Node3D
+var _work: BuildWork
 ## Item para o qual a mão se estende; nulo depois de pego.
 var _reaching_for: Interactable
 ## Algo da bolsa que aparece na mão enquanto é usado.
@@ -72,6 +84,9 @@ var _to_mouth := 0.0
 var _is_eating := false
 ## De onde a mão parte ao levar a comida à boca.
 var _grab_point := Vector3.ZERO
+
+## Dormindo em uma cama, de costas.
+var is_sleeping := false
 
 @onready var _player: Player = owner
 # Os filhos ficam prontos antes do pai; por isso a busca é direta, sem _player.stamina.
@@ -95,12 +110,17 @@ var _grab_point := Vector3.ZERO
 @onready var _bite_sound: AudioStreamPlayer3D = $BiteSound
 @onready var _work_sound: AudioStreamPlayer3D = $WorkSound
 @onready var _wounds: Wounds = $Wounds
+@onready var _left_hand: int = _skeleton.find_bone("LeftHand")
+@onready var _chest: int = _skeleton.find_bone("Chest")
 @onready var _head: int = _skeleton.find_bone("Head")
 
 
 func _ready() -> void:
 	_animation.mixer_applied.connect(_keep_feet_above_ground)
 	_build_arm()
+	_build_backpack()
+	_work = BuildWork.new()
+	add_child(_work)
 	_interactor.reach_started.connect(_on_reach_started)
 	_interactor.grabbed.connect(_on_grabbed)
 	_interactor.gave_up.connect(_on_gave_up)
@@ -132,6 +152,7 @@ func _process(delta: float) -> void:
 		_to_mouth = minf(_to_mouth + delta / EAT_RAISE_TIME, 1.0)
 	_update_animation()
 	_update_bandage()
+	_update_work()
 	_raise_left_arm(delta)
 	_aim_hand()
 	_aim_held()
@@ -170,6 +191,10 @@ func absorb_step(rise: float) -> void:
 
 
 func _update_animation() -> void:
+	_lie_back()
+	if is_sleeping:
+		_play("idle", 0.7)
+		return
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	if not _player.is_on_floor() and (_player.velocity.y > 0.5 or _player.velocity.y < -2.0):
 		# Depois do pulo completo, ou ao cair de uma borda.
@@ -179,7 +204,7 @@ func _update_animation() -> void:
 	elif _drinking.is_busy():
 		_hold_bent(_drinking.time, _drinking.duration(), _drinking.config.bend_time, _drinking.config.rise_time)
 	elif _is_bent() and not _posture.is_crawling():
-		_hold_bent(_hand_use.time, _hand_use.duration(), WORK_BEND_TIME, WORK_BEND_TIME)
+		_hold_bent(_hand_use.time, _hand_use.duration(), _bend_time(), _bend_time())
 	elif _one_shot_left > 0.0:
 		return
 	elif _posture.is_crawling():
@@ -205,16 +230,28 @@ func _update_animation() -> void:
 		_play("run", speed / RUN_ANIMATION_SPEED)
 
 
+## Dormindo, a pose em pé, que respira, fica deitada de costas. Entra e sai
+## dela com a tela escura.
+func _lie_back() -> void:
+	_model.rotation.x = -PI / 2.0 if is_sleeping else 0.0
+	_model.position.z = SLEEPER_LENGTH / 2.0 if is_sleeping else 0.0
+	_show_backpack()
+
+
 ## Ao misturar duas animações, o pé pode descer abaixo do chão no caminho.
 ## O modelo sobe só o necessário, logo depois de a pose ser aplicada.
 func _keep_feet_above_ground() -> void:
-	if _left_ik.influence > 0.0:
+	if _is_working():
+		# O tronco vai com as mãos: gira para a pilha e se inclina no contato.
+		var twist := Quaternion(Vector3.UP, (_work.lean - 0.5) * WORK_TWIST) * Quaternion(Vector3.RIGHT, _work.press * WORK_LEAN)
+		_skeleton.set_bone_pose_rotation(_chest, _skeleton.get_bone_pose_rotation(_chest) * twist)
+	elif _left_ik.influence > 0.0:
 		_skeleton.set_bone_pose_rotation(_head, _skeleton.get_bone_pose_rotation(_head) * Quaternion(Vector3.RIGHT, LOOK_AT_ARM * _left_ik.influence))
 	var to_model := _model.global_transform.affine_inverse() * _skeleton.global_transform
 	var lowest := TOE_CLEARANCE
 	for toe in _toes:
 		lowest = minf(lowest, (to_model * _skeleton.get_bone_global_pose(toe).origin).y)
-	_model.position.y = TOE_CLEARANCE - lowest
+	_model.position.y = SLEEPER_HEIGHT if is_sleeping else TOE_CLEARANCE - lowest
 
 
 ## O shader da água desenha as ondas em volta do personagem. Parado, a
@@ -258,6 +295,30 @@ func _build_arm() -> void:
 	_bandage.layers = 2
 	_bandage.material_override = BANDAGE_MATERIAL
 	forearm.add_child(_bandage)
+
+
+## A mochila nas costas: a mesma do chão, só como imagem.
+func _build_backpack() -> void:
+	var back := BoneAttachment3D.new()
+	back.bone_name = "UpperChest"
+	_skeleton.add_child(back)
+	_backpack = _picture_of(ItemData.by_id(Inventory.BACKPACK))
+	_backpack.position = BACKPACK_PLACE
+	back.add_child(_backpack)
+	for mesh: MeshInstance3D in _backpack.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 2
+	_inventory.changed.connect(_show_backpack)
+	_show_backpack()
+
+
+func _show_backpack() -> void:
+	_backpack.visible = _inventory.has_backpack and not is_sleeping
+
+
+func _picture_of(data: ItemData) -> PickupItem:
+	var item: PickupItem = data.scene().instantiate()
+	item.collision_layer = 0
+	return item
 
 
 func _new_target() -> Node3D:
@@ -338,6 +399,7 @@ func _on_hand_use_started(stack: ItemStack, kind: HandUse.Kind) -> void:
 	_grab_point = Vector3(-0.2, 0.85, 0.2) if not _posture.is_low() else to_local(_hand.global_position)
 	if kind == HandUse.Kind.BUILD:
 		_work_sound.play()
+		_work.begin(_player.building.current(), _player.building.site())
 	# O curativo não mostra o item: só a faixa, que sai da mão.
 	if kind != HandUse.Kind.TREAT:
 		_hold(stack.data)
@@ -353,10 +415,13 @@ func _on_hand_use_done(_stack: ItemStack, kind: HandUse.Kind) -> void:
 			_let_go()
 		HandUse.Kind.SIP:
 			_gulp_sound.play()
+		HandUse.Kind.DROP:
+			_let_go()
 
 
 func _on_hand_use_ended() -> void:
 	_work_sound.stop()
+	_work.clear()
 	_let_go()
 	_one_shot_left = 0.0
 	_blend = CROUCH_BLEND
@@ -366,9 +431,7 @@ func _on_hand_use_ended() -> void:
 ## Mostra na mão um item da bolsa, só como imagem.
 func _hold(data: ItemData) -> void:
 	_let_go()
-	var item: PickupItem = data.scene().instantiate()
-	item.collision_layer = 0
-	_held = item
+	_held = _picture_of(data)
 	# Aberta para beber ou encher: a tampa sai.
 	var cap := _held.get_node_or_null("Cap") as Node3D
 	if cap:
@@ -393,7 +456,7 @@ func _aim_held() -> void:
 	elif _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.SIP:
 		var to_mouth := _mouth() + Vector3.DOWN * LIP_DROP - _held.global_position
 		up = Vector3.UP.slerp(to_mouth.normalized(), clampf(_hand_use.hand_raise() * 1.2 - 0.2, 0.0, 1.0))
-	_held.global_basis = Basis(Quaternion(Vector3.UP, up))
+	_held.global_basis = global_basis if _is_working() else Basis(Quaternion(Vector3.UP, up))
 
 
 ## Lugar do punho no ponto alto do gesto.
@@ -407,8 +470,10 @@ func _use_wrist() -> Vector3:
 			return _mouth() + forward() * 0.42 - global_basis.x * 0.12 + Vector3.DOWN * 0.12
 		HandUse.Kind.TREAT:
 			return _wrap_wrist()
+		HandUse.Kind.DROP:
+			return _player.drop_place + Vector3.UP * 0.06 - _hand.global_basis.y.normalized() * PALM
 		HandUse.Kind.BUILD:
-			return _work_wrist()
+			return _work.right_palm - _hand.global_basis.y.normalized() * PALM
 	return _mouth_wrist()
 
 
@@ -446,10 +511,13 @@ func _update_bandage() -> void:
 
 ## Deitado, o braço já está no chão, à frente: não se ergue.
 func _raise_left_arm(delta: float) -> void:
-	var is_raised := _is_treating() and not _posture.is_crawling() and _hand_use.time < _hand_use.duration() - HELD_ARM_TIME
+	var is_raised := (_is_treating() or _is_working()) and not _posture.is_crawling() and _hand_use.time < _hand_use.duration() - HELD_ARM_TIME
 	_left_ik.influence = move_toward(_left_ik.influence, float(is_raised), delta / HELD_ARM_TIME)
 	_left_ik.active = _left_ik.influence > 0.0
 	_left_target.global_position = _joint("LeftUpperArm") + global_basis * HELD_ARM
+	if _is_working():
+		var fingers := (_skeleton.global_basis * _skeleton.get_bone_global_pose(_left_hand).basis.y).normalized()
+		_left_target.global_position = _work.left_palm - fingers * PALM
 
 
 func _joint(bone_name: String) -> Vector3:
@@ -460,15 +528,31 @@ func _mouth() -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_head) * MOUTH
 
 
-## A mão arruma o material no chão, à frente.
-func _work_wrist() -> Vector3:
-	var turn := _hand_use.time * 4.0
-	return to_global(Vector3(-0.12 + 0.1 * sin(turn), 0.22 + 0.05 * sin(turn * 1.7), 0.52 + 0.05 * cos(turn)))
+func _is_working() -> bool:
+	return _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.BUILD
+
+
+## Troca o que a mão segura conforme a etapa da construção.
+func _update_work() -> void:
+	if not _is_working():
+		return
+	var palm := _hand.get_node("Palm") as Node3D
+	_work.step(_hand_use.time, _hand_use.duration(), self, _held.global_transform if is_instance_valid(_held) else palm.global_transform)
+	var now: ItemData = (_held as PickupItem).data if is_instance_valid(_held) else null
+	if _work.held != now:
+		if _work.held:
+			_hold(_work.held)
+		else:
+			_let_go()
 
 
 ## Trabalha abaixado.
 func _is_bent() -> bool:
-	return _hand_use.is_busy() and _hand_use.kind == HandUse.Kind.BUILD
+	return _hand_use.is_busy() and _hand_use.kind in [HandUse.Kind.BUILD, HandUse.Kind.DROP]
+
+
+func _bend_time() -> float:
+	return DROP_BEND_TIME if _hand_use.kind == HandUse.Kind.DROP else WORK_BEND_TIME
 
 
 ## Cansaço, dor ou reserva baixa: ele não para mais com a postura inteira.

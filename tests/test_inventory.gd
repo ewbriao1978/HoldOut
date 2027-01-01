@@ -72,13 +72,9 @@ func _test_spaces() -> void:
 	_check(_bag.can_add(_data("stone")), "mas uma pedra ainda completa a pilha")
 	_check(_bag.add(_data("letter")) and _bag.used() == 4, "a carta não ocupa espaço")
 	_bag.clear()
-	_bag.add(_data("cloth"))
-	_bag.make_bundle()
-	_check(not _bag.has_bundle, "um tecido não dá trouxa")
-	_bag.add(_data("cloth"))
-	_bag.make_bundle()
-	_check(_bag.has_bundle and _bag.capacity() == 8 and _bag.stacks.is_empty(), "dois dão, e passa a caber o dobro")
+	_check(_bag.add(_data("backpack")) and _bag.capacity() == 10 and _bag.stacks.is_empty(), "a mochila dá mais 6 espaços e não ocupa nenhum")
 	_bag.clear()
+	_check(not _bag.has_backpack, "um jogo novo começa sem ela")
 
 
 func _test_tap_and_hold() -> void:
@@ -221,6 +217,12 @@ func _test_drop() -> void:
 	_check(_bag.find("letter") != null, "a carta não se larga")
 	_player.drop(_bag.bottle())
 	await _wait(0.4)
+	_check(_player.is_occupied() and _bag.bottle() != null and is_instance_valid((_player.get_node("Body") as PlayerBody)._held), "ele se abaixa com a garrafa na mão")
+	_player.hand_use.cancel()
+	_check(_bag.bottle() != null and _items.save_dropped().is_empty(), "interrompido, não larga nada")
+	await _wait(0.6)
+	_player.drop(_bag.bottle())
+	await _wait(_bag.config.drop_time + 0.3)
 	_check(_bag.bottle() == null and _items.save_dropped().size() == 1, "larga a garrafa no chão")
 	_check(_player.interactor.target is PickupItem and (_player.interactor.target as PickupItem).data.id == &"water_bottle", "ela fica ao alcance")
 	await _tap(&"interact")
@@ -246,7 +248,11 @@ func _test_swap() -> void:
 	var wanted := _player.interactor.target as PickupItem
 	_check(wanted != null and wanted.data.id == &"palm_leaf" and prompt.text.begins_with("Bolsa cheia"), "diante de uma folha, a tela avisa que não cabe (%s)" % prompt.text.replace("\n", " / "))
 	await _tap(&"interact")
-	_check(warning.text == "NOTICE_BAG_FULL" and _bag.find("palm_leaf") == null, "E explica como trocar")
+	_check(warning.text == "NOTICE_POCKETS_FULL" and _bag.find("palm_leaf") == null, "sem mochila, E manda procurá-la")
+	_bag.has_backpack = true
+	_player.bag_full.emit()
+	_check(warning.text == "NOTICE_BAG_FULL", "com ela cheia, explica como trocar")
+	_bag.has_backpack = false
 	await _tap(&"drop_item")
 	_check(warning.text == "NOTICE_CHOOSE_DROP" and _bag.used() == 4, "G sem escolha não larga nada")
 	for tile in _panel._item_tiles():
@@ -256,7 +262,7 @@ func _test_swap() -> void:
 	var tip: String = (_panel.get_node("%TipText") as Label).text
 	_check(tip.ends_with("[G] Trocar por: Folha de palmeira"), "com os galhos escolhidos, a tela oferece a troca (%s)" % tip)
 	await _tap(&"drop_item")
-	await _wait(3.0)
+	await _wait(4.5)
 	_check(_bag.find("dry_branch") == null and _bag.find("palm_leaf") != null and _items.save_dropped().size() == 3, "G larga os três galhos e pega a folha")
 	_bag.add(_data("letter"))
 	for tile in _panel._item_tiles():
@@ -268,6 +274,7 @@ func _test_swap() -> void:
 	_panel.open()
 	_panel._choose(_bag.find("stone"))
 	await _press(&"drop_item")
+	await _wait(1.6)
 	_check(_bag.find("stone") == null, "com a bolsa aberta, G também larga")
 	_panel.close()
 	_items.load_dropped([])
@@ -281,7 +288,7 @@ func _test_stashes() -> void:
 		for turn in 8:
 			stash.reset()
 			_bag.clear()
-			_bag.has_bundle = true
+			_bag.has_backpack = true
 			_bag.changed.emit()
 			var away := Vector2.from_angle(turn * TAU / 8.0) * 0.95
 			await _place(Vector2(stash.global_position.x, stash.global_position.z) + away, atan2(away.x, away.y))
@@ -295,20 +302,23 @@ func _test_stashes() -> void:
 	_check(_bag.find("radio_wire") != null and _bag.find("radio_plate") != null, "o rádio dá o fio e a chapa")
 	# O começo do jogo: garrafa e kit enchem os bolsos antes da mala.
 	var case := _stash("suitcase")
+	var hint := _main.get_node("Hud/%Warning") as Label
 	case.reset()
 	_bag.clear()
 	_bag.add(_data("water_bottle"))
 	_bag.add(_data("first_aid_kit"))
-	_check(_bag.used() == _bag.capacity(), "garrafa e kit enchem os bolsos")
-	var all := case.search(_bag)
-	_check(_bag.has_bundle and case.gave_bundle and case.remaining.is_empty() and all.size() == 8, "mesmo assim, a mala dá a trouxa e tudo cabe (%d de %d)" % [_bag.used(), _bag.capacity()])
-	(_main.get_node("Hud") as Hud)._on_searched(case, all)
-	_check((_main.get_node("Hud/%Warning") as Label).text.ends_with("Amarrei dois tecidos em uma trouxa: agora cabe mais."), "e a tela conta")
-	# Quase cheia e já com a trouxa: leva o que cabe; o resto espera.
+	(_main.get_node("Hud") as Hud)._on_searched(case, case.search(_bag))
+	_check(case.remaining.size() == 8 and hint.text.ends_with("O resto não coube. Preciso achar a mochila."), "sem a mochila, a mala aponta para ela (%s)" % hint.text)
+	_player.bag_full.emit()
+	_check(hint.text == "NOTICE_POCKETS_FULL", "e um item que não cabe também")
+	_bag.add(_data("backpack"))
+	case.search(_bag)
+	_check(case.remaining.is_empty() and _bag.used() == 6, "com a mochila, tudo cabe (%d de %d)" % [_bag.used(), _bag.capacity()])
+	# Quase cheia e já com a mochila: leva o que cabe; o resto espera.
 	case.reset()
 	_bag.clear()
-	_bag.has_bundle = true
-	for i in 7:
+	_bag.has_backpack = true
+	for i in 9:
 		_bag.stacks.append(ItemStack.new(_data("stone")))
 	_bag.add(_data("water_bottle"))
 	_bag.add(_data("stone"))
@@ -358,10 +368,10 @@ func _test_panel() -> void:
 	await _wait(_bag.config.sip_time + 0.2)
 	_check(_bag.bottle().charge == 1 and _panel.is_open, "bebe pela bolsa")
 	_panel._choose(_bag.find("cloth"))
-	_check(_shown() == ["Bundle", "Use", "Drop"], "o tecido oferece a trouxa e o curativo (%s)" % ", ".join(_shown()))
-	(_panel.get_node("%Bundle") as Button).pressed.emit()
+	_check(_shown() == ["Use", "Drop"], "o tecido oferece o curativo (%s)" % ", ".join(_shown()))
+	_bag.add(_data("backpack"))
 	await _wait(0.1)
-	_check(_bag.has_bundle and _panel.get_node("%Tiles").get_child_count() == 7, "a trouxa aparece em novos espaços")
+	_check(_bag.has_backpack and _panel.get_node("%Tiles").get_child_count() == 9, "a mochila aparece em novos espaços")
 	# O mesmo botão que fecha no controle também agacha.
 	var close := InputEventAction.new()
 	close.action = &"ui_cancel"
@@ -396,19 +406,19 @@ func _test_save() -> void:
 	await _place(CLEARING)
 	# Pega a garrafa do cenário, larga uma pedra e revista parte da mala.
 	_items.get_node("WaterBottle").free()
-	_bag.has_bundle = true
+	_bag.has_backpack = true
 	_bag.add(_data("water_bottle"), 2)
-	for i in 5:
+	for i in 7:
 		_bag.stacks.append(ItemStack.new(_data("stone")))
 	_stash("suitcase").search(_bag)
 	_player.drop(_bag.find("stone"))
-	await _wait(0.2)
+	await _wait(1.6)
 	var place: Vector3 = _dropped()[0].global_position
 	_game.save("Teste")
 	var bag := _bag.save_state()
 	# Depois do ponto, muda tudo e morre.
 	_player.drop(_bag.bottle())
-	_bag.make_bundle()
+	await _wait(1.6)
 	_stash("suitcase").search(_bag)
 	_stash("radio").search(_bag)
 	_dropped()[0].free()
@@ -485,7 +495,7 @@ func _test_strip() -> void:
 	_player.return_to(_player.global_transform)
 	await _place(CLEARING)
 	_check(_panel.visible and (_panel.get_node("%Strip") as Control).visible, "a faixa fica na tela mesmo vazia")
-	_bag.has_bundle = true
+	_bag.has_backpack = true
 	for id: String in ["stone", "tapereba", "water_bottle", "first_aid_kit", "dry_branch", "letter"]:
 		_bag.add(_data(id))
 	await _wait(0.1)
@@ -560,6 +570,7 @@ func _test_strip() -> void:
 	_check(_panel._chosen.data.id == &"letter" and _shown().is_empty(), "a carta só se lê")
 	await _click_on("stone", MOUSE_BUTTON_RIGHT)
 	await _click_at((_panel.get_node("%Drop") as Control).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await _wait(1.6)
 	_check(_bag.find("stone") == null, "Largar, na ficha, larga")
 	await _click_at(Vector2(640, 200), MOUSE_BUTTON_LEFT)
 	_check(not (_panel.get_node("%Card") as Control).visible and _panel._has_cursor(), "clicar fora fecha só a ficha")
@@ -628,7 +639,7 @@ func _send(action: StringName, pressed: bool) -> void:
 
 func _shown() -> Array[String]:
 	var names: Array[String] = []
-	for button: String in ["Bundle", "Use", "Fill", "Drop"]:
+	for button: String in ["Use", "Fill", "Drop"]:
 		if (_panel.get_node("%" + button) as Button).visible:
 			names.append(button)
 	return names

@@ -60,7 +60,7 @@ Player (CharacterBody3D)      player.gd: movimento, pulo, degraus e rastejo
 ├── Drinking (Node)           drinking.gd: acha a água à frente e conduz os goles
 ├── Inventory (Node)          inventory.gd: o que ele carrega
 ├── Condition (Node)          condition.gd: dor, umidade, temperatura, cansaço e reserva
-├── HandUse (Node)            hand_use.gd: comer, beber da garrafa, aparar a chuva e curativo
+├── HandUse (Node)            hand_use.gd: comer, beber da garrafa, aparar a chuva, curativo e largar
 ├── Body (Node3D)             player_body.gd: giro, animações e sons
 │   ├── Model                 modelo provisório, com esqueleto
 │   ├── ContactShadow         contact_shadow.gd: sombra leve no chão (Decal)
@@ -191,7 +191,7 @@ Os arquivos ficam em `user://saves`; no Linux, `~/.local/share/godot/app_userdat
 2. A cada quadro, `Atmosphere` lê a hora e as nuvens e calcula a luz com os gradientes e curvas de `resources/weather/atmosphere.tres`. Abra o arquivo no Inspector: a posição 0,5 é o meio-dia.
 3. Ela envia `daylight`, `wetness`, `rain` e `wind` aos shaders, como variáveis globais. O chão escurece, a água reflete menos e as folhas balançam mais.
 4. `Rain` põe as gotas perto da câmera, procura com raios onde elas batem e ajusta os sons.
-5. `rain_coming` e `night_changed` chegam a `hud.gd`, que mostra o aviso. `DayDial`, dentro do HUD, lê `DayCycle` e desenha o sol ou a lua no arco.
+5. `rain_coming` e `night_changed` chegam a `hud.gd`, que mostra o aviso. `DayDial`, dentro do HUD, lê `DayCycle` e desenha o ponteiro entre o sol e a lua.
 
 O céu muda em passos de 1 s, porque cada cor nova obriga o Godot a refazer a luz refletida dele. Os recursos do céu são copiados no começo; sem isso, a noite de uma partida passaria para a seguinte.
 

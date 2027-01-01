@@ -6,22 +6,32 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 
 ### Adicionado
 
-- Definições dos quatro objetivos do capítulo 1, com textos em português e inglês e um teste próprio. O título do atual fica no canto da tela; os detalhes e o que acabou de ser feito aparecem por 12 s, e Tab ou a bolsa os trazem de volta.
+- Definições dos objetivos do capítulo 1, com textos em português e inglês e um teste próprio. O título do atual fica no canto da tela; os detalhes e o que acabou de ser feito aparecem por 12 s, e Tab ou a bolsa os trazem de volta.
 - `ObjectiveManager`: guarda o que Arthur sabe e o que fez, e calcula o estado de cada objetivo. Já acompanha a mala, o rádio, a água, a fogueira, o sono e os lugares achados.
 - Os objetivos entram no ponto salvo. Na morte, o que Arthur descobriu fica, e o que ele fez volta. Jogos salvos antes continuam abrindo.
 - **G** larga o item escolhido na roda, sob o cursor ou na bolsa aberta. Com a bolsa cheia diante de um item, G troca um pelo outro, e a tela explica como.
-- Relógio discreto no canto inferior direito: o sol cruza um arco durante o dia, fica laranja perto do anoitecer, e a lua faz o mesmo à noite.
-- Roupas da mala, vermelhas e brancas, espalhadas pela trilha: levam da clareira ao igarapé e ao abrigo.
+- Relógio analógico discreto no canto inferior direito, com um só ponteiro: a metade de cima tem o sol, e a de baixo, a lua, em relevo.
+- Seis roupas da mala, vermelhas e brancas, a uns 20 m uma da outra: a próxima só se avista alguns passos depois da anterior.
+- Mochila de lona do Oswaldo, perto do avião: é o primeiro objetivo. Arthur a carrega nas costas, e o espaço passa de 4 para 10.
+- Objetivos do casaco (onde está o isqueiro), da fogueira e da primeira noite no abrigo, com o material e os comandos.
+- Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Ao lado do fogo e sob um teto, a qualquer hora.
+- Ao amanhecer, uma nova missão: subir ao mirante. Depois dela, a tela avisa que a versão termina ali.
+- Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
+- Gesto de construir: ele põe galho por galho, ou folha por folha, com as duas mãos, e risca o isqueiro no fim. Antes, a mão girava no ar.
+- Gesto de largar: ele se abaixa e põe o item no chão.
 
 ### Corrigido
 
 - Ao cuidar de um ferimento, a caixa do kit atravessava o corpo. Agora Arthur ergue o braço esquerdo e o enrola com uma faixa, sem o kit na mão. A faixa fica no braço enquanto o curativo valer.
-- Garrafa e kit enchiam os bolsos, e a mala parecia não abrir. Ao revistá-la, Arthur amarra dois tecidos em uma trouxa, e tudo cabe.
+- A cama podia ser feita em cima da fogueira, ou a fogueira sobre a cama. Agora ficam lado a lado e, no abrigo, sob o teto. Um jogo salvo com as duas juntas se corrige ao abrir.
+- Dos pés da cama, o comando de dormir não aparecia.
+- Garrafa e kit enchiam os bolsos, e a mala parecia não abrir. Agora a mochila vem antes, e sem ela a tela manda procurá-la.
 - A dica do item escolhido não cobre mais as mensagens.
 
 ### Alterado
 
-- Os textos dos três objetivos principais dizem para onde ir.
+- Os textos dos objetivos dizem para onde ir.
+- A trouxa de tecidos saiu: a mochila ocupa o lugar dela. Quem tinha a trouxa em um jogo salvo passa a ter a mochila.
 - Documentos: o jogo terá cinco capítulos em cinco regiões. A proposta de um jogo inteiro na região 1 foi retirada.
 
 ## 0.15.1 (31/12/2026)

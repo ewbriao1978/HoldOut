@@ -13,5 +13,5 @@ amount = 3
 scene = ExtResource("scene")
 needs_fire = true
 seconds = 5.0
-ahead = 1.0
+ahead = 0.85
 size = Vector3(0.7, 0.6, 0.7)

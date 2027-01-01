@@ -49,7 +49,6 @@ var _pick_left := 0.0
 @onready var _description: Label = %Description
 @onready var _use: Button = %Use
 @onready var _fill: Button = %Fill
-@onready var _bundle: Button = %Bundle
 @onready var _drop: Button = %Drop
 @onready var _build: Button = %Build
 
@@ -61,7 +60,6 @@ func _ready() -> void:
 	_use.pressed.connect(func() -> void: player.use(_chosen))
 	_fill.pressed.connect(player.fill_bottle)
 	_drop.pressed.connect(func() -> void: player.drop(_chosen))
-	_bundle.pressed.connect(player.inventory.make_bundle)
 	_build.pressed.connect(_build_chosen)
 	player.inventory.changed.connect(_rebuild)
 	player.health.hurt.connect(func(_attack: Attack, _from: Vector3) -> void: close())
@@ -288,7 +286,7 @@ func _rebuild() -> void:
 	_spaces.text = tr("BAG_SPACES").format({"used": bag.used(), "total": bag.capacity()})
 	_heavy.visible = bag.run_factor() > 1.0
 	var mode := Control.FOCUS_ALL if is_open else Control.FOCUS_NONE
-	for button: Button in [_use, _fill, _drop, _bundle, _build]:
+	for button: Button in [_use, _fill, _drop, _build]:
 		button.focus_mode = mode
 	if is_open:
 		_show_card(_chosen)
@@ -382,8 +380,6 @@ func _verb(stack: ItemStack) -> String:
 		return "BAG_DRINK"
 	if stack.data.is_food():
 		return "BAG_EAT"
-	if stack == player.inventory.find(Inventory.CLOTH) and player.makes_bundle():
-		return "BAG_MAKE_BUNDLE"
 	if stack.data.is_remedy():
 		return "BAG_USE" if stack.data.venom_relief > 0.0 else "BAG_TREAT"
 	var kind := player.building.kind_using(stack.data)
@@ -404,7 +400,6 @@ func _update_buttons() -> void:
 	_use.disabled = not player.can_use_hands() or is_bottle and _chosen.charge == 0 or _chosen.data.is_remedy() and not player.can_treat(_chosen.data)
 	_fill.visible = is_bottle
 	_fill.disabled = not player.can_fill_bottle()
-	_bundle.visible = _chosen == bag.find(Inventory.CLOTH) and bag.can_make_bundle()
 	_build.visible = kind != null
 	if kind:
 		_build.text = _build_text(kind)
@@ -471,7 +466,7 @@ func _focus_chosen() -> void:
 
 
 func _focus_card() -> void:
-	for button: Button in [_use, _build, _fill, _bundle, _drop]:
+	for button: Button in [_use, _build, _fill, _drop]:
 		if button.visible and not button.disabled:
 			button.grab_focus()
 			return

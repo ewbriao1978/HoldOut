@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Objective" format=3]
+
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"make_campfire"
+chapter = 2
+priority = 50
+title_key = "OBJECTIVE_MAKE_CAMPFIRE"
+description_key = "OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION"
+after = Array[StringName]([&"find_shelter"])
+goal_facts = Array[StringName]([&"built_campfire"])

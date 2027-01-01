@@ -9,17 +9,19 @@ signal changed
 
 const BOTTLE := "water_bottle"
 const CLOTH := "cloth"
+const BACKPACK := "backpack"
 const KIT := "first_aid_kit"
 const MONEY := "money"
 
 @export var config: InventoryConfig
 
 var stacks: Array[ItemStack] = []
-var has_bundle := false
+## Usada nas costas: não ocupa espaço nem se larga.
+var has_backpack := false
 
 
 func capacity() -> int:
-	return config.bundle if has_bundle else config.pockets
+	return config.backpack if has_backpack else config.pockets
 
 
 func used() -> int:
@@ -35,13 +37,17 @@ func run_factor() -> float:
 
 
 func can_add(data: ItemData) -> bool:
-	return _open_stack(data) != null or used() + data.spaces <= capacity()
+	return data.id == BACKPACK or _open_stack(data) != null or used() + data.spaces <= capacity()
 
 
 ## Guarda um item. Devolve falso, sem mudar nada, se não couber.
 func add(data: ItemData, charge := -1) -> bool:
 	if not can_add(data):
 		return false
+	if data.id == BACKPACK:
+		has_backpack = true
+		changed.emit()
+		return true
 	var stack := _open_stack(data)
 	if stack:
 		stack.amount += 1
@@ -112,47 +118,24 @@ func spend(stack: ItemStack) -> void:
 		remove(stack)
 
 
-func can_make_bundle() -> bool:
-	var cloth := find(CLOTH)
-	return not has_bundle and cloth != null and cloth.amount >= config.bundle_cloths
-
-
-## Amarra tecidos em uma trouxa, que dá mais espaço.
-func make_bundle() -> void:
-	if can_make_bundle():
-		has_bundle = true
-		remove(find(CLOTH), config.bundle_cloths)
-
-
-## Faz a trouxa com tecidos que ainda não estão na bolsa, e os tira da lista.
-func tie_bundle(items: Array[ItemData]) -> bool:
-	var cloths := items.filter(func(item: ItemData) -> bool: return item.id == CLOTH)
-	if has_bundle or cloths.size() < config.bundle_cloths:
-		return false
-	for i in config.bundle_cloths:
-		items.erase(cloths[i])
-	has_bundle = true
-	changed.emit()
-	return true
-
-
 func clear() -> void:
 	stacks.clear()
-	has_bundle = false
+	has_backpack = false
 	changed.emit()
 
 
-## Números como float: é assim que o JSON os devolve.
+## Números como float: é assim que o JSON os devolve. "bundle" é o nome antigo,
+## da trouxa que a mochila substituiu: mantido para os jogos salvos abrirem.
 func save_state() -> Dictionary:
 	var items := []
 	for stack in stacks:
 		items.append([String(stack.data.id), float(stack.amount), float(stack.charge)])
-	return {"bundle": has_bundle, "items": items}
+	return {"bundle": has_backpack, "items": items}
 
 
 func load_state(state: Dictionary) -> void:
 	stacks.clear()
-	has_bundle = state.bundle
+	has_backpack = state.bundle
 	for item: Array in state["items"]:
 		var stack := ItemStack.new(ItemData.by_id(item[0]), int(item[2]))
 		stack.amount = int(item[1])

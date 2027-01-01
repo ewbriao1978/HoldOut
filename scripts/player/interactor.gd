@@ -64,6 +64,13 @@ func pick(to_eat := false) -> void:
 	target_changed.emit(null)
 
 
+## Pega um item escolhido antes, mesmo que outro esteja mais perto agora.
+func pick_item(item: PickupItem) -> void:
+	if not is_busy():
+		_set_target(item)
+		pick()
+
+
 ## Avança um instante de física.
 func step(delta: float) -> void:
 	_time += delta
@@ -212,7 +219,7 @@ func _is_reachable(item: Interactable) -> bool:
 	# Em ladeira, o chão sob o item fica mais alto ou mais baixo que os pés.
 	var above_ground := height - _slope_rise(_flat_offset(item))
 	var measured := above_ground if _posture.is_crawling() else height
-	if measured > highest or above_ground < -0.3 or _flat_offset(item).length() > config.radius:
+	if measured > highest or above_ground < -0.3 or _flat_offset(item).length() > config.radius + item.extra_reach:
 		return false
 	return _is_path_clear(item, height)
 

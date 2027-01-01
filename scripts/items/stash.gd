@@ -14,9 +14,6 @@ const GROUP := &"stash"
 ## O que há dentro, na ordem em que sai. Repetido, vale por vários.
 @export var contents: Array[ItemData]
 
-## Verdadeiro se a última revista rendeu uma trouxa.
-var gave_bundle := false
-
 ## O que ainda está dentro.
 var remaining: Array[ItemData] = []
 
@@ -26,11 +23,8 @@ func _ready() -> void:
 	_set_remaining(contents)
 
 
-## Passa para a bolsa o que couber e devolve o que saiu. Havendo tecido, quem
-## só tem os bolsos amarra antes uma trouxa: senão, bolsos cheios deixariam
-## para trás justo o que dá mais espaço.
+## Passa para a bolsa o que couber e devolve o que saiu.
 func search(bag: Inventory) -> Array[ItemData]:
-	gave_bundle = bag.tie_bundle(remaining)
 	var taken: Array[ItemData] = []
 	var left: Array[ItemData] = []
 	for item in remaining:

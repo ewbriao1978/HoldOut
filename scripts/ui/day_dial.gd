@@ -1,23 +1,17 @@
 class_name DayDial
 extends Control
-## Relógio discreto: o sol cruza o arco durante o dia, e a lua, durante a noite.
+## Relógio de um ponteiro só: metade dia, com o sol, e metade noite, com a lua.
 ##
-## Encostado no horizonte, à direita, o astro avisa que a troca está perto.
-## Só desenha: a hora vem de DayCycle.
+## O ponteiro dá uma volta por dia: nascer do sol à esquerda, meio-dia em cima,
+## pôr do sol à direita e meia-noite embaixo. Só desenha: a hora vem de DayCycle.
 
-## Menor avanço que vale redesenhar, como parte do arco.
-const STEP := 0.004
-const LINE := 1.5
+## Menor avanço do ponteiro que vale redesenhar, em radianos.
+const STEP := 0.01
+const FACE := preload("res://assets/textures/ui/day_dial.png")
 
-@export var sun_color := Color(1.0, 0.86, 0.5)
-@export var dusk_color := Color(1.0, 0.45, 0.18)
-@export var moon_color := Color(0.78, 0.86, 1.0)
-@export var shade_color := Color(0.1, 0.12, 0.2)
-@export var line_color := Color(1.0, 1.0, 1.0, 0.4)
-@export var outline_color := Color(0.0, 0.0, 0.0, 0.45)
-@export var disc_radius := 6.0
-## Parte do dia em que o sol começa a ficar laranja; 0,8 é perto das 15h30.
-@export_range(0.0, 1.0) var dusk_start := 0.8
+@export var hand_color := Color(1.0, 0.95, 0.82)
+@export var hand_shade := Color(0.72, 0.6, 0.4)
+@export var outline_color := Color(0.0, 0.0, 0.0, 0.6)
 
 ## Sem relógio, como na área de testes, não aparece.
 var clock: DayCycle:
@@ -25,57 +19,39 @@ var clock: DayCycle:
 		clock = value
 		visible = clock != null
 
-var _drawn_part := -1.0
-var _drawn_night := false
+var _drawn_angle := INF
 
 
 func _process(_delta: float) -> void:
-	if clock == null:
-		return
-	if clock.is_night() != _drawn_night or absf(clock.part() - _drawn_part) >= STEP:
-		_drawn_night = clock.is_night()
-		_drawn_part = clock.part()
+	if clock and (not is_finite(_drawn_angle) or absf(angle_difference(hand_angle(), _drawn_angle)) >= STEP):
 		queue_redraw()
 
 
 func _draw() -> void:
 	if clock == null:
 		return
-	var center := _center()
-	var radius := _radius()
-	for pass_color: Color in [outline_color, line_color]:
-		var width := LINE + (2.0 if pass_color == outline_color else 0.0)
-		draw_arc(center, radius, PI, TAU, 32, pass_color, width, true)
-		draw_line(center - Vector2(size.x / 2.0, 0.0), center + Vector2(size.x / 2.0, 0.0), pass_color, width, true)
-	var place := disc_place()
-	draw_circle(place, disc_radius + 1.5, outline_color, true, -1.0, true)
-	if clock.is_night():
-		_draw_moon(place)
-	else:
-		draw_circle(place, disc_radius, disc_color(), true, -1.0, true)
+	_drawn_angle = hand_angle()
+	var center := size / 2.0
+	var radius := minf(center.x, center.y)
+	draw_texture_rect(FACE, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false)
+	_draw_hand(center + Vector2.ONE * radius * 0.04, radius, outline_color, outline_color)
+	_draw_hand(center, radius, hand_color, hand_shade)
 
 
-## Onde o astro está: nasce à esquerda e se põe à direita.
-func disc_place() -> Vector2:
-	return _center() + Vector2.from_angle(PI + clock.part() * PI) * _radius()
+## Uma agulha de duas faces, clara de um lado e escura do outro, como dobrada.
+func _draw_hand(center: Vector2, radius: float, one_side: Color, other_side: Color) -> void:
+	var way := Vector2.from_angle(_drawn_angle)
+	var tip := center + way * radius * 0.8
+	var tail := center - way * radius * 0.16
+	var side := way.orthogonal() * radius * 0.065
+	draw_colored_polygon(PackedVector2Array([tail, center + side, tip]), one_side)
+	draw_colored_polygon(PackedVector2Array([tail, tip, center - side]), other_side)
+	draw_polyline(PackedVector2Array([tail, center + side, tip, center - side, tail]), outline_color, 1.0, true)
+	draw_circle(center, radius * 0.07, other_side, true, -1.0, true)
+	draw_circle(center, radius * 0.04, one_side, true, -1.0, true)
 
 
-func disc_color() -> Color:
-	if clock.is_night():
-		return moon_color
-	return sun_color.lerp(dusk_color, smoothstep(dusk_start, 1.0, clock.part()))
-
-
-## Um disco claro com uma sombra por cima, que deixa a forma de crescente.
-func _draw_moon(place: Vector2) -> void:
-	draw_circle(place, disc_radius, moon_color, true, -1.0, true)
-	draw_circle(place + Vector2(0.45, -0.2) * disc_radius, disc_radius * 0.75, shade_color, true, -1.0, true)
-
-
-## O horizonte fica acima da base, para o astro caber inteiro ao se pôr.
-func _center() -> Vector2:
-	return Vector2(size.x / 2.0, size.y - disc_radius - 2.0)
-
-
-func _radius() -> float:
-	return minf(size.x / 2.0, _center().y) - disc_radius - 2.0
+## Para onde o ponteiro aponta, no sentido do relógio: de dia em cima, de noite
+## embaixo. Cada metade leva o tempo que o dia ou a noite durar.
+func hand_angle() -> float:
+	return (0.0 if clock.is_night() else PI) + clock.part() * PI

@@ -61,7 +61,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 - **Acontece:** acorda sob chuva fraca, que logo para. Abre a mala, acha a garrafa e vê o rádio destruído.
 - **Objetivo:** achar uma fonte de água e um abrigo. Achar água não garante que ela seja potável.
-- **Aprende:** interagir, beber, comer, guardar, fazer a trouxa.
+- **Aprende:** interagir, beber, comer, guardar.
 - **Arthur:** espera que venham buscá-lo.
 - **Gancho:** atrás do abrigo, um corte antigo de facão em um tronco.
 
@@ -102,15 +102,41 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 | Objetivo | Tipo | Depois de | Conclui quando Arthur |
 |---|---|---|---|
+| `find_backpack` | Principal | — | pega a mochila |
 | `search_wreckage` | Principal | — | revista a mala |
+| `search_pilot_coat` | Principal | `search_wreckage` | revista o casaco e acha o isqueiro |
 | `find_water_source` | Principal | `search_wreckage` | acha o igarapé |
 | `find_shelter` | Principal | `search_wreckage` | acha o abrigo |
 | `inspect_radio` | Secundário | `search_wreckage` | examina o rádio |
 
 - As roupas da mala, espalhadas pela trilha, levam ao igarapé e ao abrigo. O abrigo já existe, sob o paredão: Arthur o encontra, não o constrói.
 - A ordem não prende: o que ele fizer antes da hora também vale.
-- A fogueira e a primeira noite são do capítulo 2, embora já funcionem na região 1.
+- A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida ao mirante (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Por enquanto, a versão termina ali, e a tela avisa.
 - O corte de facão atrás do abrigo ainda não existe no mapa.
+
+## Dificuldade crescente
+
+**Proposta, a aprovar pelo Eduardo.** O pedido é que cada missão seja mais longa e difícil que a anterior. Cada uma tira uma ajuda e traz um perigo novo; números são estimativas, a medir jogando.
+
+| Missão | Duração | Ajuda que some | Dificuldade nova |
+|---|---|---|---|
+| 1. Chegar ao abrigo e passar a noite | 30 min | — | Aprender a beber, guardar e fazer fogo |
+| 2. Seguir os cortes de facão | 45 min | Roupas à vista e abrigo pronto | Pistas mais raras, aranhas e uma noite com cobertura feita por ele |
+| 3. Atravessar o alagado | 55 min | Água segura | Ferver a água, sucuri, escolha de caminho |
+| 4. Subir o morro | 65 min | Água por perto e sombra | Sol, sede, carga pesada |
+| 5. A saída | 75 min | Certeza do rumo | Correnteza e a escolha do fim |
+
+Passos da missão 2:
+
+1. Do mirante, ao amanhecer, ver ao longe por onde seguir.
+2. Achar o primeiro corte de facão, atrás do abrigo.
+3. Encher a garrafa e fazer uma tocha.
+4. Seguir os cortes: do lugar de um, não se vê o próximo.
+5. Passar pelo trecho das aranhas.
+6. Antes de escurecer, fazer uma cobertura de folhas, a fogueira e a cama.
+7. Passar a segunda noite e achar o sinal de que alguém esteve ali há pouco.
+
+A dificuldade vem da distância e do preparo, e não de tirar mais vida. A tocha, a cobertura, os cortes e a região 2 ainda não existem.
 
 ## Objetivos do jogador
 
@@ -154,7 +180,7 @@ A região seguinte começa a carregar em segundo plano assim que ele entra no co
 
 | Capítulo | Carregar | Fabricar | Achar | Perigo novo |
 |---|---|---|---|---|
-| 1 | Bolsos e trouxa | Curativo, lasca | Garrafa, kit, isqueiro, canivete | Jararaca |
+| 1 | Bolsos e mochila | Curativo, lasca | Garrafa, kit, isqueiro, canivete | Jararaca |
 | 2 | — | Fogueira, tocha, cama, cobertura | Lanterna, furador de osso | Aranhas e a noite |
 | 3 | Mochila | Linha de pesca | Lata, cuia, facão | Sucuri e água parada |
 | 4 | Bolsa de fibras | Espelho de sinal | — | Sol e falta de água |
