@@ -6,7 +6,7 @@
 [node name="Morphos" type="Node3D"]
 script = ExtResource("script")
 config = ExtResource("config")
-count = 3
+count = 5
 radius = 5.0
 
 [node name="Drawing" type="MultiMeshInstance3D" parent="."]

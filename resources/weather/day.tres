@@ -4,4 +4,6 @@
 
 [resource]
 script = ExtResource("1")
+light_minutes = 27.2
+night_minutes = 13.6
 starting_hour = 8.0

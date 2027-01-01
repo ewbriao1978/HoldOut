@@ -6,7 +6,7 @@
 [node name="Dragonflies" type="Node3D"]
 script = ExtResource("script")
 config = ExtResource("config")
-count = 6
+count = 9
 radius = 4.0
 
 [node name="Drawing" type="MultiMeshInstance3D" parent="."]

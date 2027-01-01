@@ -233,3 +233,39 @@ position = Vector3(8.00, 6.43, -38.00)
 
 [node name="Fireflies7" parent="." instance=ExtResource("fireflies")]
 position = Vector3(12.00, 6.58, -54.00)
+
+[node name="Sulphurs6" parent="." instance=ExtResource("sulphurs")]
+position = Vector3(-30.00, 2.29, 34.00)
+
+[node name="Sulphurs7" parent="." instance=ExtResource("sulphurs")]
+position = Vector3(8.00, 5.39, -10.00)
+
+[node name="Sulphurs8" parent="." instance=ExtResource("sulphurs")]
+position = Vector3(9.00, 6.08, -50.00)
+
+[node name="Sulphurs9" parent="." instance=ExtResource("sulphurs")]
+position = Vector3(-22.00, 2.81, 26.00)
+
+[node name="Morphos7" parent="." instance=ExtResource("morphos")]
+position = Vector3(-30.00, 2.41, 36.00)
+
+[node name="Morphos8" parent="." instance=ExtResource("morphos")]
+position = Vector3(4.00, 5.98, -26.00)
+
+[node name="Dragonflies7" parent="." instance=ExtResource("dragonflies")]
+position = Vector3(-15.00, 1.98, 12.00)
+
+[node name="Dragonflies8" parent="." instance=ExtResource("dragonflies")]
+position = Vector3(0.00, 0.96, 35.00)
+
+[node name="Fireflies8" parent="." instance=ExtResource("fireflies")]
+position = Vector3(-32.00, 2.67, 36.00)
+
+[node name="Fireflies9" parent="." instance=ExtResource("fireflies")]
+position = Vector3(2.00, 2.96, 12.00)
+
+[node name="Fireflies10" parent="." instance=ExtResource("fireflies")]
+position = Vector3(4.00, 6.06, -27.00)
+
+[node name="Fireflies11" parent="." instance=ExtResource("fireflies")]
+position = Vector3(-44.00, 7.01, 4.00)

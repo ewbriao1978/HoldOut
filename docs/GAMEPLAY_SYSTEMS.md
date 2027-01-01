@@ -202,7 +202,7 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 - O fogo seca e tira o frio a menos de 1,8 m, ajuda até 4,5 m e afasta cobras e aranhas. A chuva direta o apaga em 25 s; sob a pedra, ele resiste.
 - **Cama:** 4 folhas de palmeira, com E na folha ou pelo botão na ficha.
 - **Dormir:** com E na cama. À noite, sempre; de dia, só com sono (16 min acordado) ou sob um teto. Com uma fogueira acesa a menos de 4,5 m, um bicho por perto também não impede. A noite passa em cerca de 8 s, e ele acorda às 6h30, descansado. Chuva, sede, fome ou um golpe acordam antes, e aí a noite não conta para o objetivo.
-- **Lugares marcados:** no abrigo, com o item escolhido na roda (isqueiro, galho ou dinheiro para a fogueira; folha para a cama) e a até 2 m, um vidro redondo pulsa devagar no chão. E leva Arthur até ele e constrói; se faltar material, a tela diz quanto. Com a marca à vista, a escolha na roda não se desfaz. Sem item escolhido, o chão fica limpo. Fora do abrigo, constrói-se onde couber.
+- **Lugares marcados:** no abrigo, com o item escolhido na roda (isqueiro, galho ou dinheiro para a fogueira; folha para a cama) e a até 2 m, um vidro pulsa devagar no chão, redondo para a fogueira e retangular, do tamanho da cama, para ela. E leva Arthur até ele e constrói; se faltar material, a tela diz quanto. Com a marca à vista, a escolha na roda não se desfaz. Sem item escolhido, o chão fica limpo. Fora do abrigo, constrói-se onde couber.
 - **Lugar:** nada se constrói sobre o que já existe. Se não couber à frente, ele procura dos lados; sob um teto, prefere ficar sob ele.
 - Chuva, sede, fome ou um golpe o acordam antes. Ele não dorme envenenado, com perigo por perto, na chuva, nem sem água ou comida nenhuma.
 - Ao acordar em lugar coberto, o jogo salva. A morte devolve também a fogueira e a cama.
@@ -213,7 +213,7 @@ Os valores ficam em `resources/camp/` e `resources/configuration/player_conditio
 
 **Implementado (Fase 10):**
 
-- Um dia dura 48 min reais: 32 de luz, das 6 h às 18 h, e 16 de noite.
+- Um dia dura 40,8 min reais: 27,2 de luz, das 6 h às 18 h, e 13,6 de noite.
 - Um novo jogo começa às 8 h, no fim da tempestade: chuva fraca por 75 s. A primeira noite chega 27 min depois.
 - A chuva dura de 3 a 8 min reais, com 15 a 28 de pausa antes do aviso seguinte. A força varia a cada vez.
 - Ela avisa de 1 a 2 min antes: um trovão distante, o céu fecha, o vento cresce, os insetos se calam e Arthur comenta.
@@ -233,7 +233,8 @@ A chuva enche a garrafa, a céu aberto. Ela também molha e esfria Arthur, e apa
 |---|---|
 | Vida máxima | 100 |
 | Recuperação | 0,1 por segundo (0,25 com curativo), a partir de 12 s sem ferimento nem veneno |
-| Picada de jararaca | 20 na hora e 60 ao longo de 3 min; dor 50 |
+| Picada de jararaca | 40 na hora e 40 ao longo de 3 min; dor 50 |
+| Mordida de caninana | 25 na hora, sem veneno; dor 35 |
 | Mordida de aranha-golias | 10 na hora e 15 ao longo de 1 min; dor 30 |
 | Logo após o golpe | 0,6 s mais lento e sem correr |
 
@@ -363,11 +364,11 @@ Conceitos que não podem ser confundidos:
 
 | Bicho | Percebe a | O que faz | Perigo |
 |---|---|---|---|
-| Jararaca | 3,4 m | Arma o bote em S e vibra a cauda. Ataca a menos de 1,05 m, após 1,2 s de aviso. Depois do bote certeiro, ou do segundo que errar, foge e mais tarde volta ao seu canto. | Alto |
+| Jararaca | 3,4 m | Arma o bote em S e vibra a cauda. Ataca a menos de 1,6 m, após 0,6 s de aviso; o corpo avança com o bote. Depois do bote certeiro, ou do segundo que errar, foge e mais tarde volta ao seu canto. | Alto |
 | Aranha-golias | 2,4 m | Ergue as patas e chia. Morde a menos de 0,75 m, após 1 s de aviso, e se esconde na toca. | Baixo |
 | Macaco-prego | 8 m | Grita, corre e sobe no tronco. Desce quando o perigo passa. | Nenhum |
 | Araracanga | 9,5 m | Grita e voa para outro poleiro. | Nenhum |
-| Caninana | 2,8 m | Passeia até 4 m do seu canto e foge depressa. Não tem veneno. | Nenhum |
+| Caninana | 2,8 m | Passeia até 4 m do seu canto e foge depressa. Alcançada a menos de 1,4 m, para e morde. Não tem veneno. | Médio |
 | Libélulas, borboletas e vaga-lumes | 0,8 a 1,6 m | Voam em bandos e se desviam. | Nenhum |
 
 **Hora e tempo (ajuste de 31/12/2026, pedido pelo Eduardo):**
@@ -382,7 +383,7 @@ Conceitos que não podem ser confundidos:
 | Libélulas e borboletas | Voam | Somem | Somem |
 | Vaga-lumes | Somem | Somem | Voam |
 
-Cada arara dá um rasante a cada 2,5 a 7 min, e só com o caminho livre de troncos. A área tem 6 araras, 18 macacos, 10 jararacas, 5 caninanas, 3 golias e 24 bandos de insetos.
+Cada arara dá um rasante a cada 2,5 a 7 min, e só com o caminho livre de troncos. A área tem 6 araras, 18 macacos, 10 jararacas, 5 caninanas, 3 golias e 36 bandos de insetos.
 
 Cinco jararacas moram a pouco mais de 2 m da trilha: quem passa ouve e vê o aviso, mas fica fora do bote. Nenhuma fica perto dos lugares que salvam.
 
@@ -392,7 +393,7 @@ Hoje, nenhum bicho persegue o personagem. No canto de cada um, a trilha fica for
 
 | Inimigo | Onde | Aviso | Dano |
 |---|---|---|---|
-| Jararaca | Regiões 1 e 2 | Cauda vibrando | 20 + 60 |
+| Jararaca | Regiões 1 e 2 | Cauda vibrando | 40 + 40 |
 | Aranha-golias | Fenda e região 2 | Chiado | 10 + 15 |
 | Aranha-armadeira | Região 2, à noite | Ergue as patas da frente | 15 + 30 |
 | Sucuri | Região 3 | Água se mexendo | 25 a 40, até ele se soltar |

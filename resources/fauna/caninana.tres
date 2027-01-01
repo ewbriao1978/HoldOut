@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AnimalConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/fauna/animal_config.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/fauna/caninana_bite.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -8,5 +9,9 @@ notice_distance = 2.8
 calm_distance = 4.5
 walk_speed = 0.5
 flee_speed = 1.7
+attack = ExtResource("2")
+attack_distance = 1.4
+warning_seconds = 0.5
+attack_pause = 5.0
 out_at_night = false
 out_in_rain = false

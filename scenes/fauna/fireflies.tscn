@@ -6,7 +6,7 @@
 [node name="Fireflies" type="Node3D"]
 script = ExtResource("script")
 config = ExtResource("config")
-count = 14
+count = 20
 radius = 6.0
 
 [node name="Drawing" type="MultiMeshInstance3D" parent="."]

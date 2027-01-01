@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-damage = 20.0
-venom_damage = 60.0
+damage = 40.0
+venom_damage = 40.0
 venom_seconds = 180.0
 pain = 50.0
 notice_key = "NOTICE_SNAKE_BITE"

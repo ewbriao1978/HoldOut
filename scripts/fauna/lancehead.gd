@@ -15,7 +15,10 @@ const BONES := 30
 const TRAIL_STEP := 0.02
 ## Parte da frente do corpo que se ergue no bote, em metros.
 const FRONT := 0.60
-const STRIKE_SECONDS := 0.11
+const STRIKE_SECONDS := 0.15
+## Quanto o corpo todo avança no bote, no máximo, e a folga para acertar.
+const LUNGE := 1.7
+const HIT_RADIUS := 0.5
 const RETURN_SECONDS := 0.45
 const FLEE_DISTANCE := 7.0
 ## Raio do território: perto da borda, ela contorna em vez de se afastar mais.
@@ -42,6 +45,9 @@ var _pause := 0.0
 var _strike_time := 0.0
 var _strike_from := Vector3.ZERO
 var _strike_to := Vector3.ZERO
+## Quanto o corpo ainda avança neste bote.
+var _lunge := Vector3.ZERO
+var _lunged := 0.0
 var _has_bitten := false
 var _strikes := 0
 var _coil_center := Vector3.ZERO
@@ -159,18 +165,39 @@ func _warn(distance: float, delta: float) -> void:
 		_strike_time = 0.0
 		_has_bitten = false
 		_strike_from = _ready_head()
-		# Mira a canela, mas só alcança até onde o corpo permite.
-		var reach := player.global_position + Vector3.UP * 0.28 - _anchor()
-		_strike_to = _anchor() + reach.limit_length(FRONT * 0.96)
+		_aim_strike()
 		_strikes += 1
 		attacked.emit()
 
 
-func _strike(distance: float, delta: float) -> void:
+## Mira a canela. O que o pescoço não alcança, o corpo avança, deslizando.
+func _aim_strike() -> void:
+	var anchor := _anchor()
+	var reach := player.global_position + Vector3.UP * 0.28 - anchor
+	var flat := Vector3(reach.x, 0.0, reach.z)
+	var missing := clampf(flat.length() - FRONT * 0.9, 0.0, LUNGE)
+	if _is_blocked(anchor, flat.normalized(), missing + 0.1):
+		missing = 0.0
+	_lunge = flat.normalized() * missing
+	_lunged = 0.0
+	_lunge.y = _ground(_trail[0] + _lunge).y - _ground(_trail[0]).y
+	_strike_to = anchor + _lunge + (reach - _lunge).limit_length(FRONT * 0.96)
+
+
+func _slide() -> void:
+	var done := ease(minf(_strike_time / STRIKE_SECONDS, 1.0), 0.6)
+	var step := _lunge * (done - _lunged)
+	_lunged = done
+	for i in _trail.size():
+		_trail[i] += step
+
+
+func _strike(_distance: float, delta: float) -> void:
 	_strike_time += delta
+	_slide()
 	if _strike_time >= STRIKE_SECONDS and not _has_bitten:
 		_has_bitten = true
-		if distance < config.attack_distance + 0.12:
+		if _distance_to_player(_strike_to) < HIT_RADIUS:
 			player.health.take(config.attack, _head_position())
 			_strikes = 2
 	if _strike_time > STRIKE_SECONDS + RETURN_SECONDS:

@@ -111,7 +111,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 - As roupas da mala, espalhadas pela trilha, levam ao igarapé e ao abrigo. O abrigo já existe, sob o paredão: Arthur o encontra, não o constrói.
 - A ordem não prende: o que ele fizer antes da hora também vale.
-- A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida ao mirante (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Por enquanto, a versão termina ali, e a tela avisa.
+- A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida à elevação do oeste (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Por enquanto, a versão termina ali, e a tela avisa.
 - O corte de facão atrás do abrigo ainda não existe no mapa.
 
 ## Dificuldade crescente
@@ -126,15 +126,23 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 | 4. Subir o morro | 65 min | Água por perto e sombra | Sol, sede, carga pesada |
 | 5. A saída | 75 min | Certeza do rumo | Correnteza e a escolha do fim |
 
-Passos da missão 2:
+#### Missão 2: "Alguém passou aqui" (proposta, a aprovar)
 
-1. Do mirante, ao amanhecer, ver ao longe por onde seguir.
-2. Achar o primeiro corte de facão, atrás do abrigo.
-3. Encher a garrafa e fazer uma tocha.
-4. Seguir os cortes: do lugar de um, não se vê o próximo.
-5. Passar pelo trecho das aranhas.
-6. Antes de escurecer, fazer uma cobertura de folhas, a fogueira e a cama.
-7. Passar a segunda noite e achar o sinal de que alguém esteve ali há pouco.
+**História:** na elevação do oeste, que é baixa, Arthur vê só copas. Um avião de busca passa longe, ao sul, e não volta. Ele entende que ninguém virá e que precisa andar. Ao lado, acha o segundo pedaço da carta, preso em um galho, e, na árvore, um corte de facão antigo. Alguém conhece aquela mata.
+
+| Passo | O que o jogador faz | O que há de novo |
+|---|---|---|
+| 1. O avião | Sobe à elevação, vê o avião sumir e lê o pedaço da carta | Cena curta, sem perder o controle |
+| 2. O primeiro corte | Examina a árvore marcada; o corte aponta para o paredão | Cortes de facão como pistas |
+| 3. Preparar a partida | Enche a garrafa, leva comida e faz uma tocha | Tocha |
+| 4. A fenda | Acha a passagem atrás do abrigo; é escura e tem golias, que recuam do fogo | Passagem para a região 2 |
+| 5. Seguir os cortes | De um corte não se vê o próximo; entre eles, sons e galhos quebrados confirmam o rumo | Região 2, mais fechada |
+| 6. A segunda noite | Antes de escurecer, escolhe o lugar e faz cobertura, fogueira e cama | Cobertura de folhas |
+| 7. O gancho | De manhã, acha uma pegada fresca e um galho cortado ainda verde | Alguém esteve ali há pouco |
+
+**Arthur:** na missão 1, espera socorro; na 2, decide sair por conta própria e queima as últimas notas para acender a tocha. O pedaço da carta traz uma frase de Emanuelle sobre viver com pouco.
+
+**Ordem de produção:** 2A, no mapa atual: passos 1 a 3 e a entrada da fenda. 2B, na região 2: passos 4 a 7.
 
 A dificuldade vem da distância e do preparo, e não de tirar mais vida. A tocha, a cobertura, os cortes e a região 2 ainda não existem.
 

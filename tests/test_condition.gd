@@ -7,7 +7,7 @@ const SNAKE := preload("res://resources/fauna/lancehead_bite.tres")
 const SPIDER := preload("res://resources/fauna/goliath_bite.tres")
 const CLEARING := Vector2(-47, 44)
 const FOREST := Vector2(30, -20)
-const DAY := 48 * 60
+const DAY := 2448
 
 var _failures := 0
 var _main: Node
@@ -97,7 +97,7 @@ func _test_venom() -> void:
 	_step(60.0)
 	_player.health.weaken_venom(0.5)
 	_step(119.0)
-	_check(absf(_player.health.value - 40.0) < 2.5, "o kit no primeiro minuto poupa 20 de vida (%.0f)" % _player.health.value)
+	_check(absf(_player.health.value - 33.0) < 2.5, "o kit no primeiro minuto poupa 13 de vida (%.0f)" % _player.health.value)
 
 
 func _test_pain() -> void:

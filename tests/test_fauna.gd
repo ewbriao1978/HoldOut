@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_walk()
 	await _test_dangerous("Lancehead1", "a jararaca", Lancehead.State.FLEEING)
 	await _test_dangerous("Goliath2", "a aranha", Goliath.State.FLEEING)
+	await _test_strike_reach()
 	await _test_far_snake()
 	await _test_caninana()
 	await _test_capuchin()
@@ -66,7 +67,7 @@ func _test_habits() -> void:
 		farthest = maxf(farthest, snake._trail[0].distance_to(snake._home))
 		moved = maxf(moved, snake._travelled)
 		for other in _animals():
-			if other is Lancehead and other.config.attack:
+			if other is Lancehead and other.is_in_group(Animal.DANGER_GROUP):
 				closest = minf(closest, _to_route(_flat(other._trail[0])))
 	var hidden := _animals().filter(func(animal: Animal) -> bool: return animal is Macaw and not animal.visible).size()
 	_check(hidden == 6, "na chuva, as aves se escondem (%d de 6)" % hidden)
@@ -127,7 +128,7 @@ func _test_places() -> void:
 			floating = maxf(floating, absf(animal.global_position.y - animal._ground(animal.global_position).y))
 			var at := _flat(animal.global_position)
 			_check(at.distance_to(CLEARING) > 12.0, "%s fica longe do ponto de partida (%.0f m)" % [animal.name, at.distance_to(CLEARING)])
-			if animal.config.attack:
+			if animal.is_in_group(Animal.DANGER_GROUP):
 				# Nem quem anda no meio da trilha nem quem pega um item leva bote.
 				var reach: float = animal.config.attack_distance + (Goliath.ROAM if animal is Goliath else 0.3)
 				_check(_to_route(at) > reach, "%s não alcança a trilha (%.1f m)" % [animal.name, _to_route(at)])
@@ -234,7 +235,7 @@ func _test_far_snake() -> void:
 	_check(snake._trail[0].distance_to(snake._home) < 1.2, "em paz, ela volta ao seu canto (%.1f m)" % snake._trail[0].distance_to(snake._home))
 
 
-## A caninana foge e nunca ataca, nem de quem encosta.
+## A caninana foge; quem a persegue e a alcança leva uma mordida, sem veneno.
 func _test_caninana() -> void:
 	var snake: Caninana = _fauna.get_node("Caninana1")
 	_player.health.revive()
@@ -244,11 +245,37 @@ func _test_caninana() -> void:
 	_check(snake.state == Lancehead.State.PROWLING, "de dia, a caninana passeia (estado %d)" % snake.state)
 	var fled := [0]
 	snake.fled.connect(func() -> void: fled[0] += 1)
-	await _stand_from(snake, 1.0)
+	await _stand_from(snake, 2.4)
 	var at := _place_of(snake)
 	await _wait(2.5)
 	_check(fled[0] > 0 and _place_of(snake).distance_to(at) > 1.0, "foge de quem chega perto (%.1f m)" % _place_of(snake).distance_to(at))
-	_check(_hurts == 0 and not snake.is_in_group(Animal.DANGER_GROUP), "e não fere")
+	_check(_hurts == 0 and not snake.is_in_group(Animal.DANGER_GROUP), "e não fere quem a deixa ir")
+	await _stand_from(snake, 0.9)
+	await _wait(3.0)
+	_check(_hurts == 1 and not _player.health.is_poisoned(), "alcançada, dá o bote uma vez, sem veneno (%d)" % _hurts)
+	_check(_player.health.value <= 75.0, "e a mordida tira um quarto da vida (%.0f)" % _player.health.value)
+	_player.health.revive()
+
+
+## Quem passa correndo de lado escapa; quem para ao alcance, não.
+func _test_strike_reach() -> void:
+	var snake: Lancehead = _fauna.get_node("Lancehead1")
+	var far := 0.0
+	var hits := 0
+	for turn in 3:
+		await _stand_from(snake, 60.0)
+		await _wait(1.0)
+		_player.health.revive()
+		_hurts = 0
+		await _stand_from(snake, 1.45)
+		for i in 60 * 3:
+			await physics_frame
+			if snake.state == Lancehead.State.STRIKING and absf(snake._strike_time - Lancehead.STRIKE_SECONDS) < 0.02:
+				far = maxf(far, _flat(snake._head_position()).distance_to(_flat(_player.global_position)))
+		hits += _hurts
+	_check(hits == 3, "a 1,45 m, o bote alcança (%d de 3)" % hits)
+	_check(far < 0.3, "e a boca chega mesmo à perna (%.2f m)" % far)
+	_player.health.revive()
 
 
 ## Libélulas e borboletas de dia, vaga-lumes à noite, ninguém na chuva.
@@ -301,7 +328,12 @@ func _test_macaw() -> void:
 	var macaw: Macaw = _fauna.get_node("Macaw3")
 	var first := macaw.perch
 	_hurts = 0
-	_player.global_position = macaw._ground(macaw._place + Vector3(2, 0, 0)) + Vector3.UP * 0.2
+	# O poleiro pode ter uma cobra por perto: chega pelo lado mais longe dela.
+	var from_danger := func(side: Vector3) -> float:
+		return get_nodes_in_group(Animal.DANGER_GROUP).map(func(other: Animal) -> float: return _place_of(other).distance_to(macaw._place + side)).min()
+	var sides := [Vector3(2, 0, 0), Vector3(-2, 0, 0), Vector3(0, 0, 2), Vector3(0, 0, -2)]
+	sides.sort_custom(func(a: Vector3, b: Vector3) -> bool: return from_danger.call(a) > from_danger.call(b))
+	_player.global_position = macaw._ground(macaw._place + sides[0]) + Vector3.UP * 0.2
 	await _wait(1.5)
 	_check(macaw.state == Macaw.State.FLYING, "a arara levanta voo (estado %d)" % macaw.state)
 	for i in 25 * 60:

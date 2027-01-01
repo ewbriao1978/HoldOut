@@ -380,6 +380,13 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Marcas:** `CampSpot` é um `Node3D` com um disco de vidro (`spot_glass.gdshader`) que pulsa. A pedido do Eduardo, só aparece na hora do uso: item escolhido na roda e até 2 m. Por isso deixou de ser um `Interactable`: quem recebe o E é o item escolhido, e `Building` decide quando mostrar, leva o jogador até lá e constrói. Substitui a correção de jogos salvos da T56.
 - **Limite:** no abrigo, só cabem uma fogueira e uma cama, nesses lugares.
 
+### T60. Botes que alcançam
+
+- **Motivo:** o Eduardo nunca levou um bote. A jararaca exigia ficar 1,2 s a menos de 1,05 m, e a cobra que se vê de dia, a caninana, só fugia.
+- **Como:** a jararaca avisa por 0,6 s e alcança 1,6 m: o corpo desliza com o bote, e não só o pescoço. A caninana morde quem a persegue e a alcança.
+- **Dano:** a picada tira 40 na hora e 40 pelo veneno; o total de 80 não mudou. A caninana tira 25.
+- **Limite:** quem segue a trilha continua fora do alcance. A caninana não entra no grupo `danger`: não impede de salvar.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
@@ -404,7 +411,7 @@ Os detalhes ficam no documento indicado. Os números são iniciais.
 | Cinco regiões, cada uma em sua cena; de 3 a 5 horas | Viável para uma pessoa e dentro da meta de FPS | [GDD](GDD.md#regiões) |
 | Cinco capítulos, um por região; a região 1 é só o começo. Confirmado depois da proposta de um jogo inteiro na região 1, que foi descartada | A jornada precisa de lugares diferentes | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#capítulos) |
 | Comunidade indígena fictícia; pessoas só no capítulo 5 | Respeito e solidão até o fim | [Narrativa](NARRATIVE_AND_GAMEPLAY.md#a-comunidade) |
-| Dia de 48 min; chuva de até 10 min, com aviso | Ritmo sem pressa nem espera | [Sistemas](GAMEPLAY_SYSTEMS.md#tempo-e-chuva) |
+| Dia de 40,8 min (era 48; 15% menor a pedido do Eduardo); chuva de até 10 min, com aviso | Ritmo sem pressa nem espera | [Sistemas](GAMEPLAY_SYSTEMS.md#tempo-e-chuva) |
 | Veneno quase mortal; sem outra punição ao morrer além do que juntou | Tensão sem punir duas vezes | [Sistemas](GAMEPLAY_SYSTEMS.md#morte-e-salvamento) |
 | Inventário por espaços, sem quilos e sem pausa | Entende-se de olhar | [Sistemas](GAMEPLAY_SYSTEMS.md#inventário) |
 | Cogumelos fictícios; pesca sim, caça não | Segurança e foco na observação | [Sistemas](GAMEPLAY_SYSTEMS.md#alimentos-e-plantas) |

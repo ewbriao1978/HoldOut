@@ -17,7 +17,11 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
 - Ao amanhecer, uma nova missão: subir ao mirante. Depois dela, a tela avisa que a versão termina ali.
 - Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
-- Lugares próprios no abrigo: a fogueira em um canto, a cama junto à parede. A marca é um vidro no chão que pulsa devagar: só aparece com o item escolhido na roda (isqueiro, galho ou folha) e a até 2 m. E leva Arthur até ali e constrói.
+- Cobras dão bote: a jararaca alcança 1,6 m e avisa por menos tempo; a picada tira 40 na hora e 40 pelo veneno. A caninana morde quem a persegue.
+- Dia e noite 15% mais curtos: 27,2 min de luz e 13,6 de noite.
+- Mais insetos: 36 bandos em vez de 24, e mais deles em cada bando.
+- O "mirante" passa a se chamar elevação do oeste nos objetivos.
+- Lugares próprios no abrigo: a fogueira em um canto, a cama junto à parede. A marca é um vidro no chão que pulsa devagar, redondo para a fogueira e retangular para a cama: só aparece com o item escolhido na roda (isqueiro, galho ou folha) e a até 2 m. E leva Arthur até ali e constrói.
 - Gesto de construir: ele põe galho por galho, ou folha por folha, com as duas mãos, e risca o isqueiro no fim. Antes, a mão girava no ar.
 - Gesto de largar: ele se abaixa e põe o item no chão.
 

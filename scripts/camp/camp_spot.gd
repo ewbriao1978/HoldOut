@@ -10,8 +10,9 @@ const GROUP := &"camp_spot"
 const BUILT_GROUP := &"built"
 ## Uma construção igual a esta distância dispensa o lugar, em metros.
 const AROUND := 5.0
-## Folga da marca em volta da construção, em metros.
+## Folga da marca em volta da fogueira, e cantos da placa da cama, em metros.
 const MARGIN := 0.16
+const CORNER := 0.1
 const FADE_SECONDS := 0.5
 
 @export var kind: Buildable
@@ -26,7 +27,12 @@ var _strength := 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	var size := Vector2(kind.size.x, kind.size.z) + Vector2.ONE * MARGIN * 2.0
+	# A da fogueira é redonda; a da cama, retangular e do tamanho dela.
+	var size := Vector2(kind.size.x, kind.size.z)
+	if kind.needs_fire:
+		size += Vector2.ONE * MARGIN * 2.0
+	else:
+		_glass.set_instance_shader_parameter(&"corner", CORNER)
 	_glass.scale = Vector3(size.x, 1.0, size.y)
 	_glass.set_instance_shader_parameter(&"radii", size / 2.0)
 	_glass.visible = false

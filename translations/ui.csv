@@ -164,8 +164,10 @@ OBJECTIVE_MAKE_CAMPFIRE_DESCRIPTION,"Preciso de 3 galhos secos, do isqueiro e de
 OBJECTIVE_SPEND_FIRST_NIGHT,Passar a noite no abrigo,Spend the night at the shelter
 OBJECTIVE_SPEND_FIRST_NIGHT_DESCRIPTION,"Com 4 folhas de palmeira secas, faço a cama: escolho a folha na roda, chego perto da parede do abrigo e aperto [E]. Depois, [E] na cama para dormir.","With 4 dry palm leaves I make the bed: I choose a leaf on the wheel, go near the shelter wall and press [E]. Then [E] at the bed to sleep."
 OBJECTIVE_END,Fim desta versão,End of this version
-OBJECTIVE_END_DESCRIPTION,"Você sobreviveu à primeira noite e viu a floresta do alto. A jornada de Arthur até Emanuelle continua no próximo capítulo.","You survived the first night and saw the forest from above. Arthur's journey to Emanuelle continues in the next chapter."
-OBJECTIVE_REACH_LOOKOUT,Subir ao mirante,Climb to the lookout
-OBJECTIVE_REACH_LOOKOUT_DESCRIPTION,"Ninguém veio me buscar. Do alto do morro posso entender onde estou. Ele fica a oeste, acima do lugar da queda.","Nobody came for me. From the top of the hill I can work out where I am. It lies to the west, above the crash site."
+OBJECTIVE_END_DESCRIPTION,"Você sobreviveu à primeira noite e subiu para ver mais longe. A jornada de Arthur até Emanuelle continua no próximo capítulo.","You survived the first night and climbed to see farther. Arthur's journey to Emanuelle continues in the next chapter."
+OBJECTIVE_REACH_LOOKOUT,Subir à elevação do oeste,Climb the rise to the west
+OBJECTIVE_REACH_LOOKOUT_DESCRIPTION,"Ninguém veio me buscar. Há uma pequena elevação a oeste, acima do lugar da queda. De lá, talvez eu veja mais longe.","Nobody came for me. There is a small rise to the west, above the crash site. From there I might see farther."
 HUD_NEW_OBJECTIVE,Nova missão:,New mission:
 NOTICE_USE_SPOT,"Dentro do abrigo há um lugar melhor para isso, perto da parede.","Inside the shelter there is a better place for this, near the wall."
+NOTICE_CANINANA_BITE,"Mordida de caninana! Dói muito, mas não tem veneno","Caninana bite! It hurts a lot, but there is no venom"
+CAUSE_CANINANA,Causa: mordida de caninana,Cause: caninana bite
