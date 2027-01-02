@@ -254,10 +254,10 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 | Acontecimento | Signal | Fato | Depois da morte |
 |---|---|---|---|
-| Chegar a um lugar do grupo `discovery` | `body_entered` | `found_stream`, `found_lookout`, `found_shelter`, `found_crevice` | Fica |
+| Chegar a um lugar do grupo `discovery` | `body_entered` | `found_stream`, `found_lookout`, `found_shelter`, `found_spring_crevice` | Fica |
 | Ver o avião de busca passar | `SearchPlane` chama `learn()` | `saw_plane` | Fica |
 | Examinar uma pista (`Clue`) | `Player.examined` | `inspected_first_cut` | Fica |
-| Entrar com a tocha acesa em um `DarkPlace` | `DarkPlace.crossed` | `crossed_passage` | Fica |
+| Entrar com a tocha acesa em um `DarkPlace` | `DarkPlace.crossed` | `crossed_dark_passage` | Fica |
 | Examinar o rádio | `Player.searched` | `inspected_radio` | Fica |
 | Revistar a mala ou o casaco | `Player.searched` | `searched_suitcase`, `searched_pilot_coat` | Volta |
 | Beber com a mão ou da garrafa | `Drinking.gulped`, `Player.consumed` | `drank_water` | Volta |

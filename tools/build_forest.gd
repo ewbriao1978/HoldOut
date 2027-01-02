@@ -43,6 +43,8 @@ func _initialize() -> void:
 	_trail = Terrain._smooth(Terrain.TRAIL)
 	var terrain := (load("res://assets/terrain/terrain.scn") as PackedScene).instantiate()
 	_heights = (terrain.get_node("Ground/Collision") as CollisionShape3D).shape.map_data
+	for index: int in terrain.get_meta(&"wild_heights"):
+		_heights[index] = terrain.get_meta(&"wild_heights")[index]
 	terrain.free()
 
 	_scene.name = "Forest"
@@ -209,6 +211,11 @@ func _plant(label: String, model: String, count: int, gap: float, chance: Callab
 	var colors := _tints(places.size(), tint, variation)
 	var greens := _tints(places.size(), Color.WHITE, 0.22)
 	var far_from := FAR_START - TREE_BLOCK * 0.75
+	for i in range(places.size() - 1, -1, -1):
+		if _in_crevice(places[i].origin):
+			places.remove_at(i)
+			colors.remove_at(i)
+			greens.remove_at(i)
 	_blocks(label + "Wood", _mesh(source, "Wood"), "trunk_near", places, colors, TREE_BLOCK, 0.0, NEAR_END + 22.0, true)
 	_blocks(label + "Leaves", _mesh(source, "Leaves"), foliage + "_near", places, greens, TREE_BLOCK, 0.0, NEAR_END + 22.0, true)
 	_blocks(label + "WoodFar", _mesh(source, "WoodFar"), "trunk_far", places, colors, TREE_BLOCK, far_from, 0.0, false)
@@ -237,14 +244,20 @@ func _scatter(label: String, model: String, count: int, chance: Callable, sizes:
 
 	var source := (load(MODELS % model) as PackedScene).instantiate()
 	var greens := _tints(places.size(), Color.WHITE, 0.25)
-	# Dentro da fenda não há luz para planta nenhuma.
+	# Dentro da fenda não há luz para planta nenhuma. Tira depois do sorteio,
+	# para o resto da mata não mudar.
 	for i in range(places.size() - 1, -1, -1):
 		var at := places[i].origin
-		if absf(at.x - Terrain.CREVICE.x) < 4.0 and at.z < Terrain.CREVICE.y + 1.0:
+		if _in_crevice(at):
 			places.remove_at(i)
 			greens.remove_at(i)
 	_blocks(label, _mesh(source, "Leaves"), material, places, greens, PLANT_BLOCK, 0.0, seen_until + 10.0, false)
 	source.free()
+
+
+## Na passagem e no chão que ela mudou.
+func _in_crevice(at: Vector3) -> bool:
+	return absf(at.x - Terrain.CREVICE.x) < 4.2 and at.z < Terrain.CREVICE.y + 3.0
 
 
 func _is_crowded(p: Vector2, gap: float) -> bool:

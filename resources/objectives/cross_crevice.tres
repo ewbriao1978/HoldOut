@@ -10,4 +10,4 @@ priority = 110
 title_key = "OBJECTIVE_CROSS_CREVICE"
 description_key = "OBJECTIVE_CROSS_CREVICE_DESCRIPTION"
 after = Array[StringName]([&"make_torch"])
-goal_facts = Array[StringName]([&"crossed_passage"])
+goal_facts = Array[StringName]([&"crossed_dark_passage"])

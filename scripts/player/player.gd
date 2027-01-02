@@ -217,6 +217,11 @@ func stand_up() -> void:
 	posture.rise(_body.basis)
 
 
+## Ergue o olhar aos poucos até esta inclinação; não o abaixa.
+func raise_view(pitch: float, step: float) -> void:
+	_camera_rig.pitch = maxf(_camera_rig.pitch, move_toward(_camera_rig.pitch, pitch, step))
+
+
 ## Direção da câmera, na horizontal.
 func view_direction() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, _camera_rig.yaw)

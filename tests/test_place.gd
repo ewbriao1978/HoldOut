@@ -179,7 +179,8 @@ func _test_crash_site() -> void:
 		for mesh: MeshInstance3D in piece.find_children("*", "MeshInstance3D"):
 			for surface in mesh.mesh.get_surface_count():
 				var points: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-				for i in range(0, points.size(), 5):
+				# Nas malhas pequenas, todos os pontos: a ordem deles pode mudar.
+				for i in range(0, points.size(), 5 if points.size() > 4000 else 1):
 					var at := mesh.global_transform * points[i]
 					gap = minf(gap, at.y - _ground_hit(_flat(at), "Ground").position.y)
 		lowest = minf(lowest, gap)

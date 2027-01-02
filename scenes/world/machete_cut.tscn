@@ -7,7 +7,7 @@
 
 [node name="Mark" type="Decal" parent="."]
 rotation = Vector3(1.5707964, 0, 0)
-size = Vector3(0.5, 1.6, 0.6)
+size = Vector3(0.46, 0.44, 0.56)
 texture_albedo = ExtResource("cut")
 texture_normal = ExtResource("relief")
 normal_fade = 0.3

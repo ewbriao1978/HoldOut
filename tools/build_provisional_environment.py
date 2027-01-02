@@ -67,7 +67,9 @@ def tube(builder, path, radius_at, sides, uv_scale=(2, 0.5)):
         rows.append(row)
     for a, b in zip(rows, rows[1:]):
         for k in range(sides):
-            builder.faces.append((a[k + 1], a[k], b[k], b[k + 1]))
+            # Nesta ordem, a face olha para fora. Ao contrário, o Godot só
+            # desenha o lado de dentro, e o tronco parece oco.
+            builder.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
 
 
 def branch(builder, start, direction, length, radius, rng, droop=0.0, steps=6):

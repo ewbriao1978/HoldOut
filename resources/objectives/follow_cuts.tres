@@ -10,4 +10,4 @@ priority = 90
 title_key = "OBJECTIVE_FOLLOW_CUTS"
 description_key = "OBJECTIVE_FOLLOW_CUTS_DESCRIPTION"
 after = Array[StringName]([&"inspect_first_cut"])
-goal_facts = Array[StringName]([&"found_crevice"])
+goal_facts = Array[StringName]([&"found_spring_crevice"])

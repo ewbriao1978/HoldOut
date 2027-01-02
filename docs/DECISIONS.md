@@ -389,13 +389,15 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T61. O avião passa no mundo, e não em uma cena
 
-- **Motivo:** mostrar que ninguém virá sem tirar o controle do jogador.
-- **Como:** `SearchPlane` voa por 17 s ao sul quando Arthur está na elevação e o objetivo está ativo. No fim, ensina o fato `saw_plane`, que conclui a subida. Quem já tinha subido em um jogo antigo volta e vê o avião.
+- **Motivo:** mostrar que ninguém virá sem tirar o controle do jogador. Todo jogador que se vira para a clareira precisa ver o avião.
+- **Como:** `SearchPlane` passa devagar, em 34 s, pelo vão de céu sobre a clareira do acidente, alinhado com o lugar de onde Arthur olha. Virado para lá, a vista sobe sozinha até o céu. Se ele não olhar, o avião volta. Visto por 1,5 s, ensina o fato `saw_plane`, que conclui a subida.
+- **Sem tremer:** move-se em `_process`, a cada quadro da tela, com a interpolação da física desligada. As hélices são discos, porque pás girando a 60 quadros cintilam.
+- **Medido:** de dez pontos da elevação, o avião aparece no vão.
 
 ### T62. Cortes de facão como decalques
 
 - **Motivo:** marcar árvores que já existem, sem modelo novo para cada uma.
-- **Como:** sete `Decal` em troncos da floresta, a 10 a 16 m um do outro. Só o primeiro se examina.
+- **Como:** sete `Decal` em troncos da floresta, a 10 a 15 m um do outro. Sobem o igarapé, da elevação à nascente. Só o primeiro se examina.
 - **Limite:** a posição vale para a floresta atual. Refeita com outro sorteio, `test_second_mission.gd` avisa.
 
 ### T63. Tocha com algo seco, e não com tecido
@@ -405,8 +407,15 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 ### T64. Fenda: rasgo no terreno e um modelo por cima
 
-- **Como:** `build_terrain.gd` abre o rasgo, e `crevice.glb` traz as paredes, o teto e a colisão. O lado de dentro usa um material que a névoa não clareia; sem isso, o escuro parecia cinza.
-- **Limite:** refazer a floresta para tirar as plantas dali mudou 10 das 2.319 árvores de lugar.
+- **Lugar:** junto da nascente, no canto noroeste, a 78 m do abrigo. Antes ficava ao lado dele, e o Eduardo pediu que fosse longe. Há galhos e uma folha seca por perto, para a fogueira e a tocha.
+- **Como:** `build_terrain.gd` abre o rasgo, e `crevice.glb` traz as paredes, o teto e a colisão.
+- **Escuro gradual:** `crevice_dark.gdshader` é um véu sobre a pedra que engrossa da boca para o fundo e se abre perto da câmera. Um preto só parecia um buraco recortado.
+- **Floresta igual:** ela é sorteada com as alturas de antes do rasgo, e depois se tiram as plantas da passagem. Mudar a fenda de lugar não muda mais as árvores.
+
+### T65. Troncos do lado certo
+
+- **Problema:** `tube()`, que faz troncos, galhos e cipós, montava as faces ao contrário desde a Fase 6B. O Godot só desenhava o lado de dentro: de perto, as árvores pareciam tubos ocos, e os cortes apareciam no fundo. As cobras tinham o mesmo erro.
+- **Como:** a ordem das faces foi corrigida e os modelos, refeitos. `test_second_mission.gd` confere o volume de cada tronco, que fica negativo se ele estiver do avesso.
 
 ## Aprovadas em 30/12/2026
 

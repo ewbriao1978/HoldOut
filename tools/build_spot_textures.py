@@ -21,13 +21,14 @@ depth = np.zeros((N, N))
 for middle, half, size in ((-0.34, 0.25, 0.82), (0.34, 0.21, 0.72)):
     # Talho inclinado: reto em cima, onde a lâmina entrou, e lascado embaixo.
     across = y - middle - 0.38 * x
-    edge = half * np.clip(1 - (np.abs(x) / size) ** 2.6, 0, 1) * (0.9 + 0.35 * (noise(7, 60) - 0.5))
+    edge = half * np.clip(1 - (np.abs(x) / size) ** 2.6, 0, 1) * (0.96 + 0.16 * (noise(4, 40) - 0.5))
     cut = np.clip((edge - np.abs(across)) / 0.035, 0, 1)
     depth = np.maximum(depth, cut * np.clip(1.0 - (across + half) / (2.3 * half), 0.15, 1))
-grain = 0.72 + 0.34 * noise(5, 70) + 0.1 * noise(2, 30)
+# Fibras finas ao longo do tronco e manchas: o corte é antigo, já escureceu.
+grain = 0.62 + 0.24 * noise(3, 90) + 0.2 * noise(40, 50) + 0.1 * noise(2, 30)
 fresh = np.clip(depth / 0.15, 0, 1)
-shadow = 1 - 0.5 * np.clip((depth - 0.78) / 0.22, 0, 1)
-tone = (grain * shadow)[..., None] * np.array([226, 176, 104])
+shadow = (1 - 0.5 * np.clip((depth - 0.78) / 0.22, 0, 1)) * (0.45 + 0.55 * np.clip(depth / 0.4, 0, 1))
+tone = (grain * shadow)[..., None] * np.array([205, 163, 112])
 alpha = Image.fromarray((fresh * 250).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9))
 rgba = np.dstack([np.clip(tone, 0, 255).astype(np.uint8), np.asarray(alpha)])
 Image.fromarray(rgba, "RGBA").save("assets/textures/environment/machete_cut.png")

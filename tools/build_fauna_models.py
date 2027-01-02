@@ -156,7 +156,7 @@ def snake(name, keys=None):
                 z += 0.0016 * math.sin((y - 0.010) / 0.024 * math.pi) * (abs(c) > 0.3)
             row.append(skin.add((x, -y, z), (k / sides, y / SNAKE_LENGTH), None, (1, 1, 1), weights(y)))
         rows.append(row)
-    grid_faces(skin, rows, flip=True)
+    grid_faces(skin, rows)
 
     # Mandíbula: casca rasa por baixo da cabeça.
     rows = []
@@ -164,7 +164,7 @@ def snake(name, keys=None):
         y = 0.003 + 0.044 * i / 11
         half = snake_profile(y, keys)[0] * 0.95
         rows.append([skin.add((half * math.cos(a), -y, -0.0024 + math.sin(a) * 0.0070 * min(1, 0.4 + i / 4)), (0.02 + 0.02 * k, y / SNAKE_LENGTH + 0.1), None, (1, 1, 1), {"Jaw": 1.0}) for k, a in enumerate([math.pi + math.pi * k / 10 for k in range(11)])])
-    grid_faces(skin, rows, flip=True)
+    grid_faces(skin, rows)
 
     # Boca por dentro, presas, olhos e a fosseta loreal.
     detail = SkinnedBuilder()

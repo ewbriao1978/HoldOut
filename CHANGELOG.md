@@ -16,7 +16,9 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Objetivos do casaco (onde está o isqueiro), da fogueira e da primeira noite no abrigo, com o material e os comandos.
 - Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
 - Ao amanhecer, uma nova missão: subir à elevação do oeste.
-- Segunda missão, "Alguém passou aqui", parte 2A: um avião de busca passa longe e some; o segundo pedaço da carta de Emanuelle; sete cortes de facão até o paredão; e uma fenda escura ao lado do abrigo, com duas aranhas-golias. Ao entrar nela com fogo, a versão termina.
+- Segunda missão, "Alguém passou aqui", parte 2A: um avião de busca passa longe e some; o segundo pedaço da carta de Emanuelle; sete cortes de facão igarapé acima; e uma fenda escura junto da nascente, longe do abrigo, com duas aranhas-golias. Ao entrar nela com fogo, a versão termina.
+- Avião de busca bimotor, com pintura própria: passa devagar sobre a clareira do acidente e volta se Arthur não olhar.
+- Árvores, galhos, cipós e cobras desenhados do lado certo. Antes, só o lado de dentro aparecia, e os troncos pareciam ocos.
 - Tocha: um galho e algo seco, junto da fogueira acesa. Dura 4 minutos, ilumina e afasta cobras e aranhas; a chuva a apaga.
 - Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
 - Cobras dão bote: a jararaca alcança 1,6 m e avisa por menos tempo; a picada tira 40 na hora e 40 pelo veneno. A caninana morde quem a persegue.

@@ -142,7 +142,7 @@ func _test_out_of_order(objectives: Array[Objective]) -> void:
 		manager.record(&"took_backpack")
 		manager.record(&"searched_pilot_coat")
 		manager.record(&"built_torch")
-		for known: StringName in [&"saw_plane", &"inspected_first_cut", &"found_crevice", &"crossed_passage"]:
+		for known: StringName in [&"saw_plane", &"inspected_first_cut", &"found_spring_crevice", &"crossed_dark_passage"]:
 			manager.learn(known)
 		for fact: StringName in order:
 			if fact == &"searched_suitcase":

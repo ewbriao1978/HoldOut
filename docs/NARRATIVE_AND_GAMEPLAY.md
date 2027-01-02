@@ -112,7 +112,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 - As roupas da mala, espalhadas pela trilha, levam ao igarapé e ao abrigo. O abrigo já existe, sob o paredão: Arthur o encontra, não o constrói.
 - A ordem não prende: o que ele fizer antes da hora também vale.
 - A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida à elevação do oeste (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Seguem-se a árvore marcada (`inspect_first_cut`), os cortes (`follow_cuts`), a tocha (`make_torch`) e a fenda (`cross_crevice`). Por enquanto, a versão termina ali, e a tela avisa.
-- Os cortes de facão saem da elevação, atravessam o igarapé e chegam à fenda, ao lado do abrigo.
+- Os cortes de facão saem da elevação, sobem o igarapé e chegam à fenda, junto da nascente.
 
 ## Dificuldade crescente
 
@@ -133,9 +133,9 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 | Passo | O que o jogador faz | O que há de novo |
 |---|---|---|
 | 1. O avião | Sobe à elevação, vê o avião sumir e lê o pedaço da carta | Cena curta, sem perder o controle |
-| 2. O primeiro corte | Examina a árvore marcada; o corte aponta para o paredão | Cortes de facão como pistas |
+| 2. O primeiro corte | Examina a árvore marcada; o corte aponta igarapé acima | Cortes de facão como pistas |
 | 3. Preparar a partida | Enche a garrafa, leva comida e faz uma tocha | Tocha |
-| 4. A fenda | Acha a passagem atrás do abrigo; é escura e tem golias, que recuam do fogo | Passagem para a região 2 |
+| 4. A fenda | Acha a passagem junto da nascente; é escura e tem golias, que recuam do fogo | Passagem para a região 2 |
 | 5. Seguir os cortes | De um corte não se vê o próximo; entre eles, sons e galhos quebrados confirmam o rumo | Região 2, mais fechada |
 | 6. A segunda noite | Antes de escurecer, escolhe o lugar e faz cobertura, fogueira e cama | Cobertura de folhas |
 | 7. O gancho | De manhã, acha uma pegada fresca e um galho cortado ainda verde | Alguém esteve ali há pouco |
@@ -144,7 +144,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 **Ordem de produção:** 2A, no mapa atual: passos 1 a 3 e a entrada da fenda. 2B, na região 2: o resto da fenda e os passos 5 a 7.
 
-**No jogo, a tocha vem depois dos cortes:** a fenda fica ao lado do abrigo, onde está a fogueira. Arthur segue os cortes, acha a fenda escura demais e só então faz a tocha. A ordem é: avião, primeiro corte, sete cortes até o paredão, tocha, fenda. O pedaço da carta está no chão, junto da primeira árvore marcada.
+**No jogo, a tocha vem depois dos cortes:** a fenda fica longe do abrigo, junto da nascente do igarapé. Arthur segue os cortes, acha a fenda escura demais, acende uma fogueira por perto e só então faz a tocha. A ordem é: avião, primeiro corte, sete cortes igarapé acima, tocha, fenda. O pedaço da carta está no chão, junto da primeira árvore marcada.
 
 A dificuldade vem da distância e do preparo, e não de tirar mais vida. A cobertura e a região 2 ainda não existem; a fenda é fechada no fim.
 

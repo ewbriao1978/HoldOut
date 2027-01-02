@@ -3,14 +3,27 @@
 [ext_resource type="Script" path="res://scripts/world/search_plane.gd" id="script"]
 [ext_resource type="PackedScene" path="res://assets/models/crash/search_plane.glb" id="model"]
 [ext_resource type="AudioStream" path="res://assets/audio/camp/plane.wav" id="motor"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/search_plane.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/propeller.png" id="propeller"]
 
 [sub_resource type="StandardMaterial3D" id="Hull"]
-shading_mode = 0
-albedo_color = Color(0.2, 0.23, 0.26, 1)
+albedo_color = Color(0.74, 0.76, 0.78, 1)
+albedo_texture = ExtResource("paint")
+roughness = 0.42
+metallic_specular = 0.5
+texture_filter = 5
 disable_fog = true
+
+[sub_resource type="StandardMaterial3D" id="Disc"]
+transparency = 1
 cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("propeller")
+texture_filter = 5
+disable_fog = true
 
 [node name="SearchPlane" type="Node3D"]
+physics_interpolation_mode = 2
 script = ExtResource("script")
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -19,11 +32,14 @@ script = ExtResource("script")
 material_override = SubResource("Hull")
 cast_shadow = 0
 
+[node name="Propellers" parent="Model" index="1"]
+material_override = SubResource("Disc")
+cast_shadow = 0
+
 [node name="Sound" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("motor")
-unit_size = 70.0
-max_distance = 600.0
+unit_size = 50.0
+max_distance = 700.0
 attenuation_filter_cutoff_hz = 1800.0
-doppler_tracking = 2
 
 [editable path="Model"]

@@ -6,8 +6,8 @@ const OPEN := Vector2(-47, 44)
 const SHELTER := Vector2(11.4, -65.4)
 const STREAM := Vector2(-9, 21)
 const LOOKOUT := Vector2(-54, 0)
-const CREVICE := Vector2(5, -67.3)
-const INSIDE := Vector2(5.2, -74)
+const CREVICE := Vector2(-66, -67.3)
+const INSIDE := Vector2(-65.8, -74.5)
 const NONE := Vector2(-20, 10)
 
 var _failures := 0
@@ -179,6 +179,7 @@ func _test_second_mission() -> void:
 	var plane: SearchPlane = _main.get_node("SearchPlane")
 	await _place(LOOKOUT)
 	_check(plane.is_flying() and plane.visible and _changes.is_empty(), "na elevação, o avião aparece ao longe")
+	(_player.get_node("CameraRig") as CameraRig).yaw = atan2(-(plane.opening.x - LOOKOUT.x), -(plane.opening.y - LOOKOUT.y))
 	await _wait(plane.seconds + 0.5)
 	_check(not plane.visible and _changes == ["inspect_first_cut ACTIVE", "reach_lookout COMPLETED"], "ele some, e o próximo passo é a árvore marcada (%s)" % ", ".join(_changes))
 	var clue: Clue = _main.get_node("FirstArea/Cuts/Cut1/Clue")
@@ -190,7 +191,7 @@ func _test_second_mission() -> void:
 	await _place(CREVICE)
 	_check(_shown().back() == "Fazer uma tocha", "na boca da fenda, falta a tocha (%s)" % ", ".join(_shown()))
 	await _place(INSIDE)
-	_check(not _manager.knows(&"crossed_passage"), "entrar no escuro não conclui")
+	_check(not _manager.knows(&"crossed_dark_passage"), "entrar no escuro não conclui")
 	_bag.clear()
 	for id: String in ["lighter", "money", "dry_branch"]:
 		_bag.add(ItemData.by_id(id))
@@ -201,7 +202,7 @@ func _test_second_mission() -> void:
 	await _wait(_player.building.torch.seconds + 0.5)
 	_check(_manager.has_fact(&"built_torch") and _player.torch.is_lit and _shown().back() == "Entrar na fenda", "junto do fogo, as notas e um galho viram uma tocha acesa (%s)" % ", ".join(_shown()))
 	await _place(INSIDE)
-	_check(_manager.knows(&"crossed_passage"), "com a tocha acesa, ele passa")
+	_check(_manager.knows(&"crossed_dark_passage"), "com a tocha acesa, ele passa")
 	_camp.clear()
 
 

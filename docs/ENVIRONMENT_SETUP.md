@@ -95,6 +95,8 @@ blender --background --python tools/build_forest_models.py
 blender --background --python tools/build_crash_models.py
 blender --background --python tools/build_camp_models.py
 python3 tools/build_camp_sounds.py  # requer numpy
+python3 tools/build_spot_textures.py  # cortes de facão; requer numpy e Pillow
+python3 tools/build_plane_texture.py  # avião de busca; requer numpy e Pillow
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
 godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno

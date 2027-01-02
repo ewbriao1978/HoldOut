@@ -4,8 +4,9 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 60 --path . --script res://tests/test_second_mission.gd
 
 const LOOKOUT := Vector2(-54, 0)
-const MOUTH := Vector2(5, -67.3)
-const INSIDE := Vector2(5.3, -75.5)
+const SHELTER := Vector2(12, -62)
+const MOUTH := Vector2(-66, -67.3)
+const INSIDE := Vector2(-65.7, -75.5)
 const OPEN := Vector2(-47, 44)
 ## Do tronco marcado, quantos metros andar, no máximo, até ver o próximo.
 const SEARCH := 9.0
@@ -29,8 +30,13 @@ func _run() -> void:
 	_player.notice.connect(func(key: String) -> void: _notices.append(key))
 	_rain(0.0)
 	await _wait(0.5)
+	_test_trunks()
 	_test_cuts()
+	await _test_plane()
 	await _test_walk()
+	# O caminho até aqui leva minutos de jogo, e pode ter começado a chover.
+	_rain(0.0)
+	await _wait(0.5)
 	await _test_making()
 	await _test_burning()
 	await _test_crevice()
@@ -40,6 +46,49 @@ func _run() -> void:
 	OS.delay_msec(100)
 	await process_frame
 	quit(0 if _failures == 0 else 1)
+
+
+## As faces dos troncos olham para fora. Ao contrário, pareciam tubos ocos.
+func _test_trunks() -> void:
+	var hollow: Array[String] = []
+	for model: String in ["angelim", "tall_tree_a", "tall_tree_b", "slender_tree", "acai_tall", "paxiuba"]:
+		var source := (load("res://assets/models/environment/%s.glb" % model) as PackedScene).instantiate()
+		for part: String in ["Wood", "WoodFar"]:
+			var mesh := (source.find_child(part) as MeshInstance3D).mesh
+			var middle := mesh.get_aabb().get_center()
+			var faces := mesh.get_faces()
+			var volume := 0.0
+			for i in range(0, faces.size(), 3):
+				volume += (faces[i] - middle).dot((faces[i + 2] - middle).cross(faces[i + 1] - middle))
+			if volume <= 0.0:
+				hollow.append("%s/%s" % [model, part])
+		source.free()
+	_check(hollow.is_empty(), "nenhum tronco está virado do avesso %s" % [hollow])
+
+
+## Quem não olha para a clareira ouve o avião dar outra volta; quem olha o vê.
+func _test_plane() -> void:
+	var plane: SearchPlane = _main.get_node("SearchPlane")
+	var manager: ObjectiveManager = _main.get_node("ObjectiveManager")
+	var rig: CameraRig = _player.get_node("CameraRig")
+	_main.get_node("FirstArea/Fauna").process_mode = Node.PROCESS_MODE_DISABLED
+	for fact: StringName in [&"took_backpack", &"searched_suitcase", &"searched_pilot_coat", &"built_campfire", &"slept_in_shelter", &"found_shelter", &"found_stream"]:
+		manager.record(fact)
+	await _place(LOOKOUT)
+	rig.yaw = 0.0
+	rig.pitch = -0.2
+	await _wait(plane.seconds + 1.0)
+	_check(not manager.knows(&"saw_plane") and rig.pitch < 0.0 and "NOTICE_PLANE_MISSED" in _notices, "de costas para a clareira, a cena não se perde: o avião vai voltar")
+	await _wait(SearchPlane.PAUSE)
+	_check(plane.is_flying(), "e volta")
+	# Só vira para a clareira; quem ergue a vista é o jogo.
+	rig.yaw = atan2(-(plane.opening.x - LOOKOUT.x), -(plane.opening.y - LOOKOUT.y))
+	await _wait(plane.seconds * 0.5)
+	_check(plane.is_looked_at() and rig.pitch > 0.3, "virado para a clareira, a vista sobe e o avião está na tela")
+	await _wait(plane.seconds * 0.5)
+	_check(manager.knows(&"saw_plane") and not plane.visible, "visto o avião, a missão segue")
+	_main.get_node("FirstArea/Fauna").process_mode = Node.PROCESS_MODE_INHERIT
+	_check(MOUTH.distance_to(SHELTER) > 70.0, "a fenda fica longe do abrigo (%.0f m)" % MOUTH.distance_to(SHELTER))
 
 
 ## Cada corte está em um tronco e se vê andando um pouco a partir do anterior.
@@ -162,9 +211,9 @@ func _test_crevice() -> void:
 	await _wait(1.0)
 	_player.torch.light()
 	var before := _player.health.value
-	await _place(Vector2(5.2, -75.2), 4.0)
+	await _place(Vector2(-65.8, -75.2), 4.0)
 	_check(spiders.all(func(spider: Goliath) -> bool: return spider.state in [Goliath.State.HIDING, Goliath.State.FLEEING]), "com a tocha, as aranhas se escondem")
-	_check(_player.health.value >= before and (_main.get_node("ObjectiveManager") as ObjectiveManager).knows(&"crossed_passage"), "ele passa sem ser mordido")
+	_check(_player.health.value >= before and (_main.get_node("ObjectiveManager") as ObjectiveManager).knows(&"crossed_dark_passage"), "ele passa sem ser mordido")
 	var bottom := _ray(_player.global_position + Vector3.UP, _player.global_position + Vector3(0.3, 1, -8))
 	_check(not bottom.is_empty(), "por enquanto, a passagem é fechada no fim")
 	_player.torch.put_out()

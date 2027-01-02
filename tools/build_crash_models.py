@@ -758,25 +758,25 @@ def shelter():
 
 def crevice():
     """Passagem estreita no paredão: entra em -Y e termina no escuro, em +Y."""
-    # Deep é o lado de dentro, com um material que a névoa do dia não clareia.
-    rock, deep, colliders = MeshBuilder(), MeshBuilder(), []
+    # Deep é o lado de dentro: o material dele escurece aos poucos para o fundo.
+    rock, deep, roots, colliders = MeshBuilder(), MeshBuilder(), MeshBuilder(), []
     grey = Vector((0.80, 0.79, 0.76))
     length, rings = 8.0, 22
     # Meia largura e altura da boca; o alto se fecha em ponta, como duas lajes encostadas.
-    outline = [(-1.0, -0.3), (-1.02, 0.5), (-0.95, 1.2), (-0.78, 1.9), (-0.5, 2.6), (-0.12, 3.1),
-               (0.2, 3.05), (0.5, 2.5), (0.72, 1.8), (0.9, 1.1), (1.0, 0.45), (1.02, -0.3)]
+    outline = [(-1.25, -0.3), (-1.12, 0.3), (-1.05, 0.9), (-1.12, 1.4), (-0.92, 1.9), (-0.62, 2.35), (-0.5, 2.9), (-0.1, 3.5),
+               (0.18, 3.3), (0.32, 2.75), (0.66, 2.4), (0.82, 1.8), (1.08, 1.3), (1.02, 0.7), (1.2, 0.3), (1.35, -0.3)]
 
     def center(t):
         return 0.55 * math.sin(t * 2.6) * t
 
     def rough(p, much=1.0):
         q = p * 0.8 + Vector((41, 7, 3))
-        return Vector([noise.noise(q + Vector((k * 19, 0, 0))) * 0.22 + noise.noise(q * 3.3 + Vector((k * 11, 0, 0))) * 0.08 for k in range(3)]) * much
+        return Vector([noise.noise(q + Vector((k * 19, 0, 0))) * 0.3 + noise.noise(q * 3.3 + Vector((k * 11, 0, 0))) * 0.13 for k in range(3)]) * much
 
     def shade_at(p, t):
         # Lá dentro, a pedra escurece: a luz do dia não chega.
         moss = max(0, min(1, 0.5 - t * 3 + noise.noise(p * 1.6))) * 0.6
-        return tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), moss) * (1 - 0.45 * min(1, t * 1.5)))
+        return tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), moss) * (1 - 0.3 * min(1, t * 1.5)))
 
     tunnel = []
     for i in range(rings + 1):
@@ -799,7 +799,10 @@ def crevice():
         row = []
         for k in range(7):
             p = Vector((center(t) + (k / 3 - 1) * 1.15, t * length, 0))
-            p.z = -0.12 + 0.15 * min(1, t * 6) + noise.noise(p * 1.7) * 0.03
+            # A borda de fora some torta sob a terra e as folhas.
+            edge = max(0, 1 - i / 3)
+            p.y -= edge * (0.3 + 0.7 * noise.noise(Vector((p.x * 1.3, 4, 0))))
+            p.z = 0.03 - 0.1 * edge + noise.noise(p * 1.7) * (0.03 + 0.1 * edge)
             row.append(deep.add(p, (0, 0), None, shade_at(p, t)))
         floor.append(row)
     for a, b in zip(floor, floor[1:]):
@@ -821,6 +824,33 @@ def crevice():
     for a, b in zip(rows, rows[1:]):
         for k in range(len(mouth) - 1):
             rock.faces.append((a[k], b[k], b[k + 1], a[k + 1]))
+    # Pedras caídas dos dois lados da boca, com musgo em cima.
+    rng = random.Random(6)
+    for x, y, size in ((-1.75, -0.5, 0.55), (-2.35, -0.9, 0.34), (1.95, -0.45, 0.7), (1.5, -0.95, 0.26), (2.8, -0.8, 0.4), (-1.35, -1.15, 0.18), (1.25, 1.6, 0.2), (-1.0, 3.1, 0.24)):
+        middle, ids = Vector((x, y, size * 0.3)), []
+        for i in range(9):
+            a = math.pi * i / 8
+            row = []
+            for k in range(12):
+                b = math.tau * k / 12
+                way = Vector((math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a)))
+                p = middle + Vector((way.x * size, way.y * size * 0.8, way.z * size * 0.7)) * (1 + 0.5 * noise.noise(way * 1.4 + middle * 3))
+                moss = max(0, way.z - 0.2 + noise.noise(p * 3) * 0.6) * (0.8 if y < 0 else 0)
+                row.append(rock.add(p, (0, 0), None, tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), min(0.8, moss)))))
+            ids.append(row)
+        for a, b in zip(ids, ids[1:]):
+            for k in range(12):
+                rock.faces.append((a[k], b[k], b[(k + 1) % 12], a[(k + 1) % 12]))
+        if y < 0 and size > 0.3:
+            colliders.append(solid(f"Stone{len(colliders)}", *[middle + Vector((a * size * 0.7, b * size * 0.6, c * size * 0.5)) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]))
+    # Raízes e cipós que descem da rocha sobre a entrada.
+    for _ in range(11):
+        x = rng.uniform(-1.7, 1.9)
+        top = 3.6 - abs(x) * 0.55 + rng.uniform(0, 0.7)
+        path = [Vector((x + rng.uniform(-0.05, 0.05) * i, -0.22 + 0.3 * max(0, top - 2.4) * (1 - i / 6) + rng.uniform(-0.04, 0.04), top - i / 6 * rng.uniform(0.9, 1.9) * (1.0 if abs(x) > 0.9 else 0.55))) for i in range(7)]
+        first = len(roots.colors)
+        tube(roots, path, lambda i, angle: 0.022 * (1 - 0.1 * i), 6, (1, 1))
+        roots.colors[first:] = [(0.55, 0.47, 0.36)] * (len(roots.colors) - first)
     # Colisão: paredes em trechos, que acompanham a curva, teto e fundo.
     parts = 6
     for side in (-1, 1):
@@ -834,28 +864,77 @@ def crevice():
     # O teto só impede a câmera de sair da pedra.
     colliders.append(solid("Roof", *[Vector((x, y, z)) for x in (-2, 2.5) for y in (0.3, length) for z in (3.0, 3.8)]))
     colliders.append(solid("End", *[Vector((x, y, z)) for x in (-2.5, 2.5) for y in (length * 0.93, length + 1) for z in (-0.5, 4)]))
-    export("crevice", rock.build("Rock"), deep.build("Deep"), *colliders)
+    export("crevice", rock.build("Rock"), deep.build("Deep"), roots.build("Wood"), *colliders)
 
 
 def search_plane():
-    """O avião de busca, visto só de longe: asa alta e um motor."""
-    hull = MeshBuilder()
+    """Bimotor de busca e salvamento, de asa alta. Inventado, sem matrícula.
 
-    def slab(points, thick):
-        low = [hull.add(Vector(p) - UP * thick / 2, (0, 0), None, WHITE) for p in points]
-        high = [hull.add(Vector(p) + UP * thick / 2, (0, 0), None, WHITE) for p in points]
-        hull.faces.extend([tuple(high), tuple(low[::-1])])
-        for k in range(len(points)):
-            n = (k + 1) % len(points)
-            hull.faces.append((low[k], low[n], high[n], high[k]))
+    A textura (build_plane_texture.py) tem três faixas, de baixo para cima em
+    V: fuselagem, com U do nariz à cauda; asa, com U de ponta a ponta; e as
+    empenagens com as naceles."""
+    hull, blades = MeshBuilder(), MeshBuilder()
+    nose, end = 7.6, -9.6
+    # Posição, meia largura, base e topo.
+    shape = [(7.6, 0.05, -0.28, -0.18), (7.3, 0.42, -0.68, 0.20), (6.7, 0.78, -0.98, 0.52), (5.9, 1.02, -1.14, 0.98), (5.2, 1.14, -1.2, 1.3),
+             (4.0, 1.2, -1.22, 1.38), (1.5, 1.2, -1.22, 1.38), (-1.5, 1.2, -1.22, 1.38), (-3.5, 1.16, -1.02, 1.38), (-5.5, 0.92, -0.42, 1.36),
+             (-7.5, 0.58, 0.28, 1.3), (-9.0, 0.28, 0.78, 1.22), (-9.6, 0.06, 0.95, 1.12)]
+    smooth = []
+    for a, b in zip(shape, shape[1:]):
+        smooth += [tuple(p + (q - p) * k / 3 for p, q in zip(a, b)) for k in range(3)]
+    smooth.append(shape[-1])
+    around, rows = 28, []
+    for y, half, low, high in smooth:
+        row = []
+        for k in range(around + 1):
+            a = math.tau * k / around - math.pi / 2
+            c, s = math.cos(a), math.sin(a)
+            p = Vector((half * math.copysign(abs(c) ** 0.85, c), y, (low + high) / 2 + (high - low) / 2 * math.copysign(abs(s) ** 0.85, s)))
+            # V vai da barriga ao dorso: os dois lados usam a mesma pintura.
+            row.append(hull.add(p, ((nose - y) / (nose - end), 0.5 * abs(1 - 2 * ((k / around + 0.5) % 1.0)))))
+        rows.append(row)
+    for a, b in zip(rows, rows[1:]):
+        for k in range(around):
+            hull.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
 
-    tube(hull, [Vector((0, y, z)) for y, z in ((4.2, 0), (3.6, 0), (1.5, 0.15), (-1, 0.15), (-3.5, 0.3), (-5, 0.45))], lambda i, a: (0.15, 0.55, 0.75, 0.7, 0.35, 0.12)[i], 10, (1, 1))
-    slab([(-7.5, 0.9, 0.9), (7.5, 0.9, 0.9), (7.5, -0.5, 0.9), (-7.5, -0.5, 0.9)], 0.16)
-    slab([(-2.4, -4.2, 0.5), (2.4, -4.2, 0.5), (2.4, -5.1, 0.5), (-2.4, -5.1, 0.5)], 0.1)
-    fin = [(0, -4.0, 0.5), (0, -5.2, 0.5), (0, -5.3, 2.1), (0, -4.8, 2.1)]
-    sides = [[hull.add(Vector(p) + Vector((x, 0, 0)), (0, 0), None, WHITE) for p in fin] for x in (-0.06, 0.06)]
-    hull.faces.extend([tuple(sides[0]), tuple(sides[1][::-1])])
-    export("search_plane", hull.build("Paint"))
+    def foil(stations, uv):
+        """Asa ou leme: cada seção é (posição, corda, sentido da espessura, espessura)."""
+        top = [(1.0, 0.0), (0.92, 0.55), (0.7, 1.0), (0.4, 0.85), (0.0, 0.05)]
+        bottom = [(0.0, 0.05), (0.4, -0.5), (0.7, -0.6), (0.92, -0.4), (1.0, 0.0)]
+        ends = ([], [])
+        # Embaixo a pintura é espelhada: do chão, as letras se leem direito.
+        for profile, mirrored in ((top, False), (bottom, True)):
+            rings = []
+            for place, chord, thick_way, thick in stations:
+                rings.append([hull.add(Vector(place) + Vector((0, chord * (f - 0.6), 0)) + Vector(thick_way) * thick * t, uv(Vector((-place[0], place[1], place[2])) if mirrored else Vector(place), f)) for f, t in profile])
+            for a, b in zip(rings, rings[1:]):
+                for k in range(4):
+                    hull.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
+            ends[0].extend(rings[0])
+            ends[1].extend(rings[-1])
+        hull.faces.extend([tuple(ends[0]), tuple(ends[1][::-1])])
+
+    span = 12.2
+    wing = [((x, 1.0 - 0.02 * abs(x), 1.45 + 0.035 * abs(x)), chord, UP, thick) for x, chord, thick in ((-span, 1.25, 0.10), (-11.6, 1.5, 0.14), (-5, 2.5, 0.25), (0, 2.6, 0.28), (5, 2.5, 0.25), (11.6, 1.5, 0.14), (span, 1.25, 0.10))]
+    foil(wing, lambda p, f: (0.5 + p.x / (2 * span), 0.5 + 0.25 * f))
+    tail = [((x, -8.3, 1.25), chord, UP, 0.1) for x, chord in ((-4.4, 1.0), (0, 1.8), (4.4, 1.0))]
+    foil(tail, lambda p, f: (0.02 + 0.28 * (0.5 + p.x / 8.8), 0.76 + 0.22 * f))
+    fin = [((0, y, z), chord, Vector((1, 0, 0)), 0.11) for y, z, chord in ((-7.4, 1.1, 3.2), (-8.3, 2.3, 2.3), (-9.0, 4.3, 1.5))]
+    foil(fin, lambda p, f: (0.34 + 0.28 * (p.z - 1.1) / 3.2, 0.76 + 0.22 * f))
+    for side in (-1, 1):
+        x = side * 3.5
+        pods = [(3.1, 0.10), (2.95, 0.30), (2.5, 0.44), (1.6, 0.48), (0.4, 0.46), (-0.8, 0.32), (-1.6, 0.08)]
+        ring = []
+        for y, r in pods:
+            ring.append([hull.add(Vector((x + r * math.cos(math.tau * k / 14), y, 1.28 + r * 1.1 * math.sin(math.tau * k / 14))), (0.66 + 0.32 * (3.1 - y) / 4.7, 0.76 + 0.22 * k / 14)) for k in range(15)])
+        for a, b in zip(ring, ring[1:]):
+            for k in range(14):
+                hull.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
+        # A hélice em voo é um disco: girar pás a 60 quadros só cintila.
+        middle = blades.add(Vector((x, 3.0, 1.28)), (0.5, 0.5), Vector((0, 1, 0)))
+        rim = [blades.add(Vector((x + 1.9 * math.cos(a), 3.0, 1.28 + 1.9 * math.sin(a))), (0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)), Vector((0, 1, 0))) for a in [math.tau * k / 32 for k in range(33)]]
+        blades.faces.extend([(middle, rim[k], rim[k + 1]) for k in range(32)])
+    export("search_plane", hull.build("Paint"), blades.build("Propellers"))
 
 
 if __name__ == "__main__":

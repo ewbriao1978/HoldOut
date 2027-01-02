@@ -44,10 +44,16 @@ transform = Transform3D(-0.2272, 0, 0.9738, 0, 1, 0, -0.9738, 0, -0.2272, 12, 5,
 transform = Transform3D(-0.9422, 0, 0.335, 0, 1, 0, -0.335, 0, -0.9422, -49.2, 9.07, -4.8)
 
 [node name="Goliath4" parent="." instance=ExtResource("goliath")]
-position = Vector3(5.95, 6.7, -75.2)
+position = Vector3(-65.05, 6.8, -75.2)
+
+[node name="Burrow" parent="Goliath4"]
+visible = false
 
 [node name="Goliath5" parent="." instance=ExtResource("goliath")]
-position = Vector3(4.95, 6.7, -76.4)
+position = Vector3(-66.05, 6.8, -76.4)
+
+[node name="Burrow" parent="Goliath5"]
+visible = false
 
 [node name="Capuchin1" parent="." instance=ExtResource("capuchin")]
 transform = Transform3D(0.7648, 0, 0.6442, 0, 1, 0, -0.6442, 0, 0.7648, -6, 3.6, 4)
@@ -275,3 +281,6 @@ position = Vector3(4.00, 6.06, -27.00)
 
 [node name="Fireflies11" parent="." instance=ExtResource("fireflies")]
 position = Vector3(-44.00, 7.01, 4.00)
+
+[editable path="Goliath4"]
+[editable path="Goliath5"]

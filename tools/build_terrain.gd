@@ -27,11 +27,11 @@ const TRAIL: Array[Vector2] = [
 const CLEARING := Vector2(-42, 46)
 const SHELTER := Vector2(12, -62)
 const LOOKOUT := Vector2(-54, 0)
-## Rasgo no paredão, ao lado do abrigo: a passagem para a região 2. As pedras
-## que o cobrem são o modelo crevice.
-const CREVICE := Vector2(5, -70)
+## Rasgo no paredão, junto da nascente e longe do abrigo: a passagem para a
+## região 2. As pedras que o cobrem são o modelo crevice.
+const CREVICE := Vector2(-66, -70)
 const CREVICE_DEPTH := 8.0
-const CREVICE_FLOOR := 6.6
+const CREVICE_FLOOR := 6.7
 ## Caminho do avião entre as árvores: passa pelo mirante e acaba na clareira.
 const CRASH: Array[Vector2] = [Vector2(-52, 8), Vector2(-45, 48)]
 
@@ -41,6 +41,9 @@ var _tint := FastNoiseLite.new()
 var _stream: PackedVector2Array
 var _trail: PackedVector2Array
 var _heights := PackedFloat32Array()
+## Alturas de antes do rasgo, nos pontos que ele mudou. A floresta é sorteada
+## com elas: assim, mudar a fenda de lugar não muda as árvores.
+var _wild := {}
 var _colors := PackedColorArray()
 var _random := RandomNumberGenerator.new()
 var _scene := Node3D.new()
@@ -57,6 +60,7 @@ func _initialize() -> void:
 	_build_colors()
 
 	_scene.name = "Terrain"
+	_scene.set_meta(&"wild_heights", _wild)
 	_add_collision()
 	_add_chunks()
 	_add_boulders()
@@ -138,7 +142,11 @@ func _height(p: Vector2) -> float:
 		var levee := height + minf(south, 1.0) * (3.3 + _detail.get_noise_1d(p.x * 1.3) * 1.2)
 		var far_bank := smoothstep(17.0, 26.0, south) * 11.0
 		height = lerpf(levee, RIVER_LEVEL - 1.6, smoothstep(2.5, 7.0, south)) + far_bank
-	return lerpf(height + bounds, CREVICE_FLOOR, _crevice(p))
+	var wild := height + bounds
+	var carved := lerpf(wild, CREVICE_FLOOR, _crevice(p))
+	if carved != wild:
+		_wild[(int(p.y) + HALF) * SIDE + int(p.x) + HALF] = wild
+	return carved
 
 
 ## Quanto este ponto fica dentro do rasgo, de 0 a 1.
