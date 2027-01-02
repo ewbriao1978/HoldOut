@@ -431,6 +431,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Aprovado pelo Eduardo:** sem tela de carregamento e só de ida. Um degrau de 2,1 m impede a volta; Arthur avisa antes, e o jogo salva.
 - **Como:** `Passage` mede o quanto se andou no túnel, e `Regions` carrega e troca. A carga começa na boca da fenda, em outra linha de execução, e as partes entram na árvore em até 3 ms por quadro. Depois de 42 m, onde nenhuma ponta se vê, uma região some e a outra aparece.
 - **A região 1 dorme, não é descarregada:** fica invisível e parada. Voltar a um ponto salvo nela é imediato, ao custo de memória. Dorme aos poucos: de uma vez, dava um tranco de 110 ms; assim, o pior quadro foi de 16 ms.
+- **A resolver na 2B-2:** com um mapa do tamanho da região 1 no lugar da provisória, a carga deu dois quadros lentos perto da boca, de 68 e 47 ms. Uma peça pesada entra inteira, e o limite de 3 ms não a divide.
 - **Ponto salvo:** ganha `region`. Sem esse campo, vale a região 1.
 - **Alternativas recusadas:** trocar de cena com tela de carregamento, que quebraria a travessia; e um mapa único maior, que pesaria o tempo todo.
 
@@ -438,7 +439,7 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 
 - **Pedido do Eduardo:** um túnel mais comprido e sinuoso, em que só se avança com a tocha.
 - **Medidas:** 80 m em linha reta, uns 100 m de caminho, cinco curvas e duas salas. A tocha dura 4 minutos e sobra.
-- **Breu:** o véu de `crevice_dark.gdshader` fica quase preto entre as bocas, e a variável global `torchlight` o abre em volta de Arthur. O véu sai do alcance do sol, que vazava pela pedra.
+- **Breu:** o véu de `crevice_dark.gdshader` fica quase preto entre as bocas, e a variável global `torchlight` o abre em volta de Arthur. O véu sai do alcance do sol, que vazava pela pedra. De fora, o escuro é em degradê, para a boca não parecer um recorte preto.
 - **Sem fogo:** uma parede invisível fica 0,9 m adiante de Arthur, e ele diz por quê. Para trás, o caminho é livre, para ninguém ficar preso. Nos últimos 11 m, com a luz da saída, a tocha já não é precisa.
 - **Alternativa recusada:** tirar vida no escuro, que puniria sem explicar.
 

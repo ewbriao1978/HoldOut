@@ -29,6 +29,7 @@ func _run() -> void:
 	await _open_game()
 	_test_shape()
 	await _test_barrier()
+	await _test_rain()
 	await _test_crossing()
 	await _test_one_way()
 	await _test_second_region()
@@ -85,6 +86,30 @@ func _test_barrier() -> void:
 	_player.torch.toggle()
 	_check(_player.torch.is_lit and await _walk_in(30.0), "e, com o isqueiro, acende de novo e segue")
 	_player.torch.put_out()
+
+
+## Chuva forte lá fora: sob a pedra, em todo o túnel, a tocha não se apaga.
+func _test_rain() -> void:
+	var weather: Weather = _main.get_node("Weather")
+	var before := weather.save_state()
+	weather.load_state({"state": float(Weather.State.RAINING), "time_left": 5000.0, "strength": 1.0, "clouds": 1.0, "rain": 1.0, "wetness": 1.0})
+	await _place(MOUTH)
+	_check(_player.condition.rain > 0.5, "lá fora, a chuva o molha")
+	_player.return_to(Transform3D(Basis.IDENTITY, _inside(3.0, 0.0, 0.1)))
+	await _wait(0.3)
+	_fill(["lighter", "torch"])
+	_player.torch.light()
+	var wet: Array[float] = []
+	var watch := func() -> void:
+		if _player.condition.rain > Torch.RAIN_FELT:
+			wet.append(snappedf(_passage.depth_of(_player), 0.1))
+	physics_frame.connect(watch)
+	var arrived := await _walk_in(77.0, 90.0)
+	physics_frame.disconnect(watch)
+	_check(arrived and _player.torch.is_lit and wet.is_empty(), "chovendo, ele atravessa com a tocha acesa (a %.0f m; molhado em %s)" % [_passage.depth_of(_player), wet.slice(0, 5)])
+	_player.torch.put_out()
+	weather.load_state(before)
+	await _place(MOUTH)
 
 
 ## A travessia inteira, a pé, com a tocha.

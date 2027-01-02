@@ -25,10 +25,14 @@ uniform float torch_far = 11.0;
 
 varying vec3 place;
 varying vec3 world;
+/** 1 com a câmera lá fora, 0 já dentro do túnel. */
+varying float outside;
 
 void vertex() {
 	place = VERTEX;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float eye = -(inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).z;
+	outside = 1.0 - smoothstep(-1.0, 5.0, min(eye, length_total - eye));
 }
 
 void fragment() {
@@ -40,7 +44,9 @@ void fragment() {
 	float dark = smoothstep(-0.1, 1.15, inside);
 	// Perto da câmera o véu se abre: os olhos se acostumam.
 	float away = smoothstep(2.0, 9.0, -VERTEX.z);
-	float pitch = smoothstep(0.55, 1.5, inside);
+	// De fora, à luz do dia, o breu chega aos poucos: de uma vez, a boca
+	// pareceria um recorte preto na pedra.
+	float pitch = mix(smoothstep(0.55, 1.5, inside), smoothstep(0.5, 3.2, inside) * 0.85, outside);
 	float lit = torchlight * (1.0 - smoothstep(torch_near, torch_far, distance(world, player_focus)));
 	ALBEDO = mix(color, pitch_color, pitch);
 	ALPHA = mix(dark * mix(near_strength, far_strength, away), pitch_strength, pitch) * (1.0 - lit * 0.95);
