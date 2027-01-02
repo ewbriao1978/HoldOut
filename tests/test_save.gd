@@ -86,6 +86,9 @@ func _test_death_before_any_point() -> void:
 
 func _test_points() -> void:
 	for point: Area3D in get_nodes_in_group(SaveGame.POINT_GROUP):
+		# O do fim do túnel é testado em test_crossing.gd.
+		if not _main.get_node("FirstArea").is_ancestor_of(point):
+			continue
 		var before := _saves
 		var at := Vector2(point.global_position.x, point.global_position.z)
 		await _place(at)

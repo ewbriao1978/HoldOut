@@ -101,11 +101,11 @@ func _test_states(objectives: Array[Objective]) -> void:
 	manager.state_changed.connect(func(id: StringName, state: ObjectiveManager.State) -> void:
 		changes.append("%s %s" % [id, ObjectiveManager.State.keys()[state]]))
 	manager.learned.connect(func(fact: StringName) -> void: known.append(fact))
-	_check(_names(manager) == "cross_crevice LOCKED, find_backpack ACTIVE, find_shelter LOCKED, find_water_source LOCKED, follow_cuts LOCKED, inspect_first_cut LOCKED, inspect_radio LOCKED, make_campfire LOCKED, make_torch LOCKED, reach_lookout LOCKED, search_pilot_coat LOCKED, search_wreckage ACTIVE, spend_first_night LOCKED", "no começo, só a mochila e a mala estão ativas")
+	_check(_names(manager) == "cross_crevice LOCKED, find_backpack ACTIVE, find_shelter LOCKED, find_water_source LOCKED, find_way_out LOCKED, follow_cuts LOCKED, inspect_first_cut LOCKED, inspect_radio LOCKED, make_campfire LOCKED, make_torch LOCKED, reach_lookout LOCKED, search_pilot_coat LOCKED, search_wreckage ACTIVE, spend_first_night LOCKED", "no começo, só a mochila e a mala estão ativas")
 	_check(not manager.start(&"inspect_radio") and not manager.start(&"lost"), "não começa um objetivo bloqueado nem um que não existe")
 
 	manager.record(&"searched_suitcase")
-	_check(_names(manager) == "cross_crevice LOCKED, find_backpack ACTIVE, find_shelter ACTIVE, find_water_source ACTIVE, follow_cuts LOCKED, inspect_first_cut LOCKED, inspect_radio AVAILABLE, make_campfire LOCKED, make_torch LOCKED, reach_lookout LOCKED, search_pilot_coat ACTIVE, search_wreckage COMPLETED, spend_first_night LOCKED", "revistada a mala, água e abrigo começam, e o rádio fica disponível")
+	_check(_names(manager) == "cross_crevice LOCKED, find_backpack ACTIVE, find_shelter ACTIVE, find_water_source ACTIVE, find_way_out LOCKED, follow_cuts LOCKED, inspect_first_cut LOCKED, inspect_radio AVAILABLE, make_campfire LOCKED, make_torch LOCKED, reach_lookout LOCKED, search_pilot_coat ACTIVE, search_wreckage COMPLETED, spend_first_night LOCKED", "revistada a mala, água e abrigo começam, e o rádio fica disponível")
 	_check(changes.size() == 5, "cada mudança é avisada uma vez (%s)" % ", ".join(changes))
 	changes.clear()
 	manager.record(&"searched_suitcase")
@@ -142,6 +142,7 @@ func _test_out_of_order(objectives: Array[Objective]) -> void:
 		manager.record(&"took_backpack")
 		manager.record(&"searched_pilot_coat")
 		manager.record(&"built_torch")
+		manager.record(&"reached_second_area")
 		for known: StringName in [&"saw_plane", &"inspected_first_cut", &"found_spring_crevice", &"crossed_dark_passage"]:
 			manager.learn(known)
 		for fact: StringName in order:

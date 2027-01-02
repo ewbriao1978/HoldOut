@@ -17,6 +17,8 @@ const LAST_CHAPTER := 5
 @export var category := Category.MAIN
 ## Entre objetivos do mesmo momento, o de número menor aparece primeiro.
 @export var priority := 0
+## Onde ele se cumpre. Em outra região, deixa de ser mostrado.
+@export var region := &"first_area"
 
 @export_group("Textos")
 @export var title_key: String

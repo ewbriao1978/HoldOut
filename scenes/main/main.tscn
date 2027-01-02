@@ -40,9 +40,26 @@
 [ext_resource type="PackedScene" path="res://scenes/world/search_plane.tscn" id="search_plane"]
 [ext_resource type="Resource" path="res://resources/objectives/inspect_radio.tres" id="inspect_radio"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/crevice.tscn" id="crevice"]
+[ext_resource type="Script" path="res://scripts/world/regions.gd" id="regions"]
+[ext_resource type="Resource" path="res://resources/objectives/find_way_out.tres" id="find_way_out"]
+
 [node name="Main" instance=ExtResource("level")]
 
 [node name="FirstArea" parent="." instance=ExtResource("first_area")]
+
+[node name="Crevice" parent="." instance=ExtResource("crevice")]
+position = Vector3(-66, 6.7, -69.8)
+leads_to = &"second_area"
+
+[node name="Regions" type="Node" parent="." node_paths=PackedStringArray("player", "first", "passage")]
+script = ExtResource("regions")
+player = NodePath("../Player")
+first = NodePath("../FirstArea")
+passage = NodePath("../Crevice")
+scenes = Dictionary[StringName, String]({
+&"second_area": "res://scenes/world/second_area.tscn"
+})
 
 [node name="Player" parent="."]
 position = Vector3(-42, 2.98, 46)
@@ -92,31 +109,32 @@ script = ExtResource("wildlife")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
 
-[node name="Camp" type="Node3D" parent="." node_paths=PackedStringArray("player", "weather", "rain")]
+[node name="Camp" type="Node3D" parent="." node_paths=PackedStringArray("player", "weather", "rain", "regions")]
 script = ExtResource("camp")
+regions = NodePath("../Regions")
 player = NodePath("../Player")
 weather = NodePath("../Weather")
 rain = NodePath("../Rain")
 kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("leaf_bed")])
 
-[node name="ObjectiveManager" type="Node" parent="." node_paths=PackedStringArray("clock", "player", "sleep", "region")]
+[node name="ObjectiveManager" type="Node" parent="." node_paths=PackedStringArray("clock", "player", "sleep", "regions")]
 script = ExtResource("objective_manager")
-objectives = Array[ExtResource("objective")]([ExtResource("find_backpack"), ExtResource("search_wreckage"), ExtResource("search_pilot_coat"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio"), ExtResource("make_campfire"), ExtResource("spend_first_night"), ExtResource("reach_lookout"), ExtResource("inspect_first_cut"), ExtResource("follow_cuts"), ExtResource("make_torch"), ExtResource("cross_crevice")])
+objectives = Array[ExtResource("objective")]([ExtResource("find_backpack"), ExtResource("search_wreckage"), ExtResource("search_pilot_coat"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio"), ExtResource("make_campfire"), ExtResource("spend_first_night"), ExtResource("reach_lookout"), ExtResource("inspect_first_cut"), ExtResource("follow_cuts"), ExtResource("make_torch"), ExtResource("cross_crevice"), ExtResource("find_way_out")])
 clock = NodePath("../DayCycle")
 player = NodePath("../Player")
 sleep = NodePath("../Sleep")
-region = NodePath("../FirstArea")
+regions = NodePath("../Regions")
 
 [node name="SearchPlane" parent="." node_paths=PackedStringArray("objectives", "player", "lookout") instance=ExtResource("search_plane")]
 objectives = NodePath("../ObjectiveManager")
 player = NodePath("../Player")
 lookout = NodePath("../FirstArea/SavePoints/Lookout")
 
-[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp", "objectives")]
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "regions", "clock", "weather", "atmosphere", "camp", "objectives")]
 script = ExtResource("save_game")
 objectives = NodePath("../ObjectiveManager")
 player = NodePath("../Player")
-items = NodePath("../FirstArea/Items")
+regions = NodePath("../Regions")
 clock = NodePath("../DayCycle")
 weather = NodePath("../Weather")
 atmosphere = NodePath("../Atmosphere")

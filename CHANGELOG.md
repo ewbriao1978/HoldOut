@@ -16,7 +16,11 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Objetivos do casaco (onde está o isqueiro), da fogueira e da primeira noite no abrigo, com o material e os comandos.
 - Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
 - Ao amanhecer, uma nova missão: subir à elevação do oeste.
-- Segunda missão, "Alguém passou aqui", parte 2A: um avião de busca passa longe e some; o segundo pedaço da carta de Emanuelle; sete cortes de facão igarapé acima; e uma fenda escura junto da nascente, longe do abrigo, com duas aranhas-golias. Ao entrar nela com fogo, a versão termina.
+- Segunda missão, "Alguém passou aqui", parte 2A: um avião de busca passa longe e some; o segundo pedaço da carta de Emanuelle; sete cortes de facão igarapé acima; e uma fenda escura junto da nascente, longe do abrigo, com duas aranhas-golias. Atrás dela há um túnel até a região 2.
+- Etapa 2B-1, a travessia: a fenda vira um túnel de uns 100 m, com cinco curvas e breu total no meio. Só se avança com a tocha acesa; se ela se apagar, Arthur dá no máximo um passo às cegas, mas pode voltar.
+- Região 2 provisória, um mapa de teste pequeno, do outro lado do túnel. A troca acontece no escuro, sem tela de carregamento. É só ida: antes do degrau, Arthur avisa e o jogo salva.
+- O ponto salvo guarda a região. Jogos salvos antes abrem na região 1.
+- Objetivo novo: achar a saída do túnel.
 - Avião de busca bimotor, com pintura própria: passa devagar sobre a clareira do acidente e volta se Arthur não olhar.
 - Cipós pela mata: enrolados nos troncos, pendentes e de uma árvore a outra. Na fenda, uma cortina com folhas na boca e raízes pelas paredes.
 - Árvores, galhos, cipós e cobras desenhados do lado certo. Antes, só o lado de dentro aparecia, e os troncos pareciam ocos.

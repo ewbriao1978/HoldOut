@@ -111,7 +111,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 
 - As roupas da mala, espalhadas pela trilha, levam ao igarapé e ao abrigo. O abrigo já existe, sob o paredão: Arthur o encontra, não o constrói.
 - A ordem não prende: o que ele fizer antes da hora também vale.
-- A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida à elevação do oeste (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Seguem-se a árvore marcada (`inspect_first_cut`), os cortes (`follow_cuts`), a tocha (`make_torch`) e a fenda (`cross_crevice`). Por enquanto, a versão termina ali, e a tela avisa.
+- A fogueira (`make_campfire`), a primeira noite (`spend_first_night`) e a subida à elevação do oeste (`reach_lookout`) são do capítulo 2 e vêm depois do abrigo, ainda na região 1. Seguem-se a árvore marcada (`inspect_first_cut`), os cortes (`follow_cuts`), a tocha (`make_torch`), a fenda (`cross_crevice`) e a saída do túnel (`find_way_out`). Por enquanto, a versão termina ali, e a tela avisa.
 - Os cortes de facão saem da elevação, sobem o igarapé e chegam à fenda, junto da nascente.
 
 ## Dificuldade crescente
@@ -126,7 +126,7 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 | 4. Subir o morro | 65 min | Água por perto e sombra | Sol, sede, carga pesada |
 | 5. A saída | 75 min | Certeza do rumo | Correnteza e a escolha do fim |
 
-#### Missão 2: "Alguém passou aqui" (história aprovada; 2A feita, 2B a autorizar)
+#### Missão 2: "Alguém passou aqui" (história aprovada; 2A e 2B-1 feitas)
 
 **História:** na elevação do oeste, que é baixa, Arthur vê só copas. Um avião de busca passa longe, ao sul, e não volta. Ele entende que ninguém virá e que precisa andar. Ao lado, acha o segundo pedaço da carta, preso em um galho, e, na árvore, um corte de facão antigo. Alguém conhece aquela mata.
 
@@ -135,18 +135,18 @@ A duração é uma estimativa, a medir jogando. O caminho principal soma cerca d
 | 1. O avião | Sobe à elevação, vê o avião sumir e lê o pedaço da carta | Cena curta, sem perder o controle |
 | 2. O primeiro corte | Examina a árvore marcada; o corte aponta igarapé acima | Cortes de facão como pistas |
 | 3. Preparar a partida | Enche a garrafa, leva comida e faz uma tocha | Tocha |
-| 4. A fenda | Acha a passagem junto da nascente; é escura e tem golias, que recuam do fogo | Passagem para a região 2 |
+| 4. A fenda | Acha a passagem junto da nascente: um túnel comprido, sinuoso e em breu total, com golias que recuam do fogo. Só se avança com a tocha acesa, e não há volta | Passagem para a região 2 |
 | 5. Seguir os cortes | De um corte não se vê o próximo; entre eles, sons e galhos quebrados confirmam o rumo | Região 2, mais fechada |
 | 6. A segunda noite | Antes de escurecer, escolhe o lugar e faz cobertura, fogueira e cama | Cobertura de folhas |
 | 7. O gancho | De manhã, acha uma pegada fresca e um galho cortado ainda verde | Alguém esteve ali há pouco |
 
 **Arthur:** na missão 1, espera socorro; na 2, decide sair por conta própria e queima as últimas notas para acender a tocha. O pedaço da carta traz uma frase de Emanuelle sobre viver com pouco.
 
-**Ordem de produção:** 2A, no mapa atual: passos 1 a 3 e a entrada da fenda. 2B, na região 2: o resto da fenda e os passos 5 a 7.
+**Ordem de produção:** 2A, no mapa atual: passos 1 a 3 e a entrada da fenda. 2B-1: o túnel e a troca de região. 2B-2 e 2B-3, na região 2: os passos 5 a 7.
 
 **No jogo, a tocha vem depois dos cortes:** a fenda fica longe do abrigo, junto da nascente do igarapé. Arthur segue os cortes, acha a fenda escura demais, acende uma fogueira por perto e só então faz a tocha. A ordem é: avião, primeiro corte, sete cortes igarapé acima, tocha, fenda. O pedaço da carta está no chão, junto da primeira árvore marcada.
 
-A dificuldade vem da distância e do preparo, e não de tirar mais vida. A cobertura e a região 2 ainda não existem; a fenda é fechada no fim.
+A dificuldade vem da distância e do preparo, e não de tirar mais vida. O túnel leva a um mapa de teste: a região 2 de verdade e a cobertura ainda não existem.
 
 ## Objetivos do jogador
 

@@ -257,7 +257,7 @@ func _scatter(label: String, model: String, count: int, chance: Callable, sizes:
 
 ## Na passagem e no chão que ela mudou.
 func _in_crevice(at: Vector3) -> bool:
-	return absf(at.x - Terrain.CREVICE.x) < 4.2 and at.z < Terrain.CREVICE.y + 3.0
+	return Terrain._is_over_passage(Vector2(at.x, at.z))
 
 
 func _is_crowded(p: Vector2, gap: float) -> bool:

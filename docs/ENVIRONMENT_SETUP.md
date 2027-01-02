@@ -60,6 +60,7 @@ godot --headless --path . --script res://tests/test_stamina.gd      # regras da 
 godot --headless --path . --script res://tests/test_objectives.gd   # regras dos objetivos
 godot --headless --fixed-fps 60 --path . --script res://tests/test_objective_events.gd   # objetivos no jogo
 godot --headless --fixed-fps 60 --path . --script res://tests/test_second_mission.gd   # segunda missão
+godot --headless --fixed-fps 60 --path . --script res://tests/test_crossing.gd         # túnel e troca de região
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
 godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd   # coleta de itens
@@ -100,6 +101,7 @@ python3 tools/build_plane_texture.py  # avião de busca; requer numpy e Pillow
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
 godot --headless --path . --script res://tools/build_vines.gd    # depois da floresta ou de mudar os cortes
+godot --headless --path . --script res://tools/build_second_area.gd    # região 2 provisória
 godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno
 ```
 

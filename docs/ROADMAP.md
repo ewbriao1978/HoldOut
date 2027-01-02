@@ -209,7 +209,10 @@ As decisões estão em [T49 e T50](DECISIONS.md#t49-objetivos-em-duas-classes).
 ## Missão 2: "Alguém passou aqui"
 
 - **2A, no mapa atual: feita.** Avião, pedaço da carta, cortes de facão, tocha e entrada da fenda.
-- **2B, na região 2: aguarda autorização.** O resto da fenda, a mata mais fechada, a cobertura e a segunda noite.
+- **2B, na região 2, em três etapas**, cada uma com a sua autorização:
+  - **2B-1, a travessia: feita.** Túnel de breu, troca de região, salvamento e um mapa de teste. Falta o Eduardo jogar.
+  - **2B-2, a região 2 de verdade: aguarda autorização.** Terreno de 150 × 150 m, mata fechada, água, itens, bichos e cortes mais difíceis de seguir.
+  - **2B-3, a segunda noite: aguarda autorização.** Cobertura de folhas, fogueira e cama em qualquer lugar, a pegada e o galho verde.
 
 A história está em [NARRATIVE_AND_GAMEPLAY.md](NARRATIVE_AND_GAMEPLAY.md#dificuldade-crescente).
 

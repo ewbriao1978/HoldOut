@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/machete_cut.tscn" id="machete_cut"]
-[ext_resource type="PackedScene" path="res://scenes/world/crevice.tscn" id="crevice"]
 [ext_resource type="Script" path="res://scripts/items/clue.gd" id="clue"]
 [ext_resource type="PackedScene" path="res://scenes/items/letter_second.tscn" id="letter_second"]
 [ext_resource type="PackedScene" path="res://scenes/camp/camp_spot.tscn" id="camp_spot"]
@@ -163,9 +162,6 @@ notice_key = "NOTICE_FIRST_CUT"
 
 [node name="Shape" type="CollisionShape3D" parent="Cuts/Cut1/Clue"]
 shape = SubResource("ClueShape")
-
-[node name="Crevice" parent="." instance=ExtResource("crevice")]
-position = Vector3(-66, 6.7, -69.8)
 
 [node name="Luggage" type="Node3D" parent="."]
 

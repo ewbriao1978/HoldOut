@@ -5,6 +5,9 @@ extends Node3D
 ## Lembra quais existiam no começo, para saber quais foram pegos e pôr de
 ## volta os que um ponto salvo ainda tinha.
 
+## Só a região em que ele está recebe o que ele larga. Quem muda é Regions.
+var is_active := true
+
 ## Nome do item: [cena, lugar, usos].
 var _origin := {}
 
@@ -14,7 +17,9 @@ func _ready() -> void:
 		_origin[String(item.name)] = [load(item.scene_file_path), item.transform, item.charge]
 	var player: Player = get_tree().get_first_node_in_group("player")
 	if player:
-		player.item_dropped.connect(drop)
+		player.item_dropped.connect(func(data: ItemData, charge: int, place: Vector3) -> void:
+			if is_active:
+				drop(data, charge, place))
 
 
 ## Põe no chão um item largado.

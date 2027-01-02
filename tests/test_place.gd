@@ -343,6 +343,9 @@ func _test_steepness() -> void:
 		var lowest := 90.0
 		var where := 0.0
 		for along in range(-70, 71):
+			# A passagem para a região 2, coberta pelo túnel. Veja test_crossing.gd.
+			if side[0] == "norte" and absf(along + 66.0) < 5.0:
+				continue
 			var steepest := 0.0
 			var distance: float = side[2]
 			while distance < side[3]:

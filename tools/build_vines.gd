@@ -83,7 +83,7 @@ func _read_trees() -> void:
 				var turn := Basis(Vector3(b[i], b[i + 4], b[i + 8]), Vector3(b[i + 1], b[i + 5], b[i + 9]), Vector3(b[i + 2], b[i + 6], b[i + 10]))
 				var at := Vector3(b[i + 3], b[i + 7], b[i + 11]) + block.position
 				var flat := Vector2(at.x, at.z)
-				if maxf(absf(at.x), absf(at.z)) > EDGE or flat.distance_to(Terrain.CREVICE) < 5.0:
+				if maxf(absf(at.x), absf(at.z)) > EDGE or flat.distance_to(Terrain.CREVICE) < 5.0 or Terrain._is_over_passage(flat, 1.0):
 					continue
 				if _cuts.any(func(cut: Vector2) -> bool: return cut.distance_to(flat) < 2.5):
 					continue

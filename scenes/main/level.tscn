@@ -31,6 +31,7 @@ fog_density = 0.01
 environment = SubResource("Environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
+light_cull_mask = 4294966271
 rotation_degrees = Vector3(-45, 40, 0)
 light_color = Color(1, 0.95, 0.85, 1)
 shadow_enabled = true

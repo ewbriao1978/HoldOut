@@ -480,6 +480,10 @@ rain={
 "type": "float",
 "value": 0.0
 }
+torchlight={
+"type": "float",
+"value": 0.0
+}
 wind={
 "type": "float",
 "value": 1.0

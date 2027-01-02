@@ -426,6 +426,26 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Alternativa recusada:** cipós dentro do modelo da árvore, que se repetiriam iguais e não passariam de uma a outra.
 - **Medido:** com e sem cipós, no igarapé, 46/35 e 46/36 FPS, dentro da variação normal entre medidas.
 
+### T67. Duas regiões no mesmo mundo, ligadas por um túnel
+
+- **Aprovado pelo Eduardo:** sem tela de carregamento e só de ida. Um degrau de 2,1 m impede a volta; Arthur avisa antes, e o jogo salva.
+- **Como:** `Passage` mede o quanto se andou no túnel, e `Regions` carrega e troca. A carga começa na boca da fenda, em outra linha de execução, e as partes entram na árvore em até 3 ms por quadro. Depois de 42 m, onde nenhuma ponta se vê, uma região some e a outra aparece.
+- **A região 1 dorme, não é descarregada:** fica invisível e parada. Voltar a um ponto salvo nela é imediato, ao custo de memória. Dorme aos poucos: de uma vez, dava um tranco de 110 ms; assim, o pior quadro foi de 16 ms.
+- **Ponto salvo:** ganha `region`. Sem esse campo, vale a região 1.
+- **Alternativas recusadas:** trocar de cena com tela de carregamento, que quebraria a travessia; e um mapa único maior, que pesaria o tempo todo.
+
+### T68. Túnel só com a tocha
+
+- **Pedido do Eduardo:** um túnel mais comprido e sinuoso, em que só se avança com a tocha.
+- **Medidas:** 80 m em linha reta, uns 100 m de caminho, cinco curvas e duas salas. A tocha dura 4 minutos e sobra.
+- **Breu:** o véu de `crevice_dark.gdshader` fica quase preto entre as bocas, e a variável global `torchlight` o abre em volta de Arthur. O véu sai do alcance do sol, que vazava pela pedra.
+- **Sem fogo:** uma parede invisível fica 0,9 m adiante de Arthur, e ele diz por quê. Para trás, o caminho é livre, para ninguém ficar preso. Nos últimos 11 m, com a luz da saída, a tocha já não é precisa.
+- **Alternativa recusada:** tirar vida no escuro, que puniria sem explicar.
+
+### T69. Cobertura sem cipós
+
+- **Aprovado pelo Eduardo:** a cobertura da segunda noite leva 4 galhos e 4 folhas. Cortar cipó exigiria o canivete e mais um item.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

@@ -30,7 +30,6 @@ const LOOKOUT := Vector2(-54, 0)
 ## Rasgo no paredão, junto da nascente e longe do abrigo: a passagem para a
 ## região 2. As pedras que o cobrem são o modelo crevice.
 const CREVICE := Vector2(-66, -70)
-const CREVICE_DEPTH := 8.0
 const CREVICE_FLOOR := 6.7
 ## Caminho do avião entre as árvores: passa pelo mirante e acaba na clareira.
 const CRASH: Array[Vector2] = [Vector2(-52, 8), Vector2(-45, 48)]
@@ -112,15 +111,20 @@ static func _stream_level(along: float) -> float:
 ## Altura exata em um ponto, no triângulo da malha. Para os outros geradores,
 ## que recebem a tabela de alturas já pronta.
 static func _height_on(heights: PackedFloat32Array, p: Vector2) -> float:
-	var c := (p + Vector2.ONE * HALF).clampf(0.0, SIDE - 1.001)
+	return _height_on_side(heights, SIDE, p)
+
+
+## O mesmo, em um mapa quadrado de outro tamanho, centrado na origem.
+static func _height_on_side(heights: PackedFloat32Array, side: int, p: Vector2) -> float:
+	var c := (p + Vector2.ONE * ((side - 1) / 2.0)).clampf(0.0, side - 1.001)
 	var i := Vector2i(c.floor())
 	var f := c - Vector2(i)
-	var corner := i.y * SIDE + i.x
+	var corner := i.y * side + i.x
 	var right := heights[corner + 1]
-	var below := heights[corner + SIDE]
+	var below := heights[corner + side]
 	if f.x + f.y < 1.0:
 		return heights[corner] + (right - heights[corner]) * f.x + (below - heights[corner]) * f.y
-	var last := heights[corner + SIDE + 1]
+	var last := heights[corner + side + 1]
 	return last + (below - last) * (1.0 - f.x) + (right - last) * (1.0 - f.y)
 
 
@@ -149,10 +153,23 @@ func _height(p: Vector2) -> float:
 	return carved
 
 
-## Quanto este ponto fica dentro do rasgo, de 0 a 1.
+## Quanto este ponto fica dentro do rasgo, de 0 a 1. Ele acompanha as curvas do
+## túnel até o fim do mapa: o teto é o modelo crevice.
 func _crevice(p: Vector2) -> float:
 	var deep := CREVICE.y - p.y
-	return (1.0 - smoothstep(2.2, 3.2, absf(p.x - CREVICE.x))) * smoothstep(-3.0, 0.0, deep) * (1.0 - smoothstep(CREVICE_DEPTH, CREVICE_DEPTH + 1.0, deep))
+	var half := _passage_half(deep)
+	return (1.0 - smoothstep(half, half + 1.0, absf(p.x - CREVICE.x - Passage.bend(deep)))) * smoothstep(-3.0, 0.0, deep)
+
+
+## Nas curvas, o rasgo é mais largo.
+static func _passage_half(deep: float) -> float:
+	return 2.2 + 2.4 * smoothstep(8.0, 11.0, deep)
+
+
+## Verdadeiro sobre a passagem e no chão que ela mudou.
+static func _is_over_passage(p: Vector2, extra := 0.0) -> bool:
+	var deep := CREVICE.y - p.y
+	return deep > -3.0 and absf(p.x - CREVICE.x - Passage.bend(deep)) < _passage_half(deep) + 2.0 + extra
 
 
 ## Início do dique. Fica em metros inteiros, junto com a grade: assim o

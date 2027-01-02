@@ -203,7 +203,14 @@ func _test_second_mission() -> void:
 	_check(_manager.has_fact(&"built_torch") and _player.torch.is_lit and _shown().back() == "Entrar na fenda", "junto do fogo, as notas e um galho viram uma tocha acesa (%s)" % ", ".join(_shown()))
 	await _place(INSIDE)
 	_check(_manager.knows(&"crossed_dark_passage"), "com a tocha acesa, ele passa")
+	_check(_shown().back() == "Achar a saída do túnel", "e precisa achar a saída (%s)" % ", ".join(_shown()))
 	_camp.clear()
+	var passage: Passage = _main.get_node("Crevice")
+	_player.return_to(Transform3D(Basis.IDENTITY, passage.to_global(Vector3(0.0, -2.0, -Passage.LENGTH - 2.5))))
+	await _wait(1.0)
+	_check(_manager.has_fact(&"reached_second_area"), "ao pé do degrau, chegou à região 2")
+	(_main.get_node("Regions") as Regions).go_to(&"first_area")
+	await _place(SHELTER)
 
 
 ## Procura um lado de onde se alcance a coisa.

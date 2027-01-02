@@ -756,161 +756,237 @@ def shelter():
     export("rock_shelter", weld(rock.build("Rock")), *colliders)
 
 
+# A passagem entre as regiões 1 e 2, em metros. As curvas são iguais às de
+# bend(), em scripts/world/passage.gd.
+PASSAGE = 80.0
+LEDGE = 2.1
+
+
+def smoothstep(low, high, value):
+    t = max(0.0, min(1.0, (value - low) / (high - low)))
+    return t * t * (3 - 2 * t)
+
+
+def bend(y):
+    return (6.5 * smoothstep(9, 18, y) - 13 * smoothstep(23, 34, y) + 12 * smoothstep(39, 50, y)
+            - 11 * smoothstep(55, 66, y) + 5.5 * smoothstep(69, 77, y))
+
+
 def crevice():
-    """Passagem estreita no paredão: entra em -Y e termina no escuro, em +Y."""
-    # Deep é o lado de dentro: o material dele escurece aos poucos para o fundo.
+    """Túnel no paredão: entra em -Y, faz cinco curvas e sai em +Y, sobre um
+    degrau alto demais para subir de volta. De uma ponta não se vê a outra."""
+    # Deep é o lado de dentro: o material dele escurece aos poucos para o meio.
     rock, deep, roots, leaves, colliders = MeshBuilder(), MeshBuilder(), MeshBuilder(), MeshBuilder(), []
     grey = Vector((0.80, 0.79, 0.76))
-    length, rings = 8.0, 22
-    # Meia largura e altura da boca; o alto se fecha em ponta, como duas lajes encostadas.
+    rings = 212
+    # Meia largura e altura; o alto se fecha em ponta, como duas lajes encostadas.
     outline = [(-1.25, -0.3), (-1.12, 0.3), (-1.05, 0.9), (-1.12, 1.4), (-0.92, 1.9), (-0.62, 2.35), (-0.5, 2.9), (-0.1, 3.5),
                (0.18, 3.3), (0.32, 2.75), (0.66, 2.4), (0.82, 1.8), (1.08, 1.3), (1.02, 0.7), (1.2, 0.3), (1.35, -0.3)]
+    last = len(outline) - 1
 
-    def center(t):
-        return 0.55 * math.sin(t * 2.6) * t
+    def middle(y):
+        return Vector((bend(y) + 0.25 * math.sin(y * 0.4) * min(1, y / 6, (PASSAGE - y) / 4), y, 0))
+
+    def across(y):
+        """Para a direita de quem entra, na perpendicular do caminho."""
+        way = (middle(min(PASSAGE, y + 0.2)) - middle(max(0, y - 0.2))).normalized()
+        return Vector((way.y, -way.x, 0)) if 0.5 < y < PASSAGE - 0.5 else Vector((1, 0, 0))
+
+    def room(y):
+        return sum(math.exp(-((y - at) / 3) ** 2) for at in (20.5, 52.5))
+
+    def wide(y):
+        # Duas salas e três apertos, para o caminho não ser sempre igual.
+        return 1 + 0.5 * room(y) - 0.1 * sum(math.exp(-((y - at) / 1.8) ** 2) for at in (9.5, 30, 60))
+
+    def tall(y):
+        return 0.95 + 0.05 * math.cos(y * 0.9) + 0.35 * room(y)
 
     def rough(p, much=1.0):
         q = p * 0.8 + Vector((41, 7, 3))
         return Vector([noise.noise(q + Vector((k * 19, 0, 0))) * 0.3 + noise.noise(q * 3.3 + Vector((k * 11, 0, 0))) * 0.13 for k in range(3)]) * much
 
-    def shade_at(p, t):
-        # Lá dentro, a pedra escurece: a luz do dia não chega.
-        moss = max(0, min(1, 0.5 - t * 3 + noise.noise(p * 1.6))) * 0.6
-        return tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), moss) * (1 - 0.3 * min(1, t * 1.5)))
+    def shade_at(p):
+        # O musgo só cresce onde a luz chega, perto das pontas.
+        edge = min(p.y, PASSAGE - p.y) / 8
+        moss = max(0, min(1, 0.5 - edge * 3 + noise.noise(p * 1.6))) * 0.6
+        return tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), moss) * (1 - 0.3 * max(0, min(1, edge * 1.5))))
 
     tunnel = []
     for i in range(rings + 1):
-        t = i / rings
-        tight = 1.0 if t < 0.85 else 1 - (t - 0.85) / 0.15 * 0.75
+        y = PASSAGE * i / rings
         row = []
         for x, z in outline:
-            p = Vector((center(t) + x * tight, t * length, z * (0.9 + 0.1 * math.cos(t * 7)) * (tight if z > 0 else 1)))
-            p += rough(p) * (0.25 if i == 0 else 1)
-            row.append(deep.add(p, (0, 0), None, shade_at(p, t)))
+            p = middle(y) + across(y) * x * wide(y) + UP * z * (tall(y) if z > 0 else 1)
+            p += rough(p) * (0.25 if i in (0, rings) else 1)
+            row.append(deep.add(p, (0, 0), None, shade_at(p)))
         tunnel.append(row)
     for a, b in zip(tunnel, tunnel[1:]):
-        for k in range(len(outline) - 1):
+        for k in range(last):
             deep.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
-    deep.faces.append(tuple(tunnel[-1]))
     # O chão de pedra, rente ao do terreno.
     floor = []
     for i in range(rings + 1):
-        t = i / rings
+        y = PASSAGE * i / rings
         row = []
         for k in range(7):
-            p = Vector((center(t) + (k / 3 - 1) * 1.15, t * length, 0))
+            p = middle(y) + across(y) * (k / 3 - 1) * 1.55 * wide(y)
             # A borda de fora some torta sob a terra e as folhas.
             edge = max(0, 1 - i / 3)
             p.y -= edge * (0.3 + 0.7 * noise.noise(Vector((p.x * 1.3, 4, 0))))
             p.z = 0.03 - 0.1 * edge + noise.noise(p * 1.7) * (0.03 + 0.1 * edge)
-            row.append(deep.add(p, (0, 0), None, shade_at(p, t)))
+            row.append(deep.add(p, (0, 0), None, shade_at(p)))
         floor.append(row)
     for a, b in zip(floor, floor[1:]):
         for k in range(6):
             deep.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
-    # A face do paredão em volta da boca, que sobe com a mesma inclinação dele.
-    mouth, steps = [Vector(deep.verts[i]) for i in tunnel[0]], 12
-    rows = [[rock.add(m, (0, 0), None, shade_at(m, 0)) for m in mouth]]
-    for s in range(1, steps + 1):
-        row, k = [], s / steps
-        for j, m in enumerate(mouth):
-            a = math.pi * (1 - j / (len(mouth) - 1))
-            far = Vector((math.cos(a) * 4.2, 0, max(-0.6, math.sin(a) * 17 - 0.6)))
-            p = Vector((m.x, 0, m.z)).lerp(far, k ** 1.4)
-            p.y = max(0.0, p.z - 2.4) * 0.34 - 0.25 * math.sin(min(1, k * 3) * math.pi)
-            p += rough(p, 2.0 * min(1, k * 3))
-            row.append(rock.add(p, (0, 0), None, shade_at(p, 0)))
+
+    def face(mouth, base, out):
+        """O paredão em volta de uma boca, que sobe com a mesma inclinação dele."""
+        edge, steps = mouth[0].y, 12
+        rows = [[rock.add(m, (0, 0), None, shade_at(m)) for m in mouth]]
+        side = sum(m.x for m in mouth) / len(mouth)
+        for s in range(1, steps + 1):
+            row, k = [], s / steps
+            for j, m in enumerate(mouth):
+                a = math.pi * (1 - j / (len(mouth) - 1))
+                far = Vector((side + math.cos(a) * 4.2, edge, max(base, math.sin(a) * 17 + base)))
+                p = Vector((m.x, edge, m.z)).lerp(far, k ** 1.4)
+                back = max(0.0, p.z - 2.4) * 0.34 - 0.25 * math.sin(min(1, k * 3) * math.pi)
+                p.y = edge - out * back
+                p += rough(p, 2.0 * min(1, k * 3))
+                row.append(rock.add(p, (0, 0), None, shade_at(Vector((p.x, edge, p.z)))))
+            rows.append(row)
+        for a, b in zip(rows, rows[1:]):
+            for k in range(len(mouth) - 1):
+                rock.faces.append((a[k], b[k], b[k + 1], a[k + 1]) if out < 0 else (a[k], a[k + 1], b[k + 1], b[k]))
+
+    face([Vector(deep.verts[i]) for i in tunnel[0]], -0.6, -1)
+    # A saída tem pernas até o chão de baixo, e entre elas o degrau.
+    arch = [Vector(deep.verts[i]) for i in tunnel[-1]]
+    low = -LEDGE - 0.6
+    legs = [[Vector((end.x, PASSAGE, z)) for z in (low, low * 0.6, low * 0.3)] for end in (arch[0], arch[-1])]
+    face(legs[0] + arch + legs[1][::-1], low, 1)
+    rows = [floor[-1]]
+    for s in range(1, 7):
+        row = []
+        for k in range(7):
+            top = Vector(deep.verts[floor[-1][k]])
+            p = Vector((top.x * 1.0 + (k - 3) * 0.03 * s, PASSAGE, top.z + (low - top.z) * s / 6))
+            p.y += 0.12 * noise.noise(p * 1.9) + 0.06
+            row.append(deep.add(p, (0, 0), None, shade_at(p)))
         rows.append(row)
     for a, b in zip(rows, rows[1:]):
-        for k in range(len(mouth) - 1):
-            rock.faces.append((a[k], b[k], b[k + 1], a[k + 1]))
-    # Pedras caídas dos dois lados da boca, com musgo em cima.
+        for k in range(6):
+            deep.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
+
+    # Pedras caídas, com musgo em cima das que pegam luz.
     rng = random.Random(6)
-    for x, y, size in ((-1.75, -0.5, 0.55), (-2.35, -0.9, 0.34), (1.95, -0.45, 0.7), (1.5, -0.95, 0.26), (2.8, -0.8, 0.4), (-1.35, -1.15, 0.18), (1.25, 1.6, 0.2), (-1.0, 3.1, 0.24)):
-        middle, ids = Vector((x, y, size * 0.3)), []
+    exit_x = middle(PASSAGE).x
+    stones = [(-1.75, -0.5, 0, 0.55), (-2.35, -0.9, 0, 0.34), (1.95, -0.45, 0, 0.7), (1.5, -0.95, 0, 0.26), (2.8, -0.8, 0, 0.4), (-1.35, -1.15, 0, 0.18),
+              (exit_x - 2.5, PASSAGE + 0.7, -LEDGE, 0.42), (exit_x + 2.7, PASSAGE + 0.6, -LEDGE, 0.5), (exit_x + 1.9, PASSAGE + 1.3, -LEDGE, 0.22)]
+    for y, side, size in ((1.6, 1, 0.2), (6.2, -1, 0.22), (13, 1, 0.26), (18.8, -1, 0.5), (20.8, 1, 0.62), (22.4, -1, 0.3), (36.5, 1, 0.26), (44, -1, 0.24), (51.5, 1, 0.6), (53.6, -1, 0.45), (62, 1, 0.24), (73, -1, 0.26)):
+        p = middle(y) + across(y) * side * (1.12 * wide(y) - size * 0.25)
+        stones.append((p.x, y, 0, size))
+    for x, y, ground, size in stones:
+        center, ids = Vector((x, y, ground + size * 0.3)), []
+        outside = y < 0 or y > PASSAGE
         for i in range(9):
             a = math.pi * i / 8
             row = []
             for k in range(12):
                 b = math.tau * k / 12
                 way = Vector((math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a)))
-                p = middle + Vector((way.x * size, way.y * size * 0.8, way.z * size * 0.7)) * (1 + 0.5 * noise.noise(way * 1.4 + middle * 3))
-                moss = max(0, way.z - 0.2 + noise.noise(p * 3) * 0.6) * (0.8 if y < 0 else 0)
-                row.append(rock.add(p, (0, 0), None, tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), min(0.8, moss)))))
+                p = center + Vector((way.x * size, way.y * size * 0.8, way.z * size * 0.7)) * (1 + 0.5 * noise.noise(way * 1.4 + center * 3))
+                moss = max(0, way.z - 0.2 + noise.noise(p * 3) * 0.6) * (0.8 if outside else 0)
+                row.append((rock if outside else deep).add(p, (0, 0), None, tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), min(0.8, moss)) * (1 if outside else 0.75))))
             ids.append(row)
         for a, b in zip(ids, ids[1:]):
             for k in range(12):
-                rock.faces.append((a[k], b[k], b[(k + 1) % 12], a[(k + 1) % 12]))
-        if y < 0 and size > 0.3:
-            colliders.append(solid(f"Stone{len(colliders)}", *[middle + Vector((a * size * 0.7, b * size * 0.6, c * size * 0.5)) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]))
+                (rock if outside else deep).faces.append((a[k], b[k], b[(k + 1) % 12], a[(k + 1) % 12]))
+        if size > 0.3:
+            colliders.append(solid(f"Stone{len(colliders)}", *[center + Vector((a * size * 0.7, b * size * 0.6, c * size * 0.5)) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]))
+
     # Raízes e cipós. No meio, acabam acima da cabeça: a passagem fica livre.
     def cord(path, radius, tint):
         first = len(roots.colors)
         tube(roots, path, lambda i, angle: radius * (1 - 0.45 * i / len(path)) * (1 + 0.15 * math.sin(i * 2.1)), 6, (1, 1.4))
         roots.colors[first:] = [tint] * (len(roots.colors) - first)
 
-    def sprig(point, size):
-        leaf_card(leaves, point, size, point - Vector((0, -0.5, 0.5)), rng)
+    def sprig(point, size, out):
+        leaf_card(leaves, point, size, point - Vector((0, 0.5 * out, 0.5)), rng)
 
-    def creep(points, side, radius, wave):
+    def creep(points, inward, radius, wave):
         """Raiz colada na parede: curva suave pelos pontos, com as pontas finas e dentro da pedra."""
         path, count = [], len(points)
         for n in range(count - 1):
             a, b, c, d = points[max(0, n - 1)], points[n], points[n + 1], points[min(count - 1, n + 2)]
-            for k in range(5):
-                t = k / 5
+            for k in range(4):
+                t = k / 4
                 path.append((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t**3) * 0.5)
-        last = len(path) - 1
+        end = len(path) - 1
         for n, p in enumerate(path):
-            out = 0.05 * math.sin(math.pi * n / last) ** 0.4 - 0.03
-            path[n] = p + Vector((-side * out, 0.07 * math.sin(n * 0.37 + wave), 0.06 * math.sin(n * 0.29 + wave * 2)))
+            path[n] = p + inward * (0.05 * max(0, math.sin(math.pi * n / end)) ** 0.4 - 0.03) + Vector((0, 0.07 * math.sin(n * 0.46 + wave), 0.06 * math.sin(n * 0.36 + wave * 2)))
         first = len(roots.colors)
-        tube(roots, path, lambda i, angle: radius * (0.12 + 0.88 * math.sin(math.pi * min(1, 0.25 + 0.75 * i / last)) ** 0.7), 7, (1, 1.4))
+        tube(roots, path, lambda i, angle: radius * (0.12 + 0.88 * max(0, math.sin(math.pi * min(1, 0.25 + 0.75 * i / end))) ** 0.7), 6, (1, 1.4))
         roots.colors[first:] = [(0.55, 0.48, 0.38)] * (len(roots.colors) - first)
 
-    # Cortina da boca: nasce na face do paredão e cai rente a ela.
-    for _ in range(30):
-        x = rng.uniform(-2.6, 2.8)
-        top = 3.9 - abs(x) * 0.35 + rng.uniform(0, 1.3)
-        free = 2.35 + rng.uniform(0, 0.5) if abs(x) < 0.95 else rng.uniform(0.15, 1.9)
-        sway, steps = rng.uniform(0, 6), 11
-        path = []
-        for i in range(steps):
-            z = top + (free - top) * i / (steps - 1)
-            path.append(Vector((x + 0.07 * math.sin(i * 0.8 + sway), -0.3 + 0.34 * max(0, z - 2.6) + 0.05 * math.sin(i * 0.6 + sway * 2), z)))
-        cord(path, rng.choice((0.012, 0.016, 0.022, 0.034)), (0.62, 0.55, 0.42))
-        for i in range(2, steps, 2):
-            if rng.random() < 0.5:
-                sprig(path[i], rng.uniform(0.22, 0.42))
-    # Lá dentro: raízes que descem pelas paredes e outras que as percorrem.
-    for _ in range(15):
-        ring, side = rng.randrange(1, rings - 4), rng.choice((-1, 1))
-        wall = range(7, 1, -1) if side < 0 else range(8, 14)
-        stop = rng.randint(3, 6)
-        corners = [Vector(deep.verts[tunnel[min(rings - 4, ring + (n // 3))][k]]) for n, k in enumerate(wall)][:stop + 1]
-        creep(corners, side, rng.uniform(0.012, 0.026), ring * 1.7)
-    for k, start, count in ((3, 0, 14), (2, 4, 12), (11, 0, 12), (12, 5, 11), (5, 2, 10)):
-        side = -1 if k < 8 else 1
-        creep([Vector(deep.verts[tunnel[start + n][k]]) for n in range(count)], side, 0.03, k)
-    # Fios curtos no teto, só até 2,2 m do chão.
-    for ring in range(1, rings - 4, 2):
-        top = Vector(deep.verts[tunnel[ring][rng.choice((6, 7, 8, 9))]]) + UP * 0.05
-        low = max(2.25, top.z - rng.uniform(0.4, 1.2))
-        if top.z - low > 0.2:
-            cord([top + Vector((0.04 * math.sin(i + ring), 0.03 * i / 6, (low - top.z) * i / 6)) for i in range(7)], rng.uniform(0.008, 0.016), (0.6, 0.52, 0.42))
-    # Colisão: paredes em trechos, que acompanham a curva, teto e fundo.
-    parts = 6
-    for side in (-1, 1):
-        for n in range(parts):
+    # Cortinas das bocas: nascem na face do paredão e caem rente a ela.
+    for edge, out, count, lowest in ((0, -1, 30, 0.15), (PASSAGE, 1, 34, -LEDGE + 0.3)):
+        for _ in range(count):
+            x = rng.uniform(-2.6, 2.8)
+            top = 3.9 - abs(x) * 0.35 + rng.uniform(0, 1.3)
+            free = 2.35 + rng.uniform(0, 0.5) if abs(x) < 0.95 else rng.uniform(lowest, 1.9)
+            sway, steps = rng.uniform(0, 6), 11
+            path = []
+            for i in range(steps):
+                z = top + (free - top) * i / (steps - 1)
+                away = 0.3 - 0.34 * max(0, z - 2.6) + 0.05 * math.sin(i * 0.6 + sway * 2)
+                path.append(Vector((middle(edge).x + x + 0.07 * math.sin(i * 0.8 + sway), edge + out * away, z)))
+            cord(path, rng.choice((0.012, 0.016, 0.022, 0.034)), (0.62, 0.55, 0.42))
+            for i in range(2, steps, 2):
+                if rng.random() < 0.5:
+                    sprig(path[i], rng.uniform(0.22, 0.42), out)
+
+    def wall(ring, k):
+        return Vector(deep.verts[tunnel[max(0, min(rings, ring))][k]])
+
+    # Raízes que descem pelas paredes: muitas perto das bocas, poucas no meio.
+    for _ in range(110):
+        ring, side = rng.randrange(1, rings - 3), rng.choice((-1, 1))
+        if min(ring, rings - ring) > 26 and rng.random() < 0.3:
+            continue
+        down = list(range(7, 1, -1) if side < 0 else range(8, 14))[:rng.randint(4, 6)]
+        creep([wall(ring + n // 3, k) for n, k in enumerate(down)], across(PASSAGE * ring / rings) * -side, rng.uniform(0.012, 0.026), ring * 1.7)
+    # Outras que percorrem as paredes, de um trecho a outro.
+    for k, start, count in ((3, 0, 14), (2, 4, 12), (11, 0, 12), (12, 5, 11), (5, 2, 10), (4, 24, 14), (12, 34, 13), (3, 48, 12), (11, 58, 14), (4, 74, 15), (12, 90, 14), (3, 104, 16), (11, 120, 14), (4, 136, 13), (12, 150, 15), (3, 166, 14), (12, 180, 15), (3, 194, 15), (10, 196, 14)):
+        creep([wall(start + n, k) for n in range(count)], across(PASSAGE * (start + count / 2) / rings) * (1 if k < 8 else -1), 0.03, k + start)
+    # Fios no teto, só até 2,2 m do chão.
+    for ring in range(1, rings - 1, 2):
+        top = wall(ring, rng.choice((6, 7, 8, 9))) + UP * 0.05
+        bottom = max(2.25, top.z - rng.uniform(0.4, 1.2))
+        if top.z - bottom > 0.2:
+            cord([top + Vector((0.04 * math.sin(i + ring), 0.03 * i / 6, (bottom - top.z) * i / 6)) for i in range(7)], rng.uniform(0.008, 0.016), (0.6, 0.52, 0.42))
+
+    # Colisão: paredes, teto e chão em trechos, que acompanham as curvas.
+    parts = 60
+    for n in range(parts):
+        pair = [PASSAGE * n / parts, PASSAGE * (n + 1) / parts]
+        for side in (-1, 1):
             points = []
-            for t in (n / parts, (n + 1) / parts):
+            for y in pair:
                 for out in (0, 1.2):
-                    for z, lean in ((-0.5, 1.0), (3.4, 0.55 if out == 0 else 1.0)):
-                        points.append(Vector((center(t) + side * (0.98 * lean + out), t * length, z)))
+                    for z, lean in ((-0.5, 1.0), (3.4 * tall(y), 0.55 if out == 0 else 1.0)):
+                        points.append(middle(y) + across(y) * side * (0.98 * wide(y) * lean + out) + UP * z)
             colliders.append(solid(f"Wall{n}{'L' if side < 0 else 'R'}", *points))
-    # O teto só impede a câmera de sair da pedra.
-    colliders.append(solid("Roof", *[Vector((x, y, z)) for x in (-2, 2.5) for y in (0.3, length) for z in (3.0, 3.8)]))
-    colliders.append(solid("End", *[Vector((x, y, z)) for x in (-2.5, 2.5) for y in (length * 0.93, length + 1) for z in (-0.5, 4)]))
+        # O teto segura a câmera e a chuva; o chão vale onde não há terreno.
+        colliders.append(solid(f"Roof{n}", *[middle(max(0.3, y)) + across(y) * x + UP * (3.05 * tall(y) + h) for y in pair for x in (-2.2, 2.2) for h in (0, 0.8)]))
+        bottom = low if n >= parts - 2 else -0.6
+        colliders.append(solid(f"Floor{n}", *[middle(y) + across(y) * x + UP * z for y in (max(0.6, pair[0]), pair[1]) for x in (-2.2, 2.2) for z in (bottom, 0.03)]))
+    # A face do degrau e as laterais, para ninguém entrar por baixo do túnel.
+    colliders.append(solid("Foot", *[Vector((exit_x + x, y, z)) for x in (-4.4, 4.4) for y in (PASSAGE - 1.2, PASSAGE + 0.02) for z in (low, -0.02)]))
+    for side in (-1, 1):
+        colliders.append(solid(f"Side{'L' if side < 0 else 'R'}", *[Vector((exit_x + side * x, y, z)) for x in (1.3, 4.4) for y in (PASSAGE - 1.2, PASSAGE) for z in (-0.1, 6)]))
     export("crevice", rock.build("Rock"), deep.build("Deep"), roots.build("Wood"), leaves.build("Leaves"), *colliders)
 
 

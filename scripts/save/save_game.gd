@@ -17,7 +17,7 @@ signal damage_found
 const POINT_GROUP := &"save_point"
 
 @export var player: Player
-@export var items: ItemArea
+@export var regions: Regions
 @export var clock: DayCycle
 @export var weather: Weather
 @export var atmosphere: Atmosphere
@@ -39,9 +39,10 @@ var _since_saved := INF
 
 func _ready() -> void:
 	_current = _capture("")
-	for point: Area3D in get_tree().get_nodes_in_group(POINT_GROUP):
-		point.body_entered.connect(_on_arrived.bind(point))
-		point.body_exited.connect(_on_left.bind(point))
+	_watch_points()
+	regions.entered.connect(func(_region: Node3D) -> void: _watch_points())
+	# Vem depois do fato registrado e do acampamento desfeito: grava no quadro seguinte.
+	regions.crossed.connect(func(id: StringName) -> void: save_soon(String(id)))
 	player.health.died.connect(func(_cause_key: String) -> void: _keep_knowledge())
 	# Só o jogo de verdade mexe no disco. Testes e ferramentas abrem a mesma
 	# cena dentro de outra e não podem tocar nos pontos do jogador.
@@ -93,6 +94,11 @@ func save(point: String) -> void:
 
 ## Devolve o jogo ao último ponto.
 func restore() -> void:
+	_pending = ""
+	# Antes de tudo: o resto é posto na região do ponto. Pontos gravados antes
+	# de haver outra são da primeira.
+	regions.go_to(StringName(_current.get("region", String(regions.first_id))))
+	var items := regions.items()
 	# Pontos gravados antes de a bolsa existir só sabem o que sumiu do mapa.
 	var has_bag := _current.has("bag")
 	items.load_state(_current.taken if has_bag else items.only_food(_current.taken))
@@ -104,7 +110,7 @@ func restore() -> void:
 		player.inventory.load_state(_current.bag)
 	else:
 		player.inventory.clear()
-	for stash: Stash in get_tree().get_nodes_in_group(Stash.GROUP):
+	for stash in _stashes():
 		if has_bag and _current.stashes.has(String(stash.id)):
 			stash.load_state(_current.stashes[String(stash.id)])
 		else:
@@ -174,15 +180,29 @@ func _on_left(_body: Node3D, point: Area3D) -> void:
 		_pending = ""
 
 
+## Os lugares que salvam, também os de uma região que acabou de chegar.
+func _watch_points() -> void:
+	for point: Area3D in get_tree().get_nodes_in_group(POINT_GROUP):
+		if not point.body_entered.is_connected(_on_arrived):
+			point.body_entered.connect(_on_arrived.bind(point))
+			point.body_exited.connect(_on_left.bind(point))
+
+
+## Os esconderijos da região em que ele está.
+func _stashes() -> Array:
+	return get_tree().get_nodes_in_group(Stash.GROUP).filter(func(stash: Stash) -> bool: return regions.current.is_ancestor_of(stash))
+
+
 func _capture(point: String) -> Dictionary:
 	var stashes := {}
-	for stash: Stash in get_tree().get_nodes_in_group(Stash.GROUP):
+	for stash in _stashes():
 		stashes[String(stash.id)] = stash.save_state()
 	return {
 		"point": point,
+		"region": String(regions.id),
 		"player": player.save_state(),
-		"taken": items.save_state(),
-		"dropped": items.save_dropped(),
+		"taken": regions.items().save_state(),
+		"dropped": regions.items().save_dropped(),
 		"bag": player.inventory.save_state(),
 		"stashes": stashes,
 		"clock": clock.save_state(),
@@ -193,6 +213,8 @@ func _capture(point: String) -> Dictionary:
 
 
 func _is_valid(state: Dictionary) -> bool:
+	if state.has("region") and not (state.region is String and regions.has(StringName(state.region))):
+		return false
 	if state.has("clock") and not DayCycle.is_state(state.clock) or state.has("weather") and not Weather.is_state(state.weather):
 		return false
 	if state.has("camp") and not Camp.is_state(state.camp):

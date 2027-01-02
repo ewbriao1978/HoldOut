@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/terrain/second_area.scn" id="terrain"]
+[ext_resource type="Script" path="res://scripts/items/item_area.gd" id="item_area"]
+[ext_resource type="PackedScene" path="res://scenes/items/dry_branch.tscn" id="dry_branch"]
+[ext_resource type="PackedScene" path="res://scenes/items/palm_leaf.tscn" id="palm_leaf"]
+[ext_resource type="PackedScene" path="res://scenes/items/tapereba.tscn" id="tapereba"]
+
+[sub_resource type="SphereShape3D" id="SavePointShape"]
+radius = 4.0
+
+[node name="SecondArea" type="Node3D"]
+position = Vector3(-65, 0, -184)
+
+[node name="Terrain" parent="." instance=ExtResource("terrain")]
+
+[node name="SavePoints" type="Node3D" parent="."]
+
+[node name="second_area" type="Area3D" parent="SavePoints" groups=["save_point"]]
+position = Vector3(-1, 5.4, 31)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="SavePoints/second_area"]
+shape = SubResource("SavePointShape")
+
+[node name="Items" type="Node3D" parent="."]
+script = ExtResource("item_area")
+
+[node name="DryBranch1" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-3, 4.65, 28)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="DryBranch2" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(4.5, 4.65, 27)
+rotation = Vector3(0, 2.6, 0)
+
+[node name="DryBranch3" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(6, 4.65, 30.5)
+rotation = Vector3(0, 3.9, 0)
+
+[node name="DryBranch4" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-5.5, 4.65, 30.5)
+rotation = Vector3(0, 5.2, 0)
+
+[node name="DryBranch5" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(1.5, 4.65, 24.5)
+rotation = Vector3(0, 6.5, 0)
+
+[node name="DryBranch6" parent="Items" instance=ExtResource("dry_branch")]
+position = Vector3(-1, 4.65, 25.5)
+rotation = Vector3(0, 7.8, 0)
+
+[node name="PalmLeaf1" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-4, 4.65, 26)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="PalmLeaf2" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(7, 4.65, 26.5)
+rotation = Vector3(0, 2.6, 0)
+
+[node name="PalmLeaf3" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(3, 4.65, 23.5)
+rotation = Vector3(0, 3.9, 0)
+
+[node name="PalmLeaf4" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(-7, 4.65, 28)
+rotation = Vector3(0, 5.2, 0)
+
+[node name="PalmLeaf5" parent="Items" instance=ExtResource("palm_leaf")]
+position = Vector3(8, 4.65, 29)
+rotation = Vector3(0, 6.5, 0)
+
+[node name="Tapereba1" parent="Items" instance=ExtResource("tapereba")]
+position = Vector3(-2, 4.65, 23.4)
+rotation = Vector3(0, 1.3, 0)
+
+[node name="Tapereba2" parent="Items" instance=ExtResource("tapereba")]
+position = Vector3(5.5, 4.65, 24)
+rotation = Vector3(0, 2.6, 0)

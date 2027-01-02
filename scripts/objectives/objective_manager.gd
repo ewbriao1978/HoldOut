@@ -29,8 +29,8 @@ const PLACE_GROUP := &"discovery"
 ## Opcionais, para as regras funcionarem sem o jogo.
 @export var player: Player
 @export var sleep: Sleep
-## A região em que o jogo começa.
-@export var region: Node
+## Avisa quando ele muda de região.
+@export var regions: Regions
 
 ## Fato: momento em que aconteceu, no relógio do jogo.
 var _knowledge: Dictionary[StringName, float] = {}
@@ -54,19 +54,23 @@ func _ready() -> void:
 		player.interactor.picked.connect(_on_picked)
 	if sleep:
 		sleep.woke.connect(_on_woke)
-	if region:
-		watch(region)
+	if regions:
+		watch(regions.first)
+		regions.entered.connect(watch)
+		regions.crossed.connect(func(id: StringName) -> void: record(StringName("reached_%s" % id)))
 
 
-## Passa a reconhecer os lugares de uma região. A anterior já terá saído.
+## Passa a reconhecer os lugares de uma região. A anterior já terá saído. Os
+## lugares escuros ficam nas passagens, que não são de região nenhuma.
 func watch(new_region: Node) -> void:
 	_places.clear()
 	for place: Area3D in get_tree().get_nodes_in_group(PLACE_GROUP):
 		if new_region.is_ancestor_of(place):
 			_places.append(place)
-			place.body_entered.connect(_on_arrived.bind(place))
+			if not place.body_entered.is_connected(_on_arrived):
+				place.body_entered.connect(_on_arrived.bind(place))
 	for dark: DarkPlace in get_tree().get_nodes_in_group(DarkPlace.GROUP):
-		if new_region.is_ancestor_of(dark):
+		if not dark.crossed.is_connected(learn):
 			dark.crossed.connect(learn.bind(StringName("crossed_" + String(dark.name).to_snake_case())))
 
 
@@ -116,6 +120,11 @@ func state_of(id: StringName) -> State:
 	if objective.starts_alone or id in _started:
 		return State.ACTIVE
 	return State.AVAILABLE
+
+
+## Falso se só se cumpre em uma região que ficou para trás.
+func is_within_reach(objective: Objective) -> bool:
+	return regions == null or objective.region == regions.id
 
 
 ## Só tipos que o JSON devolve iguais.

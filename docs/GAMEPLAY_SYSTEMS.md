@@ -182,9 +182,9 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 | Curativo | 1 tecido | Aliviar a dor e ajudar a recuperação |
 | Lasca de pedra | 2 pedras | Cortar cipó e tecido, 10 vezes |
 | Fogueira | 3 galhos, algo seco e uma chama | Ferver, assar, secar, afastar bichos |
-| Tocha | 1 galho e algo seco (dinheiro ou folha), junto de uma fogueira acesa | Andar no escuro e afastar cobras e aranhas a 2,6 m, por 4 min. A chuva e rastejar a apagam; o isqueiro a acende de novo |
+| Tocha | 1 galho e algo seco (dinheiro ou folha), junto de uma fogueira acesa | Atravessar o túnel, onde sem ela não se avança, e afastar cobras e aranhas a 2,6 m, por 4 min. A chuva e rastejar a apagam; o isqueiro a acende de novo |
 | Cama de folhas | 4 folhas de palmeira | Dormir bem; salva se estiver em abrigo ou sob a cobertura |
-| Cobertura simples | 4 galhos, 4 folhas e 2 cipós | Abrigo em qualquer lugar |
+| Cobertura simples | 4 galhos e 4 folhas | Abrigo em qualquer lugar |
 | Linha de pesca | Fio do rádio e 1 espinho | Pescar traíra |
 | Bolsa de fibras | 6 fibras e o furador de osso | Mais 4 espaços |
 | Espelho de sinal | Vidro do celular ou chapa do rádio | Sinalizar ao longe |

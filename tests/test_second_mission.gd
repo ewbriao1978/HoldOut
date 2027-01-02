@@ -214,8 +214,6 @@ func _test_crevice() -> void:
 	await _place(Vector2(-65.8, -75.2), 4.0)
 	_check(spiders.all(func(spider: Goliath) -> bool: return spider.state in [Goliath.State.HIDING, Goliath.State.FLEEING]), "com a tocha, as aranhas se escondem")
 	_check(_player.health.value >= before and (_main.get_node("ObjectiveManager") as ObjectiveManager).knows(&"crossed_dark_passage"), "ele passa sem ser mordido")
-	var bottom := _ray(_player.global_position + Vector3.UP, _player.global_position + Vector3(0.3, 1, -8))
-	_check(not bottom.is_empty(), "por enquanto, a passagem é fechada no fim")
 	_player.torch.put_out()
 
 

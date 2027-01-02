@@ -6,12 +6,16 @@ extends Node3D
 @export var weather: Weather
 @export var rain: Rain
 @export var kinds: Array[Buildable]
+## Opcional: o que ele construiu fica para trás quando muda de região.
+@export var regions: Regions
 
 
 func _ready() -> void:
 	player.building.built.connect(func(kind: Buildable, place: Transform3D) -> void:
 		if kind.scene:
 			build(kind, place))
+	if regions:
+		regions.crossed.connect(func(_id: StringName) -> void: clear())
 
 
 func _physics_process(delta: float) -> void:

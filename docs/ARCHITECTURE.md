@@ -31,6 +31,12 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   ├── OpenGround            Area3D no grupo open_ground: lugares com sol forte
 │   ├── SavePoints            Area3D no grupo save_point: lugares que salvam; no grupo discovery, que se descobrem
 │   └── Items                 item_area.gd: lembra o que foi pego e o que foi largado
+├── Crevice                   scenes/world/crevice.tscn, passage.gd: o túnel entre as regiões
+│   ├── Barrier               parede invisível que para quem está sem fogo
+│   ├── DarkPassage           dark_place.gd: avisa que ele entrou com a tocha
+│   └── PassageEnd            Area3D antes do degrau: avisa e salva
+├── Regions                   regions.gd: carrega, troca e adormece as regiões
+├── (SecondArea)              scenes/world/second_area.tscn, posta por Regions durante o jogo
 ├── Player                    scenes/player/player.tscn
 ├── Respawn                   respawn.gd: espera após a morte e pede a volta
 ├── DayCycle                  day_cycle.gd: hora e dia
@@ -173,7 +179,7 @@ Para uma espécie nova: um modelo, um script que herda de `Animal`, um `AnimalCo
 ### O caminho de um ponto salvo
 
 1. O personagem entra em um `Area3D` do grupo `save_point`. `SaveGame` ouve `body_entered` e espera ser seguro.
-2. `SaveGame` pede o estado: `player.save_state()` e `items.save_state()`. Cada um devolve só o que é seu.
+2. `SaveGame` pede o estado: `player.save_state()` e `regions.items().save_state()`, da região atual. Cada um devolve só o que é seu.
 3. `SaveStore` grava em um arquivo à parte, relê para conferir e troca pelo mais antigo dos três.
 4. `SaveGame` emite `saved` ou `failed`, e `hud.gd` avisa no canto.
 5. Na morte, `Respawn` espera e chama `restore()`. O estado desce pelo caminho inverso, com `load_state()`.
@@ -259,6 +265,7 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 | Ver o avião de busca passar | `SearchPlane` chama `learn()` | `saw_plane` | Fica |
 | Examinar uma pista (`Clue`) | `Player.examined` | `inspected_first_cut` | Fica |
 | Entrar com a tocha acesa em um `DarkPlace` | `DarkPlace.crossed` | `crossed_dark_passage` | Fica |
+| Descer o degrau no fim do túnel | `Regions.crossed` | `reached_second_area` | Volta |
 | Examinar o rádio | `Player.searched` | `inspected_radio` | Fica |
 | Revistar a mala ou o casaco | `Player.searched` | `searched_suitcase`, `searched_pilot_coat` | Volta |
 | Beber com a mão ou da garrafa | `Drinking.gulped`, `Player.consumed` | `drank_water` | Volta |
@@ -268,7 +275,7 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 **Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_`, fatos da tabela e o arquivo na lista do `ObjectiveManager`, em `main.tscn`.
 **Para um lugar novo:** um `Area3D` com máscara 2 e o grupo `discovery`. O nome do nó vira o fato.
-**Para uma região nova:** quem a carregar chama `watch(região)`.
+**Para uma região nova:** uma cena com o nó `Items`, o seu `id` em `Regions.scenes` e, nos objetivos dela, o campo `region`. `Regions.entered` avisa os outros sistemas.
 
 | Signal | Emissor | Ouvintes |
 |---|---|---|
@@ -294,6 +301,8 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 | `changed` | Inventory | BagPanel |
 | `started`, `done`, `ended` | HandUse | Body; Player ouve `done` |
 | `searched(stash)` | Interactor | Player, Body |
+| `entered(region)` | Regions | ObjectiveManager, SaveGame |
+| `crossed(id)` | Regions | ObjectiveManager, Camp, SaveGame |
 | `saved`, `failed`, `damage_found` | SaveGame | Hud |
 | `night_changed(is_night)` | DayCycle | Hud |
 | `rain_coming` | Weather | Hud, Rain |
@@ -359,8 +368,8 @@ Autoload é um nó que o Godot mantém vivo em todas as cenas. **Hoje não há n
 
 | Previsto | Avaliação atual |
 |---|---|
-| SaveManager | Não foi preciso: `SaveGame` é um nó da cena. Reavaliar na troca de regiões |
-| TimeManager | Não foi preciso: `DayCycle` e `Weather` são nós da cena. Reavaliar na troca de regiões |
+| SaveManager | Não foi preciso: `SaveGame` é um nó da cena. A troca de regiões também não o exigiu |
+| TimeManager | Não foi preciso: `DayCycle` e `Weather` são nós da cena, fora das regiões: a troca não os afeta |
 | AudioManager | Avaliar com o áudio ambiental; os nós de áudio podem bastar |
 | InventoryManager | Avaliar; o inventário pode ser um componente do personagem |
 | SurvivalManager | Avaliar; os indicadores podem ser componentes do personagem |
@@ -403,6 +412,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
 | `test_second_mission.gd` | Os cortes se veem um do outro e o caminho se faz a pé; a tocha, da feitura ao fim; a fenda e as aranhas |
+| `test_crossing.gd` | O túnel, a parada sem tocha, a troca de região, a volta impedida, a morte e o ponto salvo dos dois lados |
 | `test_objective_events.gd` | Cada ação do jogo vira um fato, uma vez só; todo objetivo se conclui; a mensagem na tela |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |

@@ -444,13 +444,13 @@ func _fill_objective() -> void:
 ## Verdadeiro quando não resta nenhum objetivo principal: a versão acaba ali.
 func _is_finished() -> bool:
 	return objectives.objectives.all(func(objective: Objective) -> bool:
-		return objective.category == Objective.Category.SIDE or objectives.state_of(objective.id) == ObjectiveManager.State.COMPLETED)
+		return objective.category == Objective.Category.SIDE or not objectives.is_within_reach(objective) or objectives.state_of(objective.id) == ObjectiveManager.State.COMPLETED)
 
 
 ## Entre os ativos, o de prioridade menor.
 func _current_objective() -> Objective:
 	var current: Objective = null
 	for objective in objectives.objectives:
-		if objectives.state_of(objective.id) == ObjectiveManager.State.ACTIVE and (current == null or objective.priority < current.priority):
+		if objectives.state_of(objective.id) == ObjectiveManager.State.ACTIVE and objectives.is_within_reach(objective) and (current == null or objective.priority < current.priority):
 			current = objective
 	return current
