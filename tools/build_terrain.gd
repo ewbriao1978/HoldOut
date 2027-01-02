@@ -27,6 +27,11 @@ const TRAIL: Array[Vector2] = [
 const CLEARING := Vector2(-42, 46)
 const SHELTER := Vector2(12, -62)
 const LOOKOUT := Vector2(-54, 0)
+## Rasgo no paredão, ao lado do abrigo: a passagem para a região 2. As pedras
+## que o cobrem são o modelo crevice.
+const CREVICE := Vector2(5, -70)
+const CREVICE_DEPTH := 8.0
+const CREVICE_FLOOR := 6.6
 ## Caminho do avião entre as árvores: passa pelo mirante e acaba na clareira.
 const CRASH: Array[Vector2] = [Vector2(-52, 8), Vector2(-45, 48)]
 
@@ -133,7 +138,13 @@ func _height(p: Vector2) -> float:
 		var levee := height + minf(south, 1.0) * (3.3 + _detail.get_noise_1d(p.x * 1.3) * 1.2)
 		var far_bank := smoothstep(17.0, 26.0, south) * 11.0
 		height = lerpf(levee, RIVER_LEVEL - 1.6, smoothstep(2.5, 7.0, south)) + far_bank
-	return height + bounds
+	return lerpf(height + bounds, CREVICE_FLOOR, _crevice(p))
+
+
+## Quanto este ponto fica dentro do rasgo, de 0 a 1.
+func _crevice(p: Vector2) -> float:
+	var deep := CREVICE.y - p.y
+	return (1.0 - smoothstep(2.2, 3.2, absf(p.x - CREVICE.x))) * smoothstep(-3.0, 0.0, deep) * (1.0 - smoothstep(CREVICE_DEPTH, CREVICE_DEPTH + 1.0, deep))
 
 
 ## Início do dique. Fica em metros inteiros, junto com a grade: assim o

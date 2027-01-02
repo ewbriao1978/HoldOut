@@ -237,6 +237,12 @@ func _scatter(label: String, model: String, count: int, chance: Callable, sizes:
 
 	var source := (load(MODELS % model) as PackedScene).instantiate()
 	var greens := _tints(places.size(), Color.WHITE, 0.25)
+	# Dentro da fenda não há luz para planta nenhuma.
+	for i in range(places.size() - 1, -1, -1):
+		var at := places[i].origin
+		if absf(at.x - Terrain.CREVICE.x) < 4.0 and at.z < Terrain.CREVICE.y + 1.0:
+			places.remove_at(i)
+			greens.remove_at(i)
 	_blocks(label, _mesh(source, "Leaves"), material, places, greens, PLANT_BLOCK, 0.0, seen_until + 10.0, false)
 	source.free()
 

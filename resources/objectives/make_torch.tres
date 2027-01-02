@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Objective" format=3]
+
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"make_torch"
+chapter = 2
+priority = 100
+title_key = "OBJECTIVE_MAKE_TORCH"
+description_key = "OBJECTIVE_MAKE_TORCH_DESCRIPTION"
+after = Array[StringName]([&"follow_cuts"])
+goal_facts = Array[StringName]([&"built_torch"])

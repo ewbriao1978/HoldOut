@@ -57,3 +57,11 @@ save("work", work, 0.4)
 # Fogo que se apaga na chuva.
 s = np.arange(int(RATE * 1.4)) / RATE
 save("hiss_out", noise(1800, 11000, -0.2, s.size) * np.clip(s / 0.03, 0, 1) * np.exp(-s / 0.35), 0.45)
+
+# Motor do avião de busca: a hélice e seus harmônicos, com um vaivém lento.
+# Frequências inteiras em 4 s: repete sem emenda.
+count = RATE * 4
+at = np.arange(count) / RATE
+motor = sum(np.sin(2 * np.pi * 42.5 * k * at + 1.7 * k) / k ** 0.9 for k in range(1, 12))
+motor = motor * (1 + 0.18 * np.sin(2 * np.pi * 1.25 * at)) + noise(60, 500, -0.5, count) * 0.8
+save("plane", motor, 0.6)

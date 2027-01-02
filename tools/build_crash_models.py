@@ -1,4 +1,4 @@
-"""Gera os destroços do avião, as árvores quebradas e a rocha do abrigo.
+"""Gera os destroços do avião, as árvores quebradas e as rochas do abrigo e da fenda.
 
 Uso, na pasta do projeto:
     blender --background --python tools/build_crash_models.py
@@ -756,6 +756,108 @@ def shelter():
     export("rock_shelter", weld(rock.build("Rock")), *colliders)
 
 
+def crevice():
+    """Passagem estreita no paredão: entra em -Y e termina no escuro, em +Y."""
+    # Deep é o lado de dentro, com um material que a névoa do dia não clareia.
+    rock, deep, colliders = MeshBuilder(), MeshBuilder(), []
+    grey = Vector((0.80, 0.79, 0.76))
+    length, rings = 8.0, 22
+    # Meia largura e altura da boca; o alto se fecha em ponta, como duas lajes encostadas.
+    outline = [(-1.0, -0.3), (-1.02, 0.5), (-0.95, 1.2), (-0.78, 1.9), (-0.5, 2.6), (-0.12, 3.1),
+               (0.2, 3.05), (0.5, 2.5), (0.72, 1.8), (0.9, 1.1), (1.0, 0.45), (1.02, -0.3)]
+
+    def center(t):
+        return 0.55 * math.sin(t * 2.6) * t
+
+    def rough(p, much=1.0):
+        q = p * 0.8 + Vector((41, 7, 3))
+        return Vector([noise.noise(q + Vector((k * 19, 0, 0))) * 0.22 + noise.noise(q * 3.3 + Vector((k * 11, 0, 0))) * 0.08 for k in range(3)]) * much
+
+    def shade_at(p, t):
+        # Lá dentro, a pedra escurece: a luz do dia não chega.
+        moss = max(0, min(1, 0.5 - t * 3 + noise.noise(p * 1.6))) * 0.6
+        return tuple(grey.lerp(Vector((0.42, 0.56, 0.26)), moss) * (1 - 0.45 * min(1, t * 1.5)))
+
+    tunnel = []
+    for i in range(rings + 1):
+        t = i / rings
+        tight = 1.0 if t < 0.85 else 1 - (t - 0.85) / 0.15 * 0.75
+        row = []
+        for x, z in outline:
+            p = Vector((center(t) + x * tight, t * length, z * (0.9 + 0.1 * math.cos(t * 7)) * (tight if z > 0 else 1)))
+            p += rough(p) * (0.25 if i == 0 else 1)
+            row.append(deep.add(p, (0, 0), None, shade_at(p, t)))
+        tunnel.append(row)
+    for a, b in zip(tunnel, tunnel[1:]):
+        for k in range(len(outline) - 1):
+            deep.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
+    deep.faces.append(tuple(tunnel[-1]))
+    # O chão de pedra, rente ao do terreno.
+    floor = []
+    for i in range(rings + 1):
+        t = i / rings
+        row = []
+        for k in range(7):
+            p = Vector((center(t) + (k / 3 - 1) * 1.15, t * length, 0))
+            p.z = -0.12 + 0.15 * min(1, t * 6) + noise.noise(p * 1.7) * 0.03
+            row.append(deep.add(p, (0, 0), None, shade_at(p, t)))
+        floor.append(row)
+    for a, b in zip(floor, floor[1:]):
+        for k in range(6):
+            deep.faces.append((a[k], a[k + 1], b[k + 1], b[k]))
+    # A face do paredão em volta da boca, que sobe com a mesma inclinação dele.
+    mouth, steps = [Vector(deep.verts[i]) for i in tunnel[0]], 12
+    rows = [[rock.add(m, (0, 0), None, shade_at(m, 0)) for m in mouth]]
+    for s in range(1, steps + 1):
+        row, k = [], s / steps
+        for j, m in enumerate(mouth):
+            a = math.pi * (1 - j / (len(mouth) - 1))
+            far = Vector((math.cos(a) * 4.2, 0, max(-0.6, math.sin(a) * 17 - 0.6)))
+            p = Vector((m.x, 0, m.z)).lerp(far, k ** 1.4)
+            p.y = max(0.0, p.z - 2.4) * 0.34 - 0.25 * math.sin(min(1, k * 3) * math.pi)
+            p += rough(p, 2.0 * min(1, k * 3))
+            row.append(rock.add(p, (0, 0), None, shade_at(p, 0)))
+        rows.append(row)
+    for a, b in zip(rows, rows[1:]):
+        for k in range(len(mouth) - 1):
+            rock.faces.append((a[k], b[k], b[k + 1], a[k + 1]))
+    # Colisão: paredes em trechos, que acompanham a curva, teto e fundo.
+    parts = 6
+    for side in (-1, 1):
+        for n in range(parts):
+            points = []
+            for t in (n / parts, (n + 1) / parts):
+                for out in (0, 1.2):
+                    for z, lean in ((-0.5, 1.0), (3.4, 0.55 if out == 0 else 1.0)):
+                        points.append(Vector((center(t) + side * (0.98 * lean + out), t * length, z)))
+            colliders.append(solid(f"Wall{n}{'L' if side < 0 else 'R'}", *points))
+    # O teto só impede a câmera de sair da pedra.
+    colliders.append(solid("Roof", *[Vector((x, y, z)) for x in (-2, 2.5) for y in (0.3, length) for z in (3.0, 3.8)]))
+    colliders.append(solid("End", *[Vector((x, y, z)) for x in (-2.5, 2.5) for y in (length * 0.93, length + 1) for z in (-0.5, 4)]))
+    export("crevice", rock.build("Rock"), deep.build("Deep"), *colliders)
+
+
+def search_plane():
+    """O avião de busca, visto só de longe: asa alta e um motor."""
+    hull = MeshBuilder()
+
+    def slab(points, thick):
+        low = [hull.add(Vector(p) - UP * thick / 2, (0, 0), None, WHITE) for p in points]
+        high = [hull.add(Vector(p) + UP * thick / 2, (0, 0), None, WHITE) for p in points]
+        hull.faces.extend([tuple(high), tuple(low[::-1])])
+        for k in range(len(points)):
+            n = (k + 1) % len(points)
+            hull.faces.append((low[k], low[n], high[n], high[k]))
+
+    tube(hull, [Vector((0, y, z)) for y, z in ((4.2, 0), (3.6, 0), (1.5, 0.15), (-1, 0.15), (-3.5, 0.3), (-5, 0.45))], lambda i, a: (0.15, 0.55, 0.75, 0.7, 0.35, 0.12)[i], 10, (1, 1))
+    slab([(-7.5, 0.9, 0.9), (7.5, 0.9, 0.9), (7.5, -0.5, 0.9), (-7.5, -0.5, 0.9)], 0.16)
+    slab([(-2.4, -4.2, 0.5), (2.4, -4.2, 0.5), (2.4, -5.1, 0.5), (-2.4, -5.1, 0.5)], 0.1)
+    fin = [(0, -4.0, 0.5), (0, -5.2, 0.5), (0, -5.3, 2.1), (0, -4.8, 2.1)]
+    sides = [[hull.add(Vector(p) + Vector((x, 0, 0)), (0, 0), None, WHITE) for p in fin] for x in (-0.06, 0.06)]
+    hull.faces.extend([tuple(sides[0]), tuple(sides[1][::-1])])
+    export("search_plane", hull.build("Paint"))
+
+
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(environment.OUTPUT, exist_ok=True)
@@ -769,3 +871,5 @@ if __name__ == "__main__":
     fallen("fallen_tree", 6, 8.5, 0.27)
     fallen("fallen_tree_b", 17, 10.0, 0.33)
     shelter()
+    crevice()
+    search_plane()

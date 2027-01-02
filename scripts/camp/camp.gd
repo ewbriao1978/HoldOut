@@ -9,7 +9,9 @@ extends Node3D
 
 
 func _ready() -> void:
-	player.building.built.connect(build)
+	player.building.built.connect(func(kind: Buildable, place: Transform3D) -> void:
+		if kind.scene:
+			build(kind, place))
 
 
 func _physics_process(delta: float) -> void:

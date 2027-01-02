@@ -43,6 +43,12 @@ transform = Transform3D(-0.2272, 0, 0.9738, 0, 1, 0, -0.9738, 0, -0.2272, 12, 5,
 [node name="Goliath3" parent="." instance=ExtResource("goliath")]
 transform = Transform3D(-0.9422, 0, 0.335, 0, 1, 0, -0.335, 0, -0.9422, -49.2, 9.07, -4.8)
 
+[node name="Goliath4" parent="." instance=ExtResource("goliath")]
+position = Vector3(5.95, 6.7, -75.2)
+
+[node name="Goliath5" parent="." instance=ExtResource("goliath")]
+position = Vector3(4.95, 6.7, -76.4)
+
 [node name="Capuchin1" parent="." instance=ExtResource("capuchin")]
 transform = Transform3D(0.7648, 0, 0.6442, 0, 1, 0, -0.6442, 0, 0.7648, -6, 3.6, 4)
 

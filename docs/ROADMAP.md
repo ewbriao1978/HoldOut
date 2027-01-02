@@ -206,6 +206,13 @@ Diz ao jogador o que fazer, nos cinco capítulos. Cada etapa precisa de autoriza
 
 As decisões estão em [T49 e T50](DECISIONS.md#t49-objetivos-em-duas-classes).
 
+## Missão 2: "Alguém passou aqui"
+
+- **2A, no mapa atual: feita.** Avião, pedaço da carta, cortes de facão, tocha e entrada da fenda.
+- **2B, na região 2: aguarda autorização.** O resto da fenda, a mata mais fechada, a cobertura e a segunda noite.
+
+A história está em [NARRATIVE_AND_GAMEPLAY.md](NARRATIVE_AND_GAMEPLAY.md#dificuldade-crescente).
+
 ## Próximas fases (proposta)
 
 A ordem é uma sugestão. **Nenhuma está autorizada**, e cada uma pode ser dividida.

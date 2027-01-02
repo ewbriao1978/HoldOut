@@ -373,6 +373,8 @@ func _show_card(stack: ItemStack) -> void:
 
 
 func _charges_text(stack: ItemStack) -> String:
+	if stack.data.id == Torch.ITEM:
+		return tr("BAG_MINUTES").format({"left": stack.charge})
 	return tr("BAG_USES" if stack.data.is_remedy() else "BAG_SIPS").format({"left": stack.charge, "total": stack.data.charges})
 
 
@@ -384,6 +386,10 @@ func _verb(stack: ItemStack) -> String:
 		return "BAG_EAT"
 	if stack.data.is_remedy():
 		return "BAG_USE" if stack.data.venom_relief > 0.0 else "BAG_TREAT"
+	if stack.data.id == Torch.ITEM:
+		return "BAG_PUT_OUT" if player.torch.is_lit else "BAG_LIGHT"
+	if player.building.can_make_torch(stack.data):
+		return _build_text(player.building.torch)
 	var kind := player.building.kind_using(stack.data)
 	return _build_text(kind) if kind else "BAG_LOOK"
 
@@ -397,7 +403,7 @@ func _update_buttons() -> void:
 	var verb := _verb(_chosen)
 	var is_bottle := _chosen == bag.bottle()
 	var kind := player.building.kind_using(_chosen.data)
-	_use.visible = _chosen.data.is_food() or is_bottle or _chosen.data.is_remedy()
+	_use.visible = _chosen.data.is_food() or is_bottle or _chosen.data.is_remedy() or _chosen.data.id == Torch.ITEM
 	_use.text = verb
 	_use.disabled = not player.can_use_hands() or is_bottle and _chosen.charge == 0 or _chosen.data.is_remedy() and not player.can_treat(_chosen.data)
 	_fill.visible = is_bottle

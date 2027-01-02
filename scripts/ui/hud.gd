@@ -196,6 +196,9 @@ func _prompt_line(key: String, button: String, name_key := "") -> String:
 func _on_picked(data: ItemData) -> void:
 	if data.id == Inventory.BACKPACK:
 		_on_notice("NOTICE_BACKPACK")
+	elif data.is_story():
+		# Um pedaço da carta se lê na hora.
+		_on_notice(data.description_key)
 	elif not player.interactor.is_eating:
 		_show_warning(tr("NOTICE_PICKED_UP").format({"item": tr(data.name_key)}))
 

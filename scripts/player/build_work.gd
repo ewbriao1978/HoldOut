@@ -45,7 +45,7 @@ func begin(kind: Buildable, place: Transform3D) -> void:
 	_kind = kind
 	_place = place
 	held = kind.item
-	if kind.needs_fire:
+	if kind.needs_fire and kind.scene:
 		_show_stones()
 
 
@@ -95,7 +95,7 @@ func _finish(phase: float, body: Node3D) -> void:
 	lean = 1.0
 	if _kind.needs_fire:
 		# Protege do vento com a esquerda e risca o isqueiro duas vezes na base.
-		held = ItemData.by_id(LIGHTER)
+		held = _kind.result if _kind.result else ItemData.by_id(LIGHTER)
 		var strike := maxf(sin(phase * TAU * 2.0), 0.0) * (1.0 - smoothstep(0.55, 0.7, phase))
 		var near := smoothstep(0.0, 0.25, phase)
 		press = strike
@@ -123,6 +123,11 @@ func _lay(from: Transform3D) -> void:
 	piece.collision_layer = 0
 	add_child(piece)
 	piece.global_transform = from
+	if _kind.result:
+		# A tocha se monta na mão: o galho fica ali até pegar fogo.
+		piece.queue_free()
+		_laid += 1
+		return
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(piece, "global_transform", _piece_place(_laid), 0.14)
 	_laid += 1
 

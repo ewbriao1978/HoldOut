@@ -254,12 +254,15 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 
 | Acontecimento | Signal | Fato | Depois da morte |
 |---|---|---|---|
-| Chegar a um lugar do grupo `discovery` | `body_entered` | `found_stream`, `found_lookout`, `found_shelter` | Fica |
+| Chegar a um lugar do grupo `discovery` | `body_entered` | `found_stream`, `found_lookout`, `found_shelter`, `found_crevice` | Fica |
+| Ver o avião de busca passar | `SearchPlane` chama `learn()` | `saw_plane` | Fica |
+| Examinar uma pista (`Clue`) | `Player.examined` | `inspected_first_cut` | Fica |
+| Entrar com a tocha acesa em um `DarkPlace` | `DarkPlace.crossed` | `crossed_passage` | Fica |
 | Examinar o rádio | `Player.searched` | `inspected_radio` | Fica |
 | Revistar a mala ou o casaco | `Player.searched` | `searched_suitcase`, `searched_pilot_coat` | Volta |
 | Beber com a mão ou da garrafa | `Drinking.gulped`, `Player.consumed` | `drank_water` | Volta |
 | Encher a garrafa | `Player.bottle_filled` | `filled_bottle` | Volta |
-| Construir | `Building.built` | `built_campfire`, `built_leaf_bed` | Volta |
+| Construir | `Building.built` | `built_campfire`, `built_leaf_bed`, `built_torch` | Volta |
 | Dormir em um lugar do grupo `discovery` | `Sleep.woke` | `slept_in_shelter` | Volta |
 
 **Para um objetivo novo:** um `.tres` com o nome do `id`, dois textos `OBJECTIVE_`, fatos da tabela e o arquivo na lista do `ObjectiveManager`, em `main.tscn`.
@@ -311,6 +314,13 @@ As etapas estão no [ROADMAP](ROADMAP.md#sistema-de-objetivos).
 | `gave_up` | Interactor | Hud, Body |
 | `jump_started` | Player | Body |
 | `jumped` | Player | Body |
+
+### O caminho da tocha
+
+1. Com a fogueira como alvo e algo seco na roda, `Player.use()` chama `Building.make_torch()`. O `Buildable` da tocha não tem cena, e sim `result`: o item que vai para a bolsa.
+2. `Torch`, filho de `Player`, diz se ela está acesa e gasta os minutos, que são os usos do item. Por isso o ponto salvo já os guarda.
+3. `Torch.changed` chega a `PlayerBody`, que mostra a tocha na mão esquerda, com a chama e a luz.
+4. Os bichos perguntam a `Torch.nearest()`, como já faziam com `Campfire.nearest()`.
 
 ### Camadas de física
 
@@ -391,6 +401,7 @@ Os testes rodam sem janela e devolvem código de saída 0 quando passam. Os coma
 | `test_health.gd` | Ferimentos, veneno, recuperação, morte e retorno |
 | `test_fauna.gd` | Aviso antes do ataque, fuga, poleiros e lugar dos bichos |
 | `test_needs.gd` | Sede, fome, beber, comer e morte por falta |
+| `test_second_mission.gd` | Os cortes se veem um do outro e o caminho se faz a pé; a tocha, da feitura ao fim; a fenda e as aranhas |
 | `test_objective_events.gd` | Cada ação do jogo vira um fato, uma vez só; todo objetivo se conclui; a mensagem na tela |
 | `test_save.gd` | Arquivos estragados, lugares que salvam, perigo, volta da morte e novo jogo |
 | `test_weather.gd` | Duração do dia e da chuva, luz sem saltos, abrigo seco e tempo no ponto salvo |

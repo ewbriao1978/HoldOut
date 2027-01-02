@@ -31,6 +31,8 @@ signal notice(key: String)
 signal bed_used(bed: LeafBed)
 ## Emitido ao revistar um lugar, com o que ele levou.
 signal searched(stash: Stash, taken: Array[ItemData])
+## Emitido ao examinar algo que não se leva.
+signal examined(clue: Clue)
 ## Emitido ao largar um item. Quem cuida do lugar o põe no chão.
 signal item_dropped(data: ItemData, charge: int, place: Vector3)
 
@@ -98,6 +100,7 @@ var _bottle_hold := -1.0
 @onready var hand_use: HandUse = $HandUse
 @onready var condition: Condition = $Condition
 @onready var building: Building = $Building
+@onready var torch: Torch = $Torch
 @onready var wounds: Wounds = $Body/Wounds
 @onready var _signs: BodySigns = $Body/Signs
 @onready var _camera_rig: CameraRig = $CameraRig
@@ -294,6 +297,9 @@ func _on_touched(place: Interactable) -> void:
 		_tend(place)
 	elif place is LeafBed:
 		bed_used.emit(place)
+	elif place is Clue:
+		notice.emit(place.notice_key)
+		examined.emit(place)
 
 
 ## Põe um galho no fogo ou o acende de novo.
@@ -340,6 +346,10 @@ func use(stack: ItemStack) -> void:
 			hand_use.start(stack, HandUse.Kind.TREAT)
 		else:
 			not_wounded.emit()
+	elif stack.data.id == Torch.ITEM:
+		torch.toggle()
+	elif building.can_make_torch(stack.data):
+		building.make_torch()
 	elif building.kind_using(stack.data):
 		var kind := building.kind_using(stack.data)
 		if kind.needs_fire and interactor.target is Campfire:
@@ -444,6 +454,8 @@ func _on_hand_use_done(stack: ItemStack, kind: HandUse.Kind) -> void:
 			_treat(stack)
 		HandUse.Kind.BUILD:
 			building.finish()
+			if building.current() == building.torch:
+				torch.light()
 
 
 ## Com veneno no corpo, o kit cuida dele; senão, vira curativo.

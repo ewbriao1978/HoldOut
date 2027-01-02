@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Objective" format=3]
+
+[ext_resource type="Script" path="res://scripts/objectives/objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"inspect_first_cut"
+chapter = 2
+priority = 80
+title_key = "OBJECTIVE_INSPECT_FIRST_CUT"
+description_key = "OBJECTIVE_INSPECT_FIRST_CUT_DESCRIPTION"
+after = Array[StringName]([&"reach_lookout"])
+goal_facts = Array[StringName]([&"inspected_first_cut"])

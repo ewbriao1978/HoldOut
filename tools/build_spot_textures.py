@@ -1,41 +1,38 @@
-"""Desenha as marcas discretas no chão do abrigo: a da fogueira e a da cama.
+"""Desenha o corte de facão que marca os troncos: dois talhos na casca, com a
+madeira clara à vista. Gera a cor, com transparência, e o relevo.
 
-Uso, na pasta do projeto:
+Uso, na pasta do projeto (requer numpy e Pillow):
     python3 tools/build_spot_textures.py
 """
 import numpy as np
 from PIL import Image, ImageFilter
 
 rng = np.random.default_rng(4)
+N = 256
 
 
-def noise(w, h, cells):
-    small = Image.fromarray((rng.random((max(2, h // cells), max(2, w // cells))) * 255).astype(np.uint8))
-    return np.asarray(small.resize((w, h), Image.BICUBIC), float) / 255
+def noise(wide, high):
+    small = Image.fromarray((rng.random((max(2, N // high), max(2, N // wide))) * 255).astype(np.uint8))
+    return np.asarray(small.resize((N, N), Image.BICUBIC), float) / 255
 
 
-def save(name, line, w, h):
-    """Um risco de terra clara, falhado, como feito com um graveto."""
-    worn = np.clip(noise(w, h, 9) * 0.9 + noise(w, h, 28) * 0.7 - 0.25, 0, 1)
-    alpha = Image.fromarray((np.clip(line * worn, 0, 1) * 235).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
-    tone = 0.85 + 0.15 * noise(w, h, 6)
-    color = np.dstack([c * tone for c in (232, 208, 160)]).astype(np.uint8)
-    Image.fromarray(np.dstack([color, np.asarray(alpha)]), "RGBA").save(f"assets/textures/environment/{name}.png")
-
-
-def stroke(distance, width):
-    return np.clip(1.5 - np.abs(distance) / width, 0, 1)
-
-
-n = 256
-y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1
-r, a = np.hypot(x, y), np.arctan2(y, x)
-ring = stroke(r - 0.8 - 0.015 * np.sin(a * 5), 0.03)
-cross = np.maximum(stroke(x - y, 0.03), stroke(x + y, 0.03)) * (r < 0.26)
-save("spot_fire", np.maximum(ring, cross), n, n)
-
-w, h = 256, 512
-y, x = np.mgrid[0:h, 0:w]
-x, y = (x / w * 2 - 1) * 0.55, (y / h * 2 - 1) * 1.1
-q = np.hypot(np.maximum(np.abs(x) - 0.34, 0), np.maximum(np.abs(y) - 0.88, 0)) + np.minimum(np.maximum(np.abs(x) - 0.34, np.abs(y) - 0.88), 0)
-save("spot_bed", stroke(q - 0.12, 0.014), w, h)
+y, x = np.mgrid[0:N, 0:N] / (N / 2) - 1
+depth = np.zeros((N, N))
+for middle, half, size in ((-0.34, 0.25, 0.82), (0.34, 0.21, 0.72)):
+    # Talho inclinado: reto em cima, onde a lâmina entrou, e lascado embaixo.
+    across = y - middle - 0.38 * x
+    edge = half * np.clip(1 - (np.abs(x) / size) ** 2.6, 0, 1) * (0.9 + 0.35 * (noise(7, 60) - 0.5))
+    cut = np.clip((edge - np.abs(across)) / 0.035, 0, 1)
+    depth = np.maximum(depth, cut * np.clip(1.0 - (across + half) / (2.3 * half), 0.15, 1))
+grain = 0.72 + 0.34 * noise(5, 70) + 0.1 * noise(2, 30)
+fresh = np.clip(depth / 0.15, 0, 1)
+shadow = 1 - 0.5 * np.clip((depth - 0.78) / 0.22, 0, 1)
+tone = (grain * shadow)[..., None] * np.array([226, 176, 104])
+alpha = Image.fromarray((fresh * 250).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9))
+rgba = np.dstack([np.clip(tone, 0, 255).astype(np.uint8), np.asarray(alpha)])
+Image.fromarray(rgba, "RGBA").save("assets/textures/environment/machete_cut.png")
+relief = np.asarray(Image.fromarray((depth * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5)), float) / 255
+dy, dx = np.gradient(-relief * 9)
+normal = np.dstack([-dx, dy, np.ones_like(dx)])
+normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+Image.fromarray(((normal * 0.5 + 0.5) * 255).astype(np.uint8)).save("assets/textures/environment/machete_cut_normal.png")

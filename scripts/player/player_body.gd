@@ -43,6 +43,8 @@ const BANDAGE_MATERIAL := preload("res://resources/materials/bandage.tres")
 const HELD_ARM := Vector3(-0.17, -0.25, 0.27)
 ## Tempo para o braço esquerdo subir ou descer, em segundos.
 const HELD_ARM_TIME := 0.55
+## Onde o punho esquerdo segura a tocha, a partir do ombro.
+const TORCH_ARM := Vector3(0.10, -0.07, 0.40)
 ## Partes do curativo em que a faixa começa e termina de ser enrolada.
 const WRAP_START := 0.18
 const WRAP_END := 0.8
@@ -75,6 +77,8 @@ var _left_target: Node3D
 var _bandage: Bandage
 var _backpack: Node3D
 var _work: BuildWork
+## A tocha na mão esquerda, só como imagem; a luz sai dela.
+var _torch: PickupItem
 ## Item para o qual a mão se estende; nulo depois de pego.
 var _reaching_for: Interactable
 ## Algo da bolsa que aparece na mão enquanto é usado.
@@ -119,6 +123,7 @@ func _ready() -> void:
 	_animation.mixer_applied.connect(_keep_feet_above_ground)
 	_build_arm()
 	_build_backpack()
+	_build_torch()
 	_work = BuildWork.new()
 	add_child(_work)
 	_interactor.reach_started.connect(_on_reach_started)
@@ -154,6 +159,7 @@ func _process(delta: float) -> void:
 	_update_bandage()
 	_update_work()
 	_raise_left_arm(delta)
+	_aim_torch()
 	_aim_hand()
 	_aim_held()
 	_stir_water(delta)
@@ -313,6 +319,37 @@ func _build_backpack() -> void:
 
 func _show_backpack() -> void:
 	_backpack.visible = _inventory.has_backpack and not is_sleeping
+
+
+func _build_torch() -> void:
+	var hand := BoneAttachment3D.new()
+	hand.bone_name = "LeftHand"
+	_skeleton.add_child(hand)
+	_torch = _picture_of(ItemData.by_id(Torch.ITEM))
+	_torch.position = Vector3(0.0, PALM, 0.0)
+	_torch.visible = false
+	hand.add_child(_torch)
+	# O corpo fica pronto antes do jogador, que ainda não tem "torch".
+	(_player.get_node("Torch") as Torch).changed.connect(func() -> void:
+		_torch.visible = _player.torch.is_lit
+		(_torch.get_node("Fire") as Node3D).visible = _player.torch.is_lit
+		if _player.torch.is_lit:
+			_work_sound.play(0.0)
+			get_tree().create_timer(0.3).timeout.connect(_work_sound.stop))
+
+
+## De pé na mão, um pouco para a frente. Com as mãos ocupadas, só a luz fica.
+func _aim_torch() -> void:
+	if not _torch.visible:
+		return
+	_torch.global_basis = Basis(Quaternion(Vector3.UP, (Vector3.UP + forward() * 0.22).normalized()))
+	var is_held := _holds_torch()
+	(_torch.get_node("Model") as Node3D).visible = is_held
+	(_torch.get_node("Fire/Flames") as Node3D).visible = is_held
+
+
+func _holds_torch() -> bool:
+	return _player.torch.is_lit and not (_is_treating() or _is_working()) and not _posture.is_crawling()
 
 
 func _picture_of(data: ItemData) -> PickupItem:
@@ -512,9 +549,10 @@ func _update_bandage() -> void:
 ## Deitado, o braço já está no chão, à frente: não se ergue.
 func _raise_left_arm(delta: float) -> void:
 	var is_raised := (_is_treating() or _is_working()) and not _posture.is_crawling() and _hand_use.time < _hand_use.duration() - HELD_ARM_TIME
+	is_raised = is_raised or _holds_torch()
 	_left_ik.influence = move_toward(_left_ik.influence, float(is_raised), delta / HELD_ARM_TIME)
 	_left_ik.active = _left_ik.influence > 0.0
-	_left_target.global_position = _joint("LeftUpperArm") + global_basis * HELD_ARM
+	_left_target.global_position = _joint("LeftUpperArm") + global_basis * (TORCH_ARM if _holds_torch() else HELD_ARM)
 	if _is_working():
 		var fingers := (_skeleton.global_basis * _skeleton.get_bone_global_pose(_left_hand).basis.y).normalized()
 		_left_target.global_position = _work.left_palm - fingers * PALM

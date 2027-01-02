@@ -59,6 +59,7 @@ godot --headless --path . --script res://tests/test_foundation.gd   # cena e tex
 godot --headless --path . --script res://tests/test_stamina.gd      # regras da stamina
 godot --headless --path . --script res://tests/test_objectives.gd   # regras dos objetivos
 godot --headless --fixed-fps 60 --path . --script res://tests/test_objective_events.gd   # objetivos no jogo
+godot --headless --fixed-fps 60 --path . --script res://tests/test_second_mission.gd   # segunda missão
 godot --headless --fixed-fps 60 --path . --script res://tests/test_player.gd   # movimento e câmera
 godot --headless --fixed-fps 60 --path . --script res://tests/test_posture.gd  # agachar e rastejar
 godot --headless --fixed-fps 60 --path . --script res://tests/test_pickup.gd   # coleta de itens

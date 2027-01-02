@@ -6,6 +6,8 @@ const OPEN := Vector2(-47, 44)
 const SHELTER := Vector2(11.4, -65.4)
 const STREAM := Vector2(-9, 21)
 const LOOKOUT := Vector2(-54, 0)
+const CREVICE := Vector2(5, -67.3)
+const INSIDE := Vector2(5.2, -74)
 const NONE := Vector2(-20, 10)
 
 var _failures := 0
@@ -33,6 +35,7 @@ func _run() -> void:
 	await _test_wreckage()
 	await _test_water()
 	await _test_camp()
+	await _test_second_mission()
 	_test_sources()
 	_test_hud_end()
 	_main.free()
@@ -84,7 +87,7 @@ func _test_places() -> void:
 	await _place(SHELTER)
 	_check(_changes.size() == 2 and _learned.size() == 1, "voltar ao abrigo não avisa de novo")
 	await _place(LOOKOUT)
-	_check(_manager.knows(&"found_lookout") and _changes.size() == 3, "o mirante, visto antes da hora, já vale")
+	_check(_manager.knows(&"found_lookout") and _changes.size() == 2 and not _main.get_node("SearchPlane").is_flying(), "a elevação, visitada antes da hora, fica conhecida, mas o avião ainda não passa")
 	_check(_state(&"find_water_source") == ObjectiveManager.State.LOCKED, "a água ainda espera a mala")
 
 
@@ -167,6 +170,58 @@ func _test_camp() -> void:
 	_check(not _slept(), "dormir ao relento não é usar o abrigo")
 	await _bed_at(SHELTER, true)
 	_check(_manager.has_fact(&"slept_in_shelter"), "dormir no abrigo conta")
+
+
+## Do avião à fenda, com as ações do jogador.
+func _test_second_mission() -> void:
+	_check(_shown().back() == "Subir à elevação do oeste", "depois da noite, a elevação (%s)" % ", ".join(_shown()))
+	_changes.clear()
+	var plane: SearchPlane = _main.get_node("SearchPlane")
+	await _place(LOOKOUT)
+	_check(plane.is_flying() and plane.visible and _changes.is_empty(), "na elevação, o avião aparece ao longe")
+	await _wait(plane.seconds + 0.5)
+	_check(not plane.visible and _changes == ["inspect_first_cut ACTIVE", "reach_lookout COMPLETED"], "ele some, e o próximo passo é a árvore marcada (%s)" % ", ".join(_changes))
+	var clue: Clue = _main.get_node("FirstArea/Cuts/Cut1/Clue")
+	_check(await _reach(clue), "o primeiro corte está ao alcance")
+	_player.interactor.pick()
+	await _wait(2.0)
+	_check(_manager.knows(&"inspected_first_cut") and _shown().back() == "Seguir os cortes de facão", "examiná-lo manda seguir os cortes (%s)" % ", ".join(_shown()))
+	_changes.clear()
+	await _place(CREVICE)
+	_check(_shown().back() == "Fazer uma tocha", "na boca da fenda, falta a tocha (%s)" % ", ".join(_shown()))
+	await _place(INSIDE)
+	_check(not _manager.knows(&"crossed_passage"), "entrar no escuro não conclui")
+	_bag.clear()
+	for id: String in ["lighter", "money", "dry_branch"]:
+		_bag.add(ItemData.by_id(id))
+	await _place(SHELTER)
+	var fire: Campfire = _camp.build(load("res://resources/camp/campfire.tres"), Transform3D(Basis.IDENTITY, _player.global_position + Vector3(0, 0, -0.9)))
+	_check(await _reach(fire), "a fogueira está ao alcance")
+	_player.use(_bag.find("money"))
+	await _wait(_player.building.torch.seconds + 0.5)
+	_check(_manager.has_fact(&"built_torch") and _player.torch.is_lit and _shown().back() == "Entrar na fenda", "junto do fogo, as notas e um galho viram uma tocha acesa (%s)" % ", ".join(_shown()))
+	await _place(INSIDE)
+	_check(_manager.knows(&"crossed_passage"), "com a tocha acesa, ele passa")
+	_camp.clear()
+
+
+## Procura um lado de onde se alcance a coisa.
+func _reach(goal: Interactable) -> bool:
+	var rig: CameraRig = _player.get_node("CameraRig")
+	for turn in 8:
+		var away := Vector3.BACK.rotated(Vector3.UP, turn * TAU / 8.0) * 0.95
+		if not goal is Campfire:
+			await _place(Vector2(goal.global_position.x + away.x, goal.global_position.z + away.z), 0.1)
+			rig.yaw = turn * TAU / 8.0
+			rig.pitch = -0.1
+		else:
+			var to := goal.global_position - _player.global_position
+			rig.yaw = atan2(-to.x, -to.z)
+			rig.pitch = -0.6
+		await _wait(0.4)
+		if _player.interactor.target == goal:
+			return true
+	return false
 
 
 ## Um fato que ninguém registra deixaria um objetivo sem fim.
@@ -288,7 +343,7 @@ func _face_water() -> void:
 
 func _place(at: Vector2, pause := 0.4) -> void:
 	# Dentro do abrigo, o raio parte de baixo da pedra.
-	var from := 8.4 if at == SHELTER else 40.0
+	var from := 8.4 if at in [SHELTER, INSIDE] else 40.0
 	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, from, at.y), Vector3(at.x, -10, at.y), 1, [_player.get_rid()])
 	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
 	_player.return_to(Transform3D(Basis.IDENTITY, hit.position + Vector3.UP * 0.05))

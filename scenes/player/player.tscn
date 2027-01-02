@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/building.gd" id="building"]
+[ext_resource type="Script" path="res://scripts/player/torch.gd" id="torch_script"]
+[ext_resource type="Resource" path="res://resources/camp/torch.tres" id="torch_kind"]
+[ext_resource type="Resource" path="res://resources/camp/camp.tres" id="torch_camp_config"]
 [ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="buildable"]
 [ext_resource type="Resource" path="res://resources/camp/campfire.tres" id="campfire"]
 [ext_resource type="Resource" path="res://resources/camp/leaf_bed.tres" id="leaf_bed"]
@@ -115,6 +118,11 @@ config = ExtResource("condition_config")
 [node name="Building" type="Node" parent="."]
 script = ExtResource("building")
 kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("leaf_bed")])
+torch = ExtResource("torch_kind")
+
+[node name="Torch" type="Node" parent="."]
+script = ExtResource("torch_script")
+config = ExtResource("torch_camp_config")
 
 [node name="HandUse" type="Node" parent="."]
 script = ExtResource("hand_use")

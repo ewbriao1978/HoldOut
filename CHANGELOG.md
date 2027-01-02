@@ -15,7 +15,9 @@ As versões seguem o formato `MAIOR.MENOR.CORREÇÃO`.
 - Mochila de lona do Oswaldo, perto do avião: é o primeiro objetivo. Arthur a carrega nas costas, e o espaço passa de 4 para 10.
 - Objetivos do casaco (onde está o isqueiro), da fogueira e da primeira noite no abrigo, com o material e os comandos.
 - Dormir com E na cama: a noite passa acelerada, com o relógio girando, até o dia clarear. Sob um teto, a qualquer hora.
-- Ao amanhecer, uma nova missão: subir ao mirante. Depois dela, a tela avisa que a versão termina ali.
+- Ao amanhecer, uma nova missão: subir à elevação do oeste.
+- Segunda missão, "Alguém passou aqui", parte 2A: um avião de busca passa longe e some; o segundo pedaço da carta de Emanuelle; sete cortes de facão até o paredão; e uma fenda escura ao lado do abrigo, com duas aranhas-golias. Ao entrar nela com fogo, a versão termina.
+- Tocha: um galho e algo seco, junto da fogueira acesa. Dura 4 minutos, ilumina e afasta cobras e aranhas; a chuva a apaga.
 - Abrigo de pedra 1 m mais fundo e cama de 0,9 m por 2 m. Arthur dorme de costas.
 - Cobras dão bote: a jararaca alcança 1,6 m e avisa por menos tempo; a picada tira 40 na hora e 40 pelo veneno. A caninana morde quem a persegue.
 - Dia e noite 15% mais curtos: 27,2 min de luz e 13,6 de noite.

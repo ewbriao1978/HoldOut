@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/search_plane.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/crash/search_plane.glb" id="model"]
+[ext_resource type="AudioStream" path="res://assets/audio/camp/plane.wav" id="motor"]
+
+[sub_resource type="StandardMaterial3D" id="Hull"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.23, 0.26, 1)
+disable_fog = true
+cull_mode = 2
+
+[node name="SearchPlane" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Paint" parent="Model" index="0"]
+material_override = SubResource("Hull")
+cast_shadow = 0
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("motor")
+unit_size = 70.0
+max_distance = 600.0
+attenuation_filter_cutoff_hz = 1800.0
+doppler_tracking = 2
+
+[editable path="Model"]

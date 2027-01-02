@@ -175,14 +175,14 @@ Pedra, galho, dinheiro e peças do rádio já podem ser guardados. O galho e o d
 
 ## Fabricação
 
-**Planejado.** **Fora do jogo por enquanto,** salvo curativo, fogueira e cama, que já existem. São nove objetos, e só nove. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
+**Planejado.** **Fora do jogo por enquanto,** salvo curativo, fogueira, tocha e cama, que já existem. São nove objetos, e só nove. Sem bancada, pontos ou níveis: leva de 3 a 6 segundos, sem pausar. A ideia surge ao examinar o material e vai para o diário. A primeira vez demora o dobro.
 
 | Objeto | Feito com | O que abre |
 |---|---|---|
 | Curativo | 1 tecido | Aliviar a dor e ajudar a recuperação |
 | Lasca de pedra | 2 pedras | Cortar cipó e tecido, 10 vezes |
 | Fogueira | 3 galhos, algo seco e uma chama | Ferver, assar, secar, afastar bichos |
-| Tocha | 1 galho, 1 tecido e fogo | Andar à noite e espantar, por 4 min |
+| Tocha | 1 galho e algo seco (dinheiro ou folha), junto de uma fogueira acesa | Andar no escuro e afastar cobras e aranhas a 2,6 m, por 4 min. A chuva e rastejar a apagam; o isqueiro a acende de novo |
 | Cama de folhas | 4 folhas de palmeira | Dormir bem; salva se estiver em abrigo ou sob a cobertura |
 | Cobertura simples | 4 galhos, 4 folhas e 2 cipós | Abrigo em qualquer lugar |
 | Linha de pesca | Fio do rádio e 1 espinho | Pescar traíra |

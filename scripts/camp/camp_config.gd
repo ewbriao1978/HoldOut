@@ -13,6 +13,8 @@ extends Resource
 @export var warm_far := 4.5
 ## Cobras e aranhas não chegam mais perto do fogo do que isto, em metros.
 @export var scares := 4.5
+## O mesmo para a tocha acesa na mão.
+@export var torch_scares := 2.6
 
 @export_group("Sono")
 ## Sem cansaço e de dia, ele não dorme. Minutos acordado, no mínimo.

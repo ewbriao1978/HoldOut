@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Buildable" format=3]
+
+[ext_resource type="Script" path="res://scripts/camp/buildable.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/items/dry_branch.tres" id="item"]
+[ext_resource type="Resource" path="res://resources/items/torch.tres" id="result"]
+
+[resource]
+script = ExtResource("1")
+id = &"torch"
+name_key = "BUILD_TORCH"
+item = ExtResource("item")
+amount = 1
+result = ExtResource("result")
+needs_fire = true
+seconds = 3.6

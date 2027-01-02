@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/environment/machete_cut.png" id="cut"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/machete_cut_normal.png" id="relief"]
+
+[node name="MacheteCut" type="Node3D"]
+
+[node name="Mark" type="Decal" parent="."]
+rotation = Vector3(1.5707964, 0, 0)
+size = Vector3(0.5, 1.6, 0.6)
+texture_albedo = ExtResource("cut")
+texture_normal = ExtResource("relief")
+normal_fade = 0.3
+cull_mask = 1

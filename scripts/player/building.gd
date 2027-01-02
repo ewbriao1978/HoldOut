@@ -19,6 +19,8 @@ const WAYS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6]
 const STEEPEST := 0.35
 
 @export var kinds: Array[Buildable]
+## Faz-se junto do fogo, e não em um lugar do chão.
+@export var torch: Buildable
 
 ## Há uma marca à vista: a escolha na roda espera.
 var shows_spot := false
@@ -99,11 +101,38 @@ func missing(kind: Buildable) -> String:
 	if _bag.count(kind.item) < kind.amount:
 		return "NOTICE_NEEDS_MORE"
 	if kind.needs_fire:
-		if not has_flame():
+		if kind != torch and not has_flame():
 			return "NOTICE_NEEDS_FLAME"
 		if _bag.tinder() == null:
 			return "NOTICE_NEEDS_TINDER"
 	return ""
+
+
+## Junto de uma fogueira acesa, algo seco e um galho viram uma tocha.
+func can_make_torch(data: ItemData) -> bool:
+	var fire := _player.interactor.target as Campfire
+	return data.is_tinder and fire != null and fire.is_lit and not shows_spot
+
+
+func make_torch() -> void:
+	if not _player.can_use_hands():
+		return
+	if _bag.find(String(torch.result.id)):
+		_player.notice.emit("NOTICE_HAS_TORCH")
+	elif missing(torch) == "NOTICE_NEEDS_MORE":
+		_player.notice.emit("NOTICE_NEEDS_BRANCH")
+	elif not _has_room_for_torch():
+		_player.notice.emit("NOTICE_BAG_FULL")
+	else:
+		_kind = torch
+		_spot = null
+		_place = (_player.interactor.target as Campfire).global_transform
+		_begin()
+
+
+## O galho ou a folha podem abrir o espaço que falta.
+func _has_room_for_torch() -> bool:
+	return _bag.can_add(torch.result) or _bag.find(String(torch.item.id)).amount == 1 or _bag.tinder().amount == 1
 
 
 func has_flame() -> bool:
@@ -166,6 +195,8 @@ func finish() -> void:
 	_bag.take(_kind.item, _kind.amount)
 	if _kind.needs_fire:
 		_bag.remove(_bag.tinder())
+	if _kind.result:
+		_bag.add(_kind.result)
 	built.emit(_kind, _place)
 
 

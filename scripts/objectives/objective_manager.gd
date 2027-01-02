@@ -46,6 +46,7 @@ func _ready() -> void:
 	_states = _current_states()
 	if player:
 		player.searched.connect(_on_searched)
+		player.examined.connect(func(clue: Clue) -> void: learn(StringName("inspected_%s" % clue.id)))
 		player.consumed.connect(_on_consumed)
 		player.bottle_filled.connect(record.bind(&"filled_bottle"))
 		player.drinking.gulped.connect(record.bind(&"drank_water"))
@@ -64,6 +65,9 @@ func watch(new_region: Node) -> void:
 		if new_region.is_ancestor_of(place):
 			_places.append(place)
 			place.body_entered.connect(_on_arrived.bind(place))
+	for dark: DarkPlace in get_tree().get_nodes_in_group(DarkPlace.GROUP):
+		if new_region.is_ancestor_of(dark):
+			dark.crossed.connect(learn.bind(StringName("crossed_" + String(dark.name).to_snake_case())))
 
 
 ## Registra algo que Arthur descobriu, leu ou examinou.

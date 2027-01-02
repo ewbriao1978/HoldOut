@@ -33,6 +33,11 @@
 [ext_resource type="Resource" path="res://resources/objectives/make_campfire.tres" id="make_campfire"]
 [ext_resource type="Resource" path="res://resources/objectives/spend_first_night.tres" id="spend_first_night"]
 [ext_resource type="Resource" path="res://resources/objectives/reach_lookout.tres" id="reach_lookout"]
+[ext_resource type="Resource" path="res://resources/objectives/inspect_first_cut.tres" id="inspect_first_cut"]
+[ext_resource type="Resource" path="res://resources/objectives/follow_cuts.tres" id="follow_cuts"]
+[ext_resource type="Resource" path="res://resources/objectives/make_torch.tres" id="make_torch"]
+[ext_resource type="Resource" path="res://resources/objectives/cross_crevice.tres" id="cross_crevice"]
+[ext_resource type="PackedScene" path="res://scenes/world/search_plane.tscn" id="search_plane"]
 [ext_resource type="Resource" path="res://resources/objectives/inspect_radio.tres" id="inspect_radio"]
 
 [node name="Main" instance=ExtResource("level")]
@@ -96,11 +101,16 @@ kinds = Array[ExtResource("buildable")]([ExtResource("campfire"), ExtResource("l
 
 [node name="ObjectiveManager" type="Node" parent="." node_paths=PackedStringArray("clock", "player", "sleep", "region")]
 script = ExtResource("objective_manager")
-objectives = Array[ExtResource("objective")]([ExtResource("find_backpack"), ExtResource("search_wreckage"), ExtResource("search_pilot_coat"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio"), ExtResource("make_campfire"), ExtResource("spend_first_night"), ExtResource("reach_lookout")])
+objectives = Array[ExtResource("objective")]([ExtResource("find_backpack"), ExtResource("search_wreckage"), ExtResource("search_pilot_coat"), ExtResource("find_water_source"), ExtResource("find_shelter"), ExtResource("inspect_radio"), ExtResource("make_campfire"), ExtResource("spend_first_night"), ExtResource("reach_lookout"), ExtResource("inspect_first_cut"), ExtResource("follow_cuts"), ExtResource("make_torch"), ExtResource("cross_crevice")])
 clock = NodePath("../DayCycle")
 player = NodePath("../Player")
 sleep = NodePath("../Sleep")
 region = NodePath("../FirstArea")
+
+[node name="SearchPlane" parent="." node_paths=PackedStringArray("objectives", "player", "lookout") instance=ExtResource("search_plane")]
+objectives = NodePath("../ObjectiveManager")
+player = NodePath("../Player")
+lookout = NodePath("../FirstArea/SavePoints/Lookout")
 
 [node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("player", "items", "clock", "weather", "atmosphere", "camp", "objectives")]
 script = ExtResource("save_game")

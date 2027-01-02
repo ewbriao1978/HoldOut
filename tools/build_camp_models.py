@@ -100,6 +100,20 @@ def campfire():
     export("campfire", rock.build("Rock"), wood.build("Wood"))
 
 
+def torch():
+    """Galho com folha seca enrolada e amarrada na ponta; o fogo fica em cima."""
+    rng, wood, leaves = random.Random(5), MeshBuilder(), MeshBuilder()
+    stick(wood, (0, 0, -0.22), (0.01, 0, 0.40), 0.017, rng)
+    for turn in range(7):
+        z = 0.25 + 0.022 * turn
+        loop = [Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, z + 0.02 * a / math.tau)) for a in [math.tau * k / 9 for k in range(10)]]
+        color = shade(DRY, rng)
+        first = len(leaves.colors)
+        tube(leaves, loop, lambda i, angle: 0.015, 6, (1, 1))
+        leaves.colors[first:] = [tuple(c * (1 - 0.1 * turn) for c in color)] * (len(leaves.colors) - first)
+    export("torch", wood.build("Wood"), leaves.build("Leaves"))
+
+
 def leaf_bed():
     """Cama de 0,9 m por 2 m, com as folhas atravessadas e um apoio para a cabeça."""
     rng, leaves = random.Random(12), MeshBuilder()
@@ -178,3 +192,4 @@ if __name__ == "__main__":
     leaf_bed()
     pilot_coat()
     backpack()
+    torch()

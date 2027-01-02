@@ -81,9 +81,9 @@ func _look_around() -> void:
 		_mind_fire()
 
 
-## Verdadeiro se há uma fogueira acesa por perto dele.
+## Verdadeiro se há uma fogueira ou uma tocha acesa por perto dele.
 func _fears_fire(at: Vector3) -> bool:
-	return Campfire.nearest(get_tree(), at) < CAMP.scares
+	return Campfire.nearest(get_tree(), at) < CAMP.scares or Torch.nearest(get_tree(), at) < CAMP.torch_scares
 
 
 ## O tempo e a hora, contados pelo nó Wildlife. Sem ele, é sempre dia seco.

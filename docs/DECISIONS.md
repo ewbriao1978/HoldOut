@@ -387,6 +387,27 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Dano:** a picada tira 40 na hora e 40 pelo veneno; o total de 80 não mudou. A caninana tira 25.
 - **Limite:** quem segue a trilha continua fora do alcance. A caninana não entra no grupo `danger`: não impede de salvar.
 
+### T61. O avião passa no mundo, e não em uma cena
+
+- **Motivo:** mostrar que ninguém virá sem tirar o controle do jogador.
+- **Como:** `SearchPlane` voa por 17 s ao sul quando Arthur está na elevação e o objetivo está ativo. No fim, ensina o fato `saw_plane`, que conclui a subida. Quem já tinha subido em um jogo antigo volta e vê o avião.
+
+### T62. Cortes de facão como decalques
+
+- **Motivo:** marcar árvores que já existem, sem modelo novo para cada uma.
+- **Como:** sete `Decal` em troncos da floresta, a 10 a 16 m um do outro. Só o primeiro se examina.
+- **Limite:** a posição vale para a floresta atual. Refeita com outro sorteio, `test_second_mission.gd` avisa.
+
+### T63. Tocha com algo seco, e não com tecido
+
+- **Motivo:** tecido acaba, e sem tocha não se passa da fenda. Folhas e galhos há de sobra. O dinheiro continua sendo queimado primeiro.
+- **Como:** um galho e algo seco, junto de uma fogueira acesa. Dura 4 minutos, guardados como usos do item. Alternativa recusada: fazer em qualquer lugar com o isqueiro, que tornaria a fogueira inútil.
+
+### T64. Fenda: rasgo no terreno e um modelo por cima
+
+- **Como:** `build_terrain.gd` abre o rasgo, e `crevice.glb` traz as paredes, o teto e a colisão. O lado de dentro usa um material que a névoa não clareia; sem isso, o escuro parecia cinza.
+- **Limite:** refazer a floresta para tirar as plantas dali mudou 10 das 2.319 árvores de lugar.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.
