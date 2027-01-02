@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/terrain/terrain.scn" id="terrain"]
 [ext_resource type="Material" path="res://resources/materials/river.tres" id="river"]
 [ext_resource type="PackedScene" path="res://assets/forest/forest.scn" id="forest"]
+[ext_resource type="PackedScene" path="res://assets/forest/vines.scn" id="vines"]
 [ext_resource type="PackedScene" path="res://assets/water/stream.scn" id="stream"]
 [ext_resource type="PackedScene" path="res://scenes/world/crash_site.tscn" id="crash_site"]
 [ext_resource type="PackedScene" path="res://scenes/world/fauna.tscn" id="fauna"]
@@ -53,6 +54,8 @@ position = Vector3(0, -2.2, 90)
 mesh = SubResource("RiverMesh")
 
 [node name="Forest" parent="." instance=ExtResource("forest")]
+
+[node name="Vines" parent="." instance=ExtResource("vines")]
 
 [node name="CrashSite" parent="." instance=ExtResource("crash_site")]
 

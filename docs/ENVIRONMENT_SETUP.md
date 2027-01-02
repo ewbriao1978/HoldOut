@@ -99,6 +99,7 @@ python3 tools/build_spot_textures.py  # cortes de facão; requer numpy e Pillow
 python3 tools/build_plane_texture.py  # avião de busca; requer numpy e Pillow
 godot --headless --path . --script res://tools/build_terrain.gd
 godot --headless --path . --script res://tools/build_forest.gd   # depois do terreno e dos modelos
+godot --headless --path . --script res://tools/build_vines.gd    # depois da floresta ou de mudar os cortes
 godot --headless --path . --script res://tools/build_stream.gd   # depois do terreno
 ```
 

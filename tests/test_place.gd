@@ -42,6 +42,7 @@ func _run() -> void:
 	_test_surface()
 	_test_objects()
 	_test_forest()
+	_test_vines()
 	_test_crash_site()
 	_probe.radius = 0.25
 	_probe.height = 1.2
@@ -158,6 +159,34 @@ func _test_forest() -> void:
 		gap = maxf(gap, at.distance_to(last))
 		last = at
 	_check(stray == 0 and gap < 23.0 and last.distance_to(SHELTER) < 20.0, "roupas da mala marcam a trilha até o abrigo, a no máximo %.0f m uma da outra" % gap)
+
+
+## Cipós: virados para fora, sem colisão, acima do chão e longe dos cortes.
+func _test_vines() -> void:
+	var vines := _main.get_node("FirstArea/Vines")
+	var inverted := 0
+	var hiding := 0
+	var tips := 0
+	var buried := 0
+	for block: MeshInstance3D in vines.get_children():
+		var points: PackedVector3Array = block.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var faces: PackedInt32Array = block.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		var normals: PackedVector3Array = block.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		# A frente da face, no sentido horário, precisa olhar para fora do cipó.
+		for i in range(0, faces.size(), 3):
+			var a := points[faces[i]]
+			var front := (points[faces[i + 2]] - a).cross(points[faces[i + 1]] - a)
+			inverted += int(front.dot(normals[faces[i]]) < 0.0)
+		for i in range(0, points.size(), 35):
+			var at := block.position + points[i]
+			tips += 1
+			buried += int(at.y < _ground_hit(_flat(at), "Ground").position.y - 0.7)
+			for cut: Node3D in _main.get_node("FirstArea/Cuts").get_children():
+				hiding += int(at.distance_to(cut.global_position) < 0.7)
+	_check(vines.get_child_count() > 40 and inverted == 0, "há cipós em toda a mata, desenhados do lado certo (%d blocos, %d faces do avesso)" % [vines.get_child_count(), inverted])
+	_check(vines.find_children("*", "CollisionObject3D", true, false).is_empty(), "cipós não prendem o jogador")
+	_check(buried == 0, "nenhum cipó some fundo na terra (%d pontos, %d enterrados)" % [tips, buried])
+	_check(hiding == 0, "nenhum cipó cobre um corte de facão")
 
 
 ## O jogo começa na clareira, com os destroços à vista e nada enterrado ou no ar.

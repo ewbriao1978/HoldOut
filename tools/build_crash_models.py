@@ -759,7 +759,7 @@ def shelter():
 def crevice():
     """Passagem estreita no paredão: entra em -Y e termina no escuro, em +Y."""
     # Deep é o lado de dentro: o material dele escurece aos poucos para o fundo.
-    rock, deep, roots, colliders = MeshBuilder(), MeshBuilder(), MeshBuilder(), []
+    rock, deep, roots, leaves, colliders = MeshBuilder(), MeshBuilder(), MeshBuilder(), MeshBuilder(), []
     grey = Vector((0.80, 0.79, 0.76))
     length, rings = 8.0, 22
     # Meia largura e altura da boca; o alto se fecha em ponta, como duas lajes encostadas.
@@ -843,14 +843,61 @@ def crevice():
                 rock.faces.append((a[k], b[k], b[(k + 1) % 12], a[(k + 1) % 12]))
         if y < 0 and size > 0.3:
             colliders.append(solid(f"Stone{len(colliders)}", *[middle + Vector((a * size * 0.7, b * size * 0.6, c * size * 0.5)) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]))
-    # Raízes e cipós que descem da rocha sobre a entrada.
-    for _ in range(11):
-        x = rng.uniform(-1.7, 1.9)
-        top = 3.6 - abs(x) * 0.55 + rng.uniform(0, 0.7)
-        path = [Vector((x + rng.uniform(-0.05, 0.05) * i, -0.22 + 0.3 * max(0, top - 2.4) * (1 - i / 6) + rng.uniform(-0.04, 0.04), top - i / 6 * rng.uniform(0.9, 1.9) * (1.0 if abs(x) > 0.9 else 0.55))) for i in range(7)]
+    # Raízes e cipós. No meio, acabam acima da cabeça: a passagem fica livre.
+    def cord(path, radius, tint):
         first = len(roots.colors)
-        tube(roots, path, lambda i, angle: 0.022 * (1 - 0.1 * i), 6, (1, 1))
-        roots.colors[first:] = [(0.55, 0.47, 0.36)] * (len(roots.colors) - first)
+        tube(roots, path, lambda i, angle: radius * (1 - 0.45 * i / len(path)) * (1 + 0.15 * math.sin(i * 2.1)), 6, (1, 1.4))
+        roots.colors[first:] = [tint] * (len(roots.colors) - first)
+
+    def sprig(point, size):
+        leaf_card(leaves, point, size, point - Vector((0, -0.5, 0.5)), rng)
+
+    def creep(points, side, radius, wave):
+        """Raiz colada na parede: curva suave pelos pontos, com as pontas finas e dentro da pedra."""
+        path, count = [], len(points)
+        for n in range(count - 1):
+            a, b, c, d = points[max(0, n - 1)], points[n], points[n + 1], points[min(count - 1, n + 2)]
+            for k in range(5):
+                t = k / 5
+                path.append((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t**3) * 0.5)
+        last = len(path) - 1
+        for n, p in enumerate(path):
+            out = 0.05 * math.sin(math.pi * n / last) ** 0.4 - 0.03
+            path[n] = p + Vector((-side * out, 0.07 * math.sin(n * 0.37 + wave), 0.06 * math.sin(n * 0.29 + wave * 2)))
+        first = len(roots.colors)
+        tube(roots, path, lambda i, angle: radius * (0.12 + 0.88 * math.sin(math.pi * min(1, 0.25 + 0.75 * i / last)) ** 0.7), 7, (1, 1.4))
+        roots.colors[first:] = [(0.55, 0.48, 0.38)] * (len(roots.colors) - first)
+
+    # Cortina da boca: nasce na face do paredão e cai rente a ela.
+    for _ in range(30):
+        x = rng.uniform(-2.6, 2.8)
+        top = 3.9 - abs(x) * 0.35 + rng.uniform(0, 1.3)
+        free = 2.35 + rng.uniform(0, 0.5) if abs(x) < 0.95 else rng.uniform(0.15, 1.9)
+        sway, steps = rng.uniform(0, 6), 11
+        path = []
+        for i in range(steps):
+            z = top + (free - top) * i / (steps - 1)
+            path.append(Vector((x + 0.07 * math.sin(i * 0.8 + sway), -0.3 + 0.34 * max(0, z - 2.6) + 0.05 * math.sin(i * 0.6 + sway * 2), z)))
+        cord(path, rng.choice((0.012, 0.016, 0.022, 0.034)), (0.62, 0.55, 0.42))
+        for i in range(2, steps, 2):
+            if rng.random() < 0.5:
+                sprig(path[i], rng.uniform(0.22, 0.42))
+    # Lá dentro: raízes que descem pelas paredes e outras que as percorrem.
+    for _ in range(15):
+        ring, side = rng.randrange(1, rings - 4), rng.choice((-1, 1))
+        wall = range(7, 1, -1) if side < 0 else range(8, 14)
+        stop = rng.randint(3, 6)
+        corners = [Vector(deep.verts[tunnel[min(rings - 4, ring + (n // 3))][k]]) for n, k in enumerate(wall)][:stop + 1]
+        creep(corners, side, rng.uniform(0.012, 0.026), ring * 1.7)
+    for k, start, count in ((3, 0, 14), (2, 4, 12), (11, 0, 12), (12, 5, 11), (5, 2, 10)):
+        side = -1 if k < 8 else 1
+        creep([Vector(deep.verts[tunnel[start + n][k]]) for n in range(count)], side, 0.03, k)
+    # Fios curtos no teto, só até 2,2 m do chão.
+    for ring in range(1, rings - 4, 2):
+        top = Vector(deep.verts[tunnel[ring][rng.choice((6, 7, 8, 9))]]) + UP * 0.05
+        low = max(2.25, top.z - rng.uniform(0.4, 1.2))
+        if top.z - low > 0.2:
+            cord([top + Vector((0.04 * math.sin(i + ring), 0.03 * i / 6, (low - top.z) * i / 6)) for i in range(7)], rng.uniform(0.008, 0.016), (0.6, 0.52, 0.42))
     # Colisão: paredes em trechos, que acompanham a curva, teto e fundo.
     parts = 6
     for side in (-1, 1):
@@ -864,7 +911,7 @@ def crevice():
     # O teto só impede a câmera de sair da pedra.
     colliders.append(solid("Roof", *[Vector((x, y, z)) for x in (-2, 2.5) for y in (0.3, length) for z in (3.0, 3.8)]))
     colliders.append(solid("End", *[Vector((x, y, z)) for x in (-2.5, 2.5) for y in (length * 0.93, length + 1) for z in (-0.5, 4)]))
-    export("crevice", rock.build("Rock"), deep.build("Deep"), roots.build("Wood"), *colliders)
+    export("crevice", rock.build("Rock"), deep.build("Deep"), roots.build("Wood"), leaves.build("Leaves"), *colliders)
 
 
 def search_plane():

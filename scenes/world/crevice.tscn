@@ -3,7 +3,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/crash/crevice.glb" id="model"]
 [ext_resource type="Material" path="res://resources/materials/crevice.tres" id="rock"]
 [ext_resource type="Material" path="res://resources/materials/crevice_deep.tres" id="deep"]
-[ext_resource type="Material" path="res://resources/materials/bark.tres" id="root"]
+[ext_resource type="Material" path="res://resources/materials/crevice_vine.tres" id="root"]
+[ext_resource type="Material" path="res://resources/materials/vine_leaf.tres" id="leaf"]
 [ext_resource type="Script" path="res://scripts/world/dark_place.gd" id="dark"]
 
 [sub_resource type="BoxShape3D" id="Deep"]
@@ -21,6 +22,10 @@ material_override = ExtResource("deep")
 
 [node name="Wood" parent="Model"]
 material_override = ExtResource("root")
+
+[node name="Leaves" parent="Model"]
+material_override = ExtResource("leaf")
+cast_shadow = 0
 
 [node name="Shade" type="ReflectionProbe" parent="."]
 position = Vector3(0, 1.3, -5)

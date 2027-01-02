@@ -417,6 +417,15 @@ Registro do que foi decidido e por quê. Decisões aprovadas só mudam com autor
 - **Problema:** `tube()`, que faz troncos, galhos e cipós, montava as faces ao contrário desde a Fase 6B. O Godot só desenhava o lado de dentro: de perto, as árvores pareciam tubos ocos, e os cortes apareciam no fundo. As cobras tinham o mesmo erro.
 - **Como:** a ordem das faces foi corrigida e os modelos, refeitos. `test_second_mission.gd` confere o volume de cada tronco, que fica negativo se ele estiver do avesso.
 
+### T66. Cipós moldados sobre a floresta pronta
+
+- **Motivo:** o Eduardo pediu cipós na fenda e nas árvores, para a mata parecer mais real.
+- **Como:** `build_vines.gd` lê as árvores de `forest.scn`, acha a casca na malha do tronco e molda cada cipó sobre ela. Uma malha por quadrado de 25 m, sem sombra nem colisão, que some a partir de 34 m. A floresta não muda.
+- **Ficam livres:** os troncos com cortes de facão, o céu da elevação do oeste, por onde passa o avião, e 2,7 m de altura sob os que cruzam de uma árvore a outra.
+- **Na fenda:** fazem parte de `crevice.glb` e recebem o mesmo véu de escuridão da pedra.
+- **Alternativa recusada:** cipós dentro do modelo da árvore, que se repetiriam iguais e não passariam de uma a outra.
+- **Medido:** com e sem cipós, no igarapé, 46/35 e 46/36 FPS, dentro da variação normal entre medidas.
+
 ## Aprovadas em 30/12/2026
 
 - Fase 5 dividida em 5A, 5B e 5C.

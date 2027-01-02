@@ -16,6 +16,7 @@ Main                          scenes/main/main.tscn, herda de level.tscn
 │   │   └── Pebbles0 ...      seixos do leito, em MultiMesh
 │   ├── River                 superfície provisória do rio
 │   ├── Forest                assets/forest/forest.scn, gerado por script
+│   ├── Vines                 assets/forest/vines.scn, cipós gerados sobre as árvores
 │   │   ├── TallAWood ...     MultiMesh em blocos: perto, longe e plantas
 │   │   └── Trunks_0_0 ...    colisão dos troncos, em blocos de 25 m
 │   ├── CrashSite             scenes/world/crash_site.tscn, editável à mão
@@ -109,7 +110,7 @@ Não edite `terrain.scn` à mão: a próxima geração apaga a mudança. Os iten
 Para mudar a mata:
 
 1. Altere quantidades, tamanhos ou regras em `build_forest.gd`. Para mudar um modelo, altere e rode antes `build_forest_models.py` e a importação.
-2. Gere de novo com `godot --headless --path . --script res://tools/build_forest.gd`.
+2. Gere de novo com `godot --headless --path . --script res://tools/build_forest.gd`. Depois rode `build_vines.gd`, porque os cipós se apoiam nas árvores.
 3. Rode `test_place.gd`.
 
 As distâncias de troca aparecem em dois lugares, que precisam combinar: as constantes `NEAR_END` e `FAR_START` do script e os materiais `*_near` e `*_far`.
